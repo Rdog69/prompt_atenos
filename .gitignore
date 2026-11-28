@@ -41,3 +41,4 @@ rehearsal/heldout_data/
 
 # graphify knowledge graph (local, for Claude only)
 graphify-out/
+.claude/

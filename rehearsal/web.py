@@ -54,9 +54,11 @@ header{position:sticky;top:0;z-index:10;background:rgba(251,251,253,.82);backdro
 nav{display:flex;gap:20px;overflow-x:auto}
 nav a{color:var(--ink);opacity:.8;font-size:12px;letter-spacing:-0.01em;white-space:nowrap}
 nav a:hover{opacity:1;text-decoration:none}
-.hero{background:#fff;padding:68px 22px 36px;text-align:center}
-.hero h1{font-size:56px;line-height:1.07;font-weight:600;letter-spacing:-0.005em;margin:0 auto;max-width:860px}
-.hero .lede{font-size:21px;line-height:1.38;color:var(--grey);max-width:700px;margin:18px auto 0;letter-spacing:.011em}
+.hero{background:#fff;padding:44px 22px 32px;text-align:center}
+.hero h1{font-size:52px;line-height:1.07;font-weight:600;letter-spacing:-0.005em;margin:0 auto;max-width:860px}
+.hero .lede{font-size:20px;line-height:1.38;color:var(--grey);max-width:760px;margin:14px auto 0;letter-spacing:.011em}
+.hero .lede.small{font-size:15px;margin-top:10px}
+.hero .stats{margin-top:34px}
 .hero .cta{margin-top:26px;display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:17px}
 .btn{display:inline-block;background:var(--blue);color:#fff;border-radius:980px;padding:11px 22px}
 .btn:hover{text-decoration:none;background:#0077ed}
@@ -103,7 +105,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 details summary{cursor:pointer;color:var(--link)}
 .quote{margin:0 0 16px;padding:0 0 0 18px;border-left:3px solid var(--blue);font-size:22px;line-height:1.35}
 .quote cite{display:block;font-size:13px;color:var(--grey);font-style:normal;margin-top:6px}
-.saw{margin:8px 0 24px;font-size:15px}.voice{margin:0 0 12px;padding:0 0 0 14px;border-left:3px solid var(--line);font-size:15px}.working{margin-top:10px}.working>summary{padding:16px 0}
+.saw{display:grid;grid-template-columns:1fr 1fr;gap:28px;background:var(--mist);border-radius:14px;padding:22px 24px;margin:22px 0 8px;font-size:15px}li.changed{color:var(--red)}.saw .passage{font-style:italic;margin:6px 0 0}@media (max-width:734px){.saw{grid-template-columns:1fr}}.voice{margin:0 0 12px;padding:0 0 0 14px;border-left:3px solid var(--line);font-size:15px}.working{margin-top:10px}.working>summary{padding:16px 0}
 ul,ol{padding-left:20px;margin:6px 0}li{margin:5px 0}
 footer{max-width:1024px;margin:0 auto;padding:0 22px 48px;color:var(--grey);font-size:12px;line-height:1.5}
 @media (max-width:734px){.band{padding:56px 18px}.band h2{font-size:28px}.lede2{font-size:17px}.stat .n{font-size:36px}.hero{padding:44px 18px 26px}.hero h1{font-size:36px;line-height:1.1}.hero .lede{font-size:17px}
@@ -306,7 +308,9 @@ def leadership_section() -> str:
     opp = "".join(f"<li><b>{esc(o['title'])}.</b> <span class='muted'>{esc(o['evidence'])}</span></li>"
                   for o in L.opportunities(W))
     return f"""<section id="decision-points"><h2>Decision points</h2>
-<table><tr><th>By</th><th>Decide</th><th>Owner</th><th>Why now</th></tr>{rows}</table>
+<p class="muted">The timeline above and the <a href="/memo">decision memo</a> have the short version.</p>
+<details><summary>Every decision point, with owner and why now ({len(dps)})</summary>
+<table><tr><th>By</th><th>Decide</th><th>Owner</th><th>Why now</th></tr>{rows}</table></details>
 <p class="muted">Dated from the data (order ship dates, renewal anniversaries, the Christmas window); triggers come
 from the register's own thresholds. One page per executive: <a href="/prereads">pre-reads</a>.</p></section>
 <section id="opportunities"><h2>Opportunities</h2><ul>{opp}</ul></section>"""
@@ -561,23 +565,29 @@ def _quotes() -> list[tuple[str, str]]:
 
 
 def _saw_panel() -> str:
+    """Proof that the sales director wasn't prompted: what it saw, and who never saw it (boundaries.py)."""
     import boundaries as BD
     c = BD.sales_director_card(W)
-    return (f"<div class='card saw'><b>What the sales director saw.</b> Its round-2 prompt contained the announcement: "
-            f"<i>\u201c{esc(c['passage_it_saw'][:240])}\u2026\u201d</i> Its standing brief says only: "
-            f"<i>\u201c{esc(c['standing_brief_line'])}\u201d</i> It didn't see the plan in round 1. All "
-            f"{c['numbers_found_in_prompt']} of the {c['numbers_cited']} numbers it cited were in its prompt. The "
-            f"{len(c['outside_never_saw'])} outside actors (customers, Harbor Ridge, rivals, the regulator) never saw the plan.</div>")
+    facts = [f"It didn't see the plan in round 1; it reacted the round the plan was announced.",
+             f"Its standing brief says only: \u201c{esc(c['standing_brief_line'])}\u201d",
+             f"All {c['numbers_found_in_prompt']} of the {c['numbers_cited']} numbers it cited were in its prompt.",
+             f"The {len(c['outside_never_saw'])} outside actors (customers, Harbor Ridge, rivals, the regulator) never saw the plan."]
+    return (f"<div class='saw'><div><div class='muted'>What the AI sales director saw in round 2</div>"
+            f"<p class='passage'>\u201c{esc(c['passage_it_saw'][:300])}\u2026\u201d</p></div>"
+            f"<div><div class='muted'>Why this isn't prompted</div><ul>{''.join(f'<li>{f}</li>' for f in facts)}</ul></div></div>")
 
 
 def _watch_strip() -> str:
+    """Today vs the time leap, with what changed marked: the watcher recognising a rehearsed branch."""
     now, later = watcher.check(W), watcher.check(W, dt.date(2027, 2, 15), True)
+    shown = lambda res: {b["name"]: b["status"] for b in res["branches"] if b["status"] in ("on this branch", "blind spot")}
+    a, b = shown(now), shown(later)
 
-    def col(res, title):
-        rows = "".join(f"<li><b>{esc(b['status'])}</b>: {esc(b['name'])}</li>" for b in res["branches"]
-                       if b["status"] in ("on this branch", "blind spot"))
+    def col(cur, other, title):
+        rows = "".join(f"<li{' class=changed' if n not in other else ''}><b>{esc(st)}</b>: {esc(n)}"
+                       f"{' <span class=tag>changed</span>' if n not in other else ''}</li>" for n, st in cur.items())
         return f"<div class='card'><div class='muted'>{title}</div><ul>{rows}</ul></div>"
-    return f"<div class='grid'>{col(now, 'Today, 23 Nov')}{col(later, 'Time leap to 15 Feb (scenario feed)')}</div>"
+    return f"<div class='grid'>{col(a, b, 'Today, 23 Nov')}{col(b, a, 'Time leap to 15 Feb (scenario feed)')}</div>"
 
 
 def _story(story, drop: float, base: float, tl: str, chips: str) -> str:
@@ -592,7 +602,7 @@ def _story(story, drop: float, base: float, tl: str, chips: str) -> str:
     return f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
 <p class="lede">Vireon is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. The rehearsal plays
 both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
-<p class="lede">AI plays the people. Code computes every euro, hour and date from the 31 case files, and 98% of the
+<p class="lede small">AI plays the people. Code computes every euro, hour and date from the 31 case files, and 98% of the
 numbers the AI actors cite match the data.</p>
 <div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/memo">Take the decision memo into the meeting</a>
 <a href="/watch">See what's firing today</a></div>
@@ -601,8 +611,9 @@ numbers the AI actors cite match the data.</p>
 <p class="lede2">The 2027 pay plan rewards US bookings. When it's announced as drafted, the AI sales director reads it and
 cuts Southeast Asia effort from 90% to 30%, and hiring falls with it. The AI CEO diagnoses the cause and realigns the plan.
 It isn't one lucky run: the effort cut happened in {hits} of {n} live worlds with the plan as drafted.</p>
-{quotes}{_saw_panel()}
+{quotes}
 <div class="chartwrap">{story.effort_svg()}</div>
+{_saw_panel()}
 <p class="note">If nobody realigns, {never[0]} of {never[1]} worlds break and the median value falls
 {PR.never_realign_cost():.0%} (Abdo's live runs, Haiku, 8 paired worlds per variant). Every week the drafted plan runs
 before it's realigned costs about {eur(late['per_week'])} of SEA margin. Realigning before it's signed is best: about 1 in 5
@@ -638,9 +649,9 @@ and the whole plan fits in the <a href="/memo">decision memo</a>.</p></div></div
 were wrong twice: they held prices when the real rivals raised them 1.5 points, and they made water utilities too
 price-sensitive. They got the direction of the three outcomes the surcharge moved right, and beat "nothing changes" on all three.</p>
 {story.trust_row()}
-<p class="note">Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a regulator calibrated on both,
-and automated checks on every case figure, time and preview consistency. <a href="/run">Try a move</a> to change the
-assumptions yourself.</p></div></div>"""
+<p class="note">Any company is a config: the same engine reproduces Vireon's numbers to the cent from a JSON file and ran
+the blind company with no new code. Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a
+regulator calibrated on both, and 100 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
 
 
 # ---------------------------------------------------------------- rehearsal
