@@ -123,7 +123,7 @@ def effort_svg() -> str:
         tm = (r["replies"].get("sea_team") or {}).get("reply") or {}
         pts.append((r["round"], r["date"], float(sd.get("sea_effort", 0)), float(tm.get("hire_fill_rate", 0)),
                     r.get("response") or ""))
-    W, H, L, R, T, B = 760, 300, 58, 150, 44, 46
+    W, H, L, R, T, B = 760, 330, 58, 150, 76, 46
     xs = {p[0]: L + (p[0] - 1) * (W - L - R) / max(1, len(pts) - 1) for p in pts}
     y = lambda v: T + (1 - v) * (H - T - B)
     out = []
@@ -152,8 +152,8 @@ def effort_svg() -> str:
         last = pts[-1]
         out.append(f'<text x="{xs[last[0]] + 12}" y="{y(last[idx]) + (4 if key == "effort" else 16)}" font-size="13" '
                    f'fill="{INK}">{name} {last[idx]:.0%}</text>')
-    legend = "".join(f'<rect x="{L + i * 170}" y="6" width="14" height="4" rx="2" fill="{c}"/>'
-                     f'<text x="{L + i * 170 + 20}" y="12" font-size="12.5" fill="{INK}">{n}</text>'
+    legend = "".join(f'<rect x="{L + i * 290}" y="6" width="14" height="4" rx="2" fill="{c}"/>'
+                     f'<text x="{L + i * 290 + 20}" y="12" font-size="12.5" fill="{INK}">{n}</text>'
                      for i, (c, n) in enumerate(((BLUE, "SEA sales effort (sales director)"), (AMBER, "SEA hiring (SEA team)"))))
     label = "Line chart of SEA sales effort and SEA hiring by round in one recorded live run."
     return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{label}" font-family="{FONT}">'
