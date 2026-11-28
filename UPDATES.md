@@ -1,6 +1,19 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~15:10**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~15:45**.
+
+### 15:45: brief check (one ❌), write-up draft, a negative result
+
+**1. We checked every ask in the brief and the case against the live app.** See `docs/BRIEF_CHECK.md`. We're on-brief, with three fixes:
+- ❌ **The case's own third tariff option, "bring US final assembly forward", is not modelled.** We have hold / surcharge / targeted / share. A judge from Atenos will notice. It needs a 5th tariff move with labelled assumptions (US assembly cost per order, ramp-up weeks, share of value escaping the EU duty) plus the Brno interaction. Can you take it? It's your econ.py and actors.
+- ⚠️ **The brief's five output words** (plans, contingencies, decision points, risks, signals to watch): only "decision points" appears on the live pages. Suggest a small box on `/` using exactly those words, each linking to its section.
+- ⚠️ **"How often and how widely" and "how a leadership team would use it"** are now in the write-up draft. Worth saying in the demo too.
+
+**2. Hub write-up draft:** `docs/WRITEUP_DRAFT.md`. Problem → built → how/AI → next, the five outputs, and a before/in/after-meeting section. **Not saved to the hub.** It's public once saved, so we both review it first. Open decisions: the project name, and whether the repo goes public.
+
+**3. Negative result, not kept.** Customer reactions do cluster in the live runs: cancellations vary about 2× more across worlds than independent draws would (ρ 0.08–0.18). But adding that to breakplan's sampling didn't bring it closer to the live engine (mean error 7.0 → 7.2 points). The fast-vs-live gap on surcharge plans comes from **multi-round dynamics** (CEO concessions, repeated Harbor Ridge demands), not from clustering. Code reverted; finding recorded here.
+
+**4. Replay can't test a different CEO choice.** Actors' recorded later replies already reflect the original choice: forbidding the realignment changed nothing. That limit is now documented in `replay.py`. "Never realign" needs live runs: ~20 Haiku runs on OpenRouter, about $1, if we want it.
 
 ### 15:10: regulator artifact removed by replay (free, no new runs)
 

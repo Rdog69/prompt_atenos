@@ -49,6 +49,30 @@ A **rehearsal engine** for a leadership decision, running live today on Atenos's
 
 **Rehearse once, recognise the branch later.** That links Atenos's monitoring, which works after a decision, to the moment before it.
 
+**The five outputs the brief asks for:**
+- **Plans:** the option matrix, all 16 plans compared.
+- **Contingencies:** the response to agree in advance for each way a plan breaks.
+- **Decision points:** dated, with owners (the first: the tariff response, due before the first order ships on 30 Nov).
+- **Risks:** 20 problems computed from the data, plus the failure chains the rehearsals produce.
+- **Signals to watch:** new instruments, with thresholds, that the watcher reads 24/7.
+
+## How a leadership team uses it
+
+The brief asks how a team would actually use this. Our answer covers three moments around its one or two meetings:
+
+1. **Before the meeting:**
+   - Each executive gets a one-page pre-read: how the move hits their area, and the question only they can answer.
+   - The war-room brief fits in 30 seconds.
+2. **In the meeting:**
+   - Play the move live and see which plans break and how easily.
+   - Agree the responses for the 2–3 dangerous branches while everyone is calm.
+   - Leave with dated decision points and owners.
+3. **After it:**
+   - The agreed responses and signals become rows in the decision register.
+   - The watcher tells the team **which branch reality is on**, and hands them the response they agreed.
+
+That's how AI changes **how often and how widely** a team rehearses. *Widely:* 18 perspectives across 800 rehearsals instead of a few voices in one meeting. *Often:* the watcher keeps checking every day, not once.
+
 ## How it works, and what's AI about it
 
 **AI decides, code computes.**
