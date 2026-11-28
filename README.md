@@ -1,159 +1,298 @@
-# prompt_atenos: Strategic Response Rehearsal
+# prompt_atenos: a flight simulator for leadership decisions
 
-Prompt Strategy Hackathon (Aaltoes, Espoo, 28–29 Nov 2026), **Atenos challenge**:
-*"How might AI help a leadership team find out how others, outside and inside the company, will respond to a strategic move, before they commit to it?"*
+Aaltoes Prompt Strategy Hackathon, Espoo, 28-29 Nov 2026 · Atenos challenge, "See the response before you move"
 
-We rehearse a leadership move against the people who will answer it (customers, the US distributor, a rival, the plant, the sales organisation) over several rounds. **Code does every euro, hour and threshold. LLMs only play the actors.** The output isn't a report you throw away after the meeting. It's a set of signposts and pre-agreed responses, written in the same decision → assumption → instrument format Atenos's own data uses.
+> *"How might AI help a leadership team find out how others, outside and inside the company, will respond to a strategic move, before they commit to it?"*
 
-> **Status (Sat 28 Nov, afternoon):** the engine runs with **live LLM actors** (18 actors + an LLM CEO chair). The first live runs and a seeded experiment are done (see below). A **judge-facing web app and a 24/7 signpost watcher are live on Maritime**: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/. Work log: [docs/PROGRESS.md](docs/PROGRESS.md); plan: [docs/ROADMAP.md](docs/ROADMAP.md); pitch: [docs/PITCH.md](docs/PITCH.md).
+Live demo (runs 24/7 on Maritime): https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/
+· [Replay a live AI run](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay)
+· [Signpost watcher, time leap](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15)
+· [Pre-reads](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/prereads)
+· [Register rows](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/register)
 
-## Quick start (Windows PowerShell)
+## TL;DR
+
+Vireon's leadership is about to commit €6M to Southeast Asia and still has to decide how to answer a 15% US tariff. Before they commit, this tool plays both moves against the people who will respond, over several rounds:
+- outside the company: 11 US customers, the US distributor, two rivals and a regulator;
+- inside it: the sales director, the Singapore team, the Brno plant and an AI CEO.
+
+AI plays the people. Code computes every euro, hour and deadline from Atenos's 31 data files.
+
+The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
+
+Why trust it:
+- 60 tests reproduce the case figures.
+- 98% of the numbers the AI actors cite trace back to the data.
+- A backtest on Vireon's own 2025 surcharge gets the direction right 3 times out of 3.
+- A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
+
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did every time, and Qwen did in 82% of 72 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+
+### ELI5
+
+A pilot doesn't learn what happens when an engine fails by waiting for it to fail; they practise in a simulator first. A leadership team usually can't. They have a few weeks, partial information and one or two meetings, and they only find out how customers, rivals or their own sales people react *after* committing.
+
+We built the simulator. You pick a move. AI characters, each knowing only what they'd really know, decide how to react. Our code works out what that does to money, factory hours and deliveries. Then the company responds, surprises happen, and we go again.
+
+At the end you see which plans break, how easily, and what to agree today so you're ready. After that, a watcher keeps checking the real data and tells you when reality starts following one of the paths you rehearsed.
+
+## The 3-minute demo
+
+1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the war-room brief.**
+   - The proposal as drafted breaks on 1 event; realigned, it needs 3.
+   - Below that come the decision points by date. The first is the tariff response, due before the first order ships on 30 Nov.
+   - Then the opportunities, and the tripwires already firing today.
+2. **0:45, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
+   - The pay plan becomes visible inside the company, and the AI sales director cuts SEA effort to 30%.
+   - Outside actors never see the plan.
+   - The AI CEO finds the fix on its own.
+3. **1:45, [`/watch`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15) with the time leap.**
+   - On the case date the watcher reports the branches *tariffs stay*, *Brno squeeze* and *protection drift*.
+   - It flags the pay-plan branch as a blind spot, because no instrument can see it.
+   - On 15 Feb it flips to *tariff deal*.
+4. **2:30, [`docs/BACKTEST.md`](docs/BACKTEST.md) and [`docs/BASELINE.md`](docs/BASELINE.md):** the backtest on the real 2025 episode, the plain-LLM comparison, and where we were wrong.
+
+## How it maps to the challenge
+
+| The brief asks for | What we built | Where |
+|---|---|---|
+| How others outside and inside will respond | 18 AI actors with information boundaries: outside actors only see public moves; inside actors see the pay plan, the plant, the budget | `actors.py`, `/replay` |
+| Step 1: choose a move | 4 spearhead options × 4 tariff responses = 16 plans | `econ.py` |
+| Step 2: actors react | One AI agent per actor; JSON replies with cited evidence; customers see each other's moves (contagion) | `actors.py`, `engine.py` |
+| Step 3: update the world | Code applies each reply: margins, duty, service contracts, Brno's day-by-day schedule | `world.py`, `econ.py` |
+| Step 4: the company responds | An AI CEO picks from options that code has priced in euros | `engine.py` |
+| Step 5: next round, second-order effects, surprises | Rounds with shocks (a fitter leaves, a tariff deal, a rival poaches sellers) | `engine.py` |
+| Step 6: compare, and strengthen each | Option matrix with distance to failure and the pre-agreeable lever that fixes each weak point | `breakplan.py`, `/` |
+| Plans · contingencies · decision points · risks · signals to watch | Option matrix · pre-agreed responses · dated decision points with owners · 20 computed issues + failure chains · the watcher | `/`, `/watch` |
+| "Expose weaknesses, interactions and opportunities" | Cross-decision conflicts (the register bets both ways on the tariff); an opportunities panel | `issues.py`, `leadership.py` |
+| "Not to predict the future" | We measure robustness: how many things must go wrong before a plan breaks | everywhere |
+| A team of 5-8, partial info, 1-2 meetings | War-room brief; one pre-read per executive (6 in the data) | `/prereads` |
+| Atenos's product | Output as rows for their own register (`assumptions.csv` / `instruments.csv` columns), and a watcher that monitors them | `/register`, `watcher.py` |
+
+## How it works
+
+### The rehearsal loop (the brief's six steps)
+
+```mermaid
+flowchart LR
+    M["1 · Choose a move<br/>spearhead × tariff response"] --> R["2 · Actors react<br/>18 AI agents, JSON + evidence"]
+    R --> W["3 · Code updates the world<br/>euros, hours, deliveries"]
+    W --> C["4 · Company responds<br/>AI CEO picks from priced options"]
+    C --> S["5 · Next round<br/>second-order effects + surprises"]
+    S --> R
+    S --> X["6 · Compare and strengthen<br/>distance to failure, hedges"]
+    X --> O["Plans · contingencies · decision points<br/>risks · signals · register rows"]
+```
+
+### What the AI decides and what the code computes
+
+```mermaid
+flowchart LR
+    subgraph AI["AI (Haiku 5.5 or Qwen on CSC)"]
+        A1["Customer: accept / share / delay / cancel"]
+        A2["Distributor: support / conditional / resist"]
+        A3["Sales director: effort per market"]
+        A4["CEO: which priced option"]
+    end
+    subgraph CODE["Code (stdlib Python, tested)"]
+        C1["Margins, duty, surcharge pass-through"]
+        C2["Brno day-by-day schedule incl. Christmas dip"]
+        C3["Share gain, rebate drain, service value"]
+        C4["Grounding check on every cited number"]
+    end
+    AI -- "a decision, never a number" --> CODE
+    CODE -- "consequences in euros and days" --> AI
+```
+
+Actors choose reactions, and code decides what those reactions cost. An actor can't invent a 40% churn rate or a €5M loss. Every number it cites in its reasoning is checked against what it was given (`grounding.py`), and 98% trace back.
+
+### The modules and how they connect
+
+```mermaid
+flowchart TB
+    CSV[("31 Vireon CSVs<br/>(Atenos mock data)")] --> WORLD["world.py<br/>deterministic world model"]
+    REG["assumptions.py<br/>every non-data number, labelled"] --> ECON
+    WORLD --> ECON["econ.py<br/>coupled profit and loss: tariff + spearhead"]
+    WORLD --> ACT["actors.py<br/>18 actors: brief, schema, apply()"]
+    ACT <--> LLM["llm.py<br/>OpenRouter or vLLM · cache · budget cap"]
+    ACT --> ENG["engine.py<br/>rounds · shocks · AI CEO · failure chains"]
+    ECON --> ENG
+    ENG --> GR["grounding.py"]
+    ENG --> LOG[("run logs")]
+    ECON --> BP["breakplan.py<br/>distance to failure (Abdo)"]
+    WORLD --> ISS["issues.py<br/>20 computed issues"]
+    WORLD --> WAT["watcher.py<br/>signposts · branch recognition"]
+    BP --> WAT
+    ISS --> LEAD["leadership.py<br/>decision points · opportunities<br/>pre-reads · register rows"]
+    WAT --> LEAD
+    BP --> LEAD
+    LEAD --> WEB["web.py · live on Maritime"]
+    WAT --> WEB
+    BP --> WEB
+    LOG --> WEB
+```
+
+### Rehearse once, recognise the branch later
+
+Atenos's model monitors decisions after they're made, and the challenge asks about the time before. Here the rehearsal writes the instruments and responses that the monitoring then uses:
+
+```mermaid
+flowchart LR
+    REH["Rehearsal<br/>before the meeting"] --> BR["Each failure branch stored<br/>as the instrument pattern it leaves"]
+    REH --> PRE["Pre-agreed responses<br/>+ owners"]
+    REH --> ROWS["Proposed register rows<br/>(Atenos's columns)"]
+    ROWS --> REGS[("Decision register")]
+    REGS --> WAT["Watcher · 24/7 on Maritime"]
+    BR --> WAT
+    WAT -- "readings match a branch" --> ON["'We are on branch X'<br/>+ the response agreed in advance"]
+    WAT -- "no instrument can see it" --> BLIND["Blind spot: add an instrument"]
+    WAT -- "fired, matches no branch" --> AGAIN["Re-rehearse"]
+```
+
+## Modules
+
+| Layer | File | What it does |
+|---|---|---|
+| World | `rehearsal/world.py` | Loads the 31 CSVs and computes every fact the rest uses: order margins at each duty rate, Brno's day-by-day schedule with the Christmas dip measured from data (57.6%), instruments re-read from raw data (stale-tripwire detection), market growth, the Harbor Ridge rebate, incentive alignment, overdue follow-ups, the FX change since each order, and the register-wide conflict scan |
+| | `rehearsal/assumptions.py` | Every number that is not in the data, labelled `data` / `derived` / `pilot` / `assumption` / `scenario`, and overridable with `--set key=value` |
+| Economics | `rehearsal/econ.py` | Coupled P&L: the tariff response on the 11 open orders (duty follows each customer's actual ship date), service margin over a horizon, spearhead share gain, rebate drain, and the "what would have to be true" ratio |
+| Actors | `rehearsal/actors.py` | 18 actors: 11 US customers (one agent each), Harbor Ridge, Tallgrass, the SEA rival, the SEA regulator, the sales director, the SEA team, Brno. Each has a grounded brief, a JSON schema, a rule-based fallback policy, and an `apply()` that clamps the reply and changes the state |
+| Engine | `rehearsal/engine.py` | Rounds in 3 phases (partners and inside actors → customers → plant), surprises and a shock library, company options priced before you pick, the AI CEO, and failure chains from state diffs. It warns loudly if any reply falls back to the rules |
+| | `rehearsal/llm.py` | Stdlib OpenRouter / OpenAI-compatible client: disk cache (same seed + prompt replays free), parallel calls, spend tracking, a hard budget cap; an empty reply retries once with reasoning off |
+| | `rehearsal/grounding.py` | Checks every number in an actor's claims against its prompt (unit variants allowed) |
+| Analysis | `rehearsal/breakplan.py` | Distance to failure (by Abdo): the smallest set of reactions or shocks that cuts a plan's value by 25%, the hedge that prevents it, no-regret moves, signposts |
+| | `rehearsal/issues.py` | 20 issues computed from the data, each with evidence and a keyword scorer |
+| | `rehearsal/leadership.py` | The brief's outputs for a 5-8 person team: dated decision points with owners, opportunities, one pre-read per executive, proposed register rows |
+| Monitoring | `rehearsal/watcher.py` | Re-reads every instrument, flags fired-but-unrecorded tripwires, recognises which rehearsed branch reality is on, flags blind spots, and offers a labelled scenario time leap |
+| Interface | `rehearsal/web.py` + `Dockerfile` | The judge-facing app (stdlib): `/` war room + matrix, `/run` rehearse with editable assumptions, `/replay`, `/watch`, `/prereads`, `/register` (+ CSV), JSON APIs, Maritime cron via `POST /chat` |
+| | `rehearsal/run.py` | CLI: single run, `--compare` (16 plans × 2 worlds), `--sample N`, `--judge harbor_ridge` (a human plays an actor), `--company manual\|auto\|llm`, `--seeds N` |
+| Validation | `rehearsal/test_world.py` | 60 checks: case figures, a mutation test (1,836 datasets), branch recognition, FX, leakage, held-out sanity, audit fixes, brief outputs |
+| | `rehearsal/backtest.py` | Freezes the world at 31 May 2025, rehearses the real June 2025 surcharge, and scores it against what happened |
+| | `rehearsal/baseline.py` + `heldout.py` | Plain LLM vs ours on the same data with 4 hidden anomalies, graded by a strict LLM judge |
+
+## What the rehearsal finds in the Vireon data
+
+`issues.py` computes 20 issues from the files. The top ones:
+
+1. The register bets the tariff stays low *and* high. `hold-us-prices` holds only while the duty is below 10%; the spearhead's instrument holds only at 12% or more. No duty level keeps both decisions safe.
+2. The 2027 pay plan works against the SEA proposal:
+   - 60% of the sales director's bonus is on US bookings;
+   - the accelerator is North America only;
+   - SEA hires get no commission for 6 months;
+   - share awards count only the Americas.
+
+   The plan is dated December, so it can still change.
+3. The Brno tripwire fired and nobody recorded it. The register says "armed, 410 h"; the raw data shows 368 h, below the 400 h line.
+4. Brno is borderline on delivery. With the measured Christmas dip, shipping on time needs at least 374 h a week. At 368 h one order is late. If one more fitter leaves (328 h), three are late, the worst by 17 days.
+5. What would have to be true: SEA must win at least 2.45× the share per euro the US wins even if tariffs never end, and 3.70× at today's 27% odds of them ending. The proposal never states this.
+6. The US adds twice the demand in euros (+€98M/yr vs +€48M) even though SEA grows faster in percent.
+7. The price problem is pumps. Of 89 US deals lost on price, 83 were pumps and 6 were separators.
+8. The 4 price-protection customers ship first and hold €544k/yr of service contracts. Brindlemoor renews on 4 Dec and Rushholt on 20 Dec, right when a surcharge would land.
+9. The 3 load-bearing assumptions behind the €6M have no owner and no instrument; every instrument watches the US.
+10. The €6M is labelled "reversible" at high impact, though most of it buys hires and partner contracts. The plain-LLM baseline found this one, and we then added it.
+11. If a tariff deal lands, 6 of 11 open orders ship after 1 Feb, so a fixed surcharge loses its point. Make it conditional on the duty at shipment.
+12. FX cushions the tariff slightly (real ECB data): the euro is 1.7-4.1% cheaper in dollars than when each order was placed.
+
+## Five checks on whether it works
+
+```mermaid
+flowchart LR
+    T["1 · Is the maths right?<br/>60 tests, mutation test"] --> G["2 · Do actors stick to the facts?<br/>grounding 98%"]
+    G --> S["3 · Is the behaviour stable?<br/>seeds + 2 AI models"]
+    S --> B["4 · Is it realistic?<br/>backtest on 2025"]
+    B --> P["5 · Is it better than a plain prompt?<br/>baseline + hidden anomalies"]
+```
+
+| Check | Result | Cost |
+|---|---|---|
+| 1. Correctness | Every case figure reproduced (€6.2M open orders, margin 31% → 18%, €620k extra duty, the €32,068 rebate…). Tripwire detector: 100% on 1,836 mutated datasets | free |
+| 2. Grounding | 98.1-98.2% of numbers in actors' claims trace to their prompt, or to a calculation shown with its inputs (target 99%). All 741 live replies were real AI replies (0 fallbacks) | n/a |
+| 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's Roihu runs (Qwen3.8-27B, 148 worlds): effort cut in 82% of misaligned worlds (59/72) vs 0% aligned (0/66). The regulator behaves differently in the two models (Haiku 0/39, Qwen 98%), so we treat it as unmeasured | $0.55 + free (CSC) |
+| 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't) | $0.05 |
+| 5. Baseline + hidden anomalies ([details](docs/BASELINE.md)) | Same model given all the CSVs and a plain prompt: 7.7 of 18 planted issues and 3.7 of 4 hidden anomalies; it never finds the ones that need arithmetic across files. Given our analysis, the model anchors on it (2.7 of 4 hidden), so we pair the code with a fresh-eyes pass: 15-16 of 18 + 4 of 4 in every seed | $0.48 |
+
+### What the live AI runs showed
+
+- The AI produced the pay-plan trap on its own; no rule tells it to. The AI sales director cut SEA effort as soon as the drafted plan was announced, and said openly that its pay favours the US.
+- The AI CEO found the remedy itself in 4 of 4 runs: realign the pay plan.
+- After a tariff deal, AI customers delayed orders so they would ship after 1 Feb at 5% duty. Nobody coded that, and the P&L now credits it.
+- The live runs exposed three bugs, all fixed:
+  - information leaks (outside actors saw internal plans);
+  - our own announcement contradicting the realignment;
+  - a CEO chasing previews that ignore reactions.
+
+### Distance to failure (25% loss = "broken")
+
+| Plan | Events needed to break it | Sampled worlds broken |
+|---|---|---|
+| €6M SEA + hold US prices (as proposed) | 1 | 80% |
+| €6M SEA, pay plan realigned + targeted surcharge | 3 | 3% |
+| €3M / €3M split + targeted | 2 | 39% |
+| €6M US + targeted | 3 | 5% |
+
+Abdo's 148-world measured priors give the same picture: the proposal breaks after 1 event in 93% of worlds, and realigned it needs 3 events and breaks in 7%.
+
+## Run it
+
+Python 3.12 standard library only, no pip installs.
 
 ```powershell
 py -3 rehearsal\test_world.py
 ```
 
 ```powershell
-cd rehearsal; py -3 brief.py
-```
-
-```powershell
-cd rehearsal; py -3 run.py --offline
+cd rehearsal; py -3 web.py
 ```
 
 ```powershell
 cd rehearsal; py -3 run.py --offline --compare
 ```
 
-Live LLM actors (costs credit, about 3 cents per run with Claude Haiku 5.5): copy `.env.example` to `.env`, add `OPENROUTER_API_KEY`, then use `--live`.
+```powershell
+cd rehearsal; py -3 breakplan.py --plans sea:hold,sea_aligned:hold
+```
 
 ```powershell
-cd rehearsal; py -3 run.py --live --spearhead sea --tariff targeted --judge harbor_ridge --company manual
+cd rehearsal; py -3 watcher.py
 ```
 
-Test an assumption: `--set share_gain_pp_per_m_sea=0.25`. Change the surprises: `--schedule "2:fitter-3;3:tariff-deal"`.
+Live AI actors cost OpenRouter credit, about $0.03-0.05 per 3-round run on Claude Haiku 5.5. Copy `.env.example` to `.env`, set `OPENROUTER_API_KEY`, then:
 
-Only the Python 3.12 standard library is needed. No pip installs.
-
-## How it works
-
-```
-choose a move ─► actors react (LLM, JSON, cited evidence) ─► code updates the world ─► company responds
-      ▲                                                                                    │
-      └──────────────── next round: second-order effects + surprise events ◄───────────────┘
-after the last round: compare moves ─► branch map, signposts, contingencies (Atenos format)
+```powershell
+cd rehearsal; py -3 run.py --live --spearhead sea --tariff targeted --company llm
 ```
 
-| File | Role |
+| To | Do |
 |---|---|
-| `rehearsal/world.py` | Deterministic world model built from the 31 Vireon CSVs: order margins, duty, Brno scheduling, instruments re-read from raw data, market growth, Harbor Ridge rebate, incentive alignment, overdue follow-ups |
-| `rehearsal/assumptions.py` | Every number that is **not** in the data, labelled (`assumption` / `scenario` / `derived` / `data`) and overridable |
-| `rehearsal/econ.py` | Coupled economics: tariff response + 2027 spearhead, service value over a horizon, Harbor Ridge rebate drain, and the "what would have to be true" ratio |
-| `rehearsal/actors.py` | 18 actors: 11 US customers (one agent each, seeing peers' moves), Harbor Ridge, Tallgrass, SEA rival, SEA procurement regulator, sales director, SEA sales team, Brno. Each has a grounded brief, a JSON schema, an offline policy and code that applies its reply |
-| `rehearsal/engine.py` | Phased rounds, surprises, company responses previewed in euros, failure chains built from state changes |
-| `rehearsal/run.py` | CLI: single rehearsal, judge/manual play, two-world comparison (tariffs stay vs tariff deal), failure-chain coverage |
-| `rehearsal/llm.py` | OpenRouter client (stdlib): disk cache, parallel calls, spend tracking. Points at any OpenAI-compatible server (e.g. vLLM on CSC) |
-| `rehearsal/grounding.py` | Checks that every number an actor *claims* is traceable to what it was given |
-| `rehearsal/issues.py` | **Eval checklist: 18 issues planted in the data**, with evidence computed by the world model, plus a keyword first-pass scorer |
-| `rehearsal/watcher.py` | **Signpost watcher:** re-reads every instrument, flags tripwires that fired but weren't recorded, surfaces the pre-agreed response and owner; labelled scenario time leap |
-| `rehearsal/web.py` + `Dockerfile` | Judge-facing web app (stdlib): dashboard, rehearse-a-move with editable assumptions, watcher page, JSON APIs, `/schedules` + `POST /chat` (Maritime wakes it every 6 h) |
-| `rehearsal/test_world.py` | Correctness tests plus a mutation test of the tripwire detector |
+| Play an actor yourself | `--judge harbor_ridge` |
+| Test an assumption | `--set share_gain_pp_per_m_sea=0.25` |
+| Change the surprises | `--schedule "2:fitter-3;3:tariff-deal"` |
+| Use another server (e.g. vLLM on CSC) | Set `OPENROUTER_BASE_URL` and `ACTOR_MODEL`; no key needed. See [docs/ROIHU_RUN_PROMPT.md](docs/ROIHU_RUN_PROMPT.md) |
+| Run the backtest | `py -3 backtest.py --live --seeds 5` (about $0.05) |
+| Run the baseline | `py -3 baseline.py --live --seeds 3` (about $0.50; prompts over 100k tokens bill at 5×) |
 
-## Verified so far (offline, reproducible)
+So far we've spent $2.28 of a $30 OpenRouter budget, plus free CSC GPU time.
 
-- **19/19 case figures reproduced** from the PDFs and README: €6.2M open orders, margin 31% → 18%, €620k extra duty, 4 price-protection requests, and Harbor Ridge's only non-zero historical rebate (€32,068) recomputed exactly from volumes.
-- **Mutation test of the tripwire detector:** 1,836 mutated datasets including exact band boundaries. Band accuracy, stale-tripwire recall and precision are all 100%, checked against an independently hand-coded band table.
-- **Grounding checker:** passes real figures and flags invented ones ("25% price cut", "40% churn").
+## Limits
 
-## Findings the code surfaces from the Vireon data
+- It doesn't forecast. It measures how robust each plan is and what breaks it.
+- The share-gain rates per €M are invented and labelled. That's why we present ratios ("what would have to be true") and robustness instead of absolute euros. Change them with `--set` and watch the ranking.
+- The AI actors have known biases:
+  - in the backtest they under-reacted on rival pricing and flattened segment differences;
+  - the regulator's behaviour depends on which model plays it.
+- The samples are small: 5 backtest seeds, 3 baseline seeds and 4 hidden anomalies. Read them as direction, not rates.
+- The leadership team in the engine is one AI CEO rather than a 5-8 person table. The pre-reads are for the real team.
 
-1. **The Brno tripwire fired and nobody recorded it.** The register says "armed, 410 h". Raw data shows 372 and 368 h a week in November, below the 400 h threshold.
-2. **Two load-bearing assumptions point opposite ways.** "Hold US prices" bets the tariff stays *below 10%*; the spearhead proposal bets US tariffs *stay high*.
-3. **The 2027 incentive plan pulls against the Southeast Asia proposal.** 60% of the sales director's bonus is on US bookings, the 1.5× accelerator is North America only, SEA new hires get no commission for six months, and executive share awards count only the Americas. It's dated December, so it's *future* information on the case date.
-4. **The US adds about twice the demand in euros** (+€98M/yr vs +€48M/yr) even though SEA grows faster in percent.
-5. **The US price problem is pumps, not separators.** Of 89 US deals lost on price, 52 were dosing pumps, 31 process pumps and only 6 separators, so a separator surcharge hits the line that *wasn't* losing on price. The October "weakened" lost-on-price reading (30%) is 3 of 10 deals; the trailing 12 months is 43%.
-6. **The 4 price-protection customers ship earliest and hold about €544k/yr of service contracts.** Two renew in December (Brindlemoor 4 Dec, Rushholt 20 Dec), right when a surcharge would land. The first order ships 30 Nov while the tariff decision is still open.
-7b. **Brno is borderline on delivery.** Brno's Christmas weeks run at 58% of a normal week, measured from Dec 2024 and Dec 2025. With that dip, shipping every open US order on time needs **≥374 h/week**. Today's 368 h makes the last order about 2 days late; the 376 h plan just makes it; one more fitter leaving (328 h) makes 3 orders late, the worst by 17 days. Day-by-day schedule. US work has also cut European separator assembly by 38%.
-7c. **Two load-bearing assumptions behind the €6M proposal (`sea-demand`, `one-market-focus`) have no owner and no instrument.** Every existing instrument watches the US side.
-7. **Follow-ups are overdue,** including the tariff-exposure list that was due *before* the tariff meeting.
-8. **If a tariff deal lands, 6 of the 11 open orders ship after 1 Feb,** so the surcharge's gain nearly disappears while its relationship cost remains.
-9. **What the SEA proposal implicitly assumes:** for SEA to beat spending the same €6M in the US, each euro in SEA must win **≥2.45× the share points** a euro wins in the US even if tariffs never end, and **2.75–3.7×** at today's 27% market odds of tariffs ending. Computed from market sizes and margins in the data; the proposal never states it.
+## Docs
 
-10. **FX is a small cushion, not an amplifier (real ECB data):** the euro is 1.7–4.1% cheaper in dollars than on each open order's date (1.1165 on 6 Nov 2026). With euro invoicing, the protection customers' dollar cost is about 2.7% below what they signed for, so a 50/50 split (5% surcharge) nets about +2%. With dollar invoicing, Vireon's euro revenue is up 2–4%, which offsets roughly a quarter to a third of the 10-point duty rise. The files don't say which currency Vireon invoices in. It doesn't change the ranking.
+- [docs/PITCH.md](docs/PITCH.md): the pitch and judge Q&A.
+- [docs/AUDIT.md](docs/AUDIT.md): holes found and fixed, and status against the brief.
+- [docs/BACKTEST.md](docs/BACKTEST.md), [docs/BASELINE.md](docs/BASELINE.md): validation details.
+- [docs/ROADMAP.md](docs/ROADMAP.md), [docs/PROGRESS.md](docs/PROGRESS.md): plan and work log.
 
-## Data
+## Data and disclosure
 
-`vireon_data/vireon-data/` is the Atenos-provided **fictional** mock data (31 CSVs + README), unchanged. The only real series is the ECB USD/EUR rate.
-
-## Disclosure (hackathon rules)
-
-Everything in `rehearsal/` was written during the event. Prior work by a team member ([agent-trust-kit](https://github.com/FrankPonce/agent-trust-kit): signed approvals and receipts) may be reused for the approval/receipt step and will be marked where used.
-
-## First live runs (Haiku 5.5 actors + LLM CEO chair; 3 runs, $0.14 total)
-
-- **All 171 actor/CEO replies were valid JSON**; about 2 minutes and 5 cents per 3-round run. Grounding (numbers in claims traceable to the prompt, or shown as a one-step calculation): **98.7% and 96.7%** after fixes (target ≥95%).
-- **Incentive misalignment emerges from the AI actors, not from our rules:**
-
-  | Plan | AI sales director: SEA effort by round | AI SEA team: hiring by round |
-  |---|---|---|
-  | As drafted | 90% → 35% → 30% | 40% → 30% → 30% |
-  | Realigned before signing | 90% → 90% → 85% | 70% → 70% → 75% |
-
-  One sample each; seeded repeats are next.
-- **Second-order behaviour nobody coded:** after the tariff deal, customers delay orders so they ship after 1 Feb at 5% duty instead of 15%.
-- **Fixed after run 1:**
-  - Information leaks: outside actors had seen internal plans and staffing. They now see only public events.
-  - Our own announcement text contradicted the realignment lever (the actors caught it).
-  - The CEO chased previews that ignore reactions. The previews are now labelled, and the CEO keeps the move under test.
-  - Grounding-checker bugs.
-
-## Seeded experiment (4 seeds × 2 conditions, LLM actors + LLM CEO)
-
-- **Every time the 2027 plan was announced unaligned (2 of 2), the AI sales director cut SEA effort to 0.35 and 0.30.** In all 26 aligned rounds, effort held at 0.85–0.90. Hiring under an unaligned announcement: 0.45 and 0.30.
-- **The AI CEO found the remedy itself in 4 of 4 drafted-plan runs.** It realigned the incentive plan (twice pre-emptively, twice after the effort collapse), and effort recovered to 0.90. That's why final values converge (€2.20M vs €2.19M): the rehearsal surfaces both the failure and the fix.
-- The offline policies now use these **measured** values (effort 0.33, hiring 0.38) instead of invented ones.
-- Grounding across about 600 replies: 96.6–97.0%. After handing actors code-computed euro amounts: **98.1–98.2%**. Target ≥99%. The remaining misses are actors halving or summing figures in their head.
-- OpenRouter spend to date: $0.55 of $30.
-
-## Break the plan + branch recognition (offline, free)
-
-- **Distance to failure** (`breakplan.py`, by Abdo): the smallest set of actor reactions or shocks that cuts a plan's value by at least 25%. It now uses **pilot values from the live AI runs** (SEA effort 0.33, hire fill 0.38; prior 0.75 = Laplace-smoothed 2 of 2). n=2, so these are pilot calibrations, not statistics.
-
-  | plan | 20% loss | 25% | 30% |
-  |---|---|---|---|
-  | SEA as drafted (`sea:hold`) | 1 | 1 | 1 |
-  | SEA realigned (`sea_aligned:hold`) | 2 | 3 | >4 |
-  | split (`split:hold`) | 1 | 2 | 3 |
-  | US (`us:hold`) | 2 | 2 | >4 |
-
-  The drafted plan's own pay plan is its biggest single risk: **−€1.01M of €2.36M from one reaction.** Realigning before the plan is signed in December prevents all of it, at no *modelled* cost.
-- **Rehearse once, recognise the branch later** (`watcher.py`, `/watch`): each rehearsed branch is stored as the instrument pattern it leaves behind. On the case date the watcher says we are on *tariffs stay*, *Brno squeeze* (1 order late at 368 h/wk) and *protection drift* (€544k/yr; Brindlemoor renews 4 Dec). On 20 Jan (scenario feed) we are *between* the two tariff branches. On 15 Feb it flips to *tariff deal* (SEA now needs 5.88× vs 3.70×). The pay-plan branch is a **blind spot**: no instrument in the register can see it.
-
-## Backtest: the 2025 pump surcharge ([docs/BACKTEST.md](docs/BACKTEST.md))
-
-The actors saw only data up to 31 May 2025 (checked automatically) and rehearsed the 8% US pump surcharge of 1 Jun 2025 (5 seeds, plus a no-surcharge control; $0.05). On the three outcomes the surcharge actually moved, the direction was right each time and persistence was beaten on error each time:
-
-| | Rehearsed effect | Actual change |
-|---|---|---|
-| Win rate | −9 pts | −12 pts |
-| Lost-on-price share | +16 pts | +19 pts |
-| Harbor Ridge volume | −5 pts | −7 pts |
-
-Honest misses:
-- the AI rivals held prices, while the real ones raised them +1.5 pts;
-- the AI water utilities turned price-driven, while the real ones didn't;
-- the lost-on-price level overshoots (50% vs 38%).
-
-## Baseline: plain prompt vs our tool ([docs/BASELINE.md](docs/BASELINE.md), $0.48)
-
-On a copy of the data with 4 anomalies hidden in it (the tool wasn't built for them), using Haiku 5.5 over 3 seeds:
-
-| | Plain prompt | With our analysis | Both together |
-|---|---|---|---|
-| Planted issues found (of 18) | 7.7 | 15.0 | 15–16 |
-| Hidden anomalies found (of 4) | 3.7 | 2.7 | 4 |
-
-- A plain LLM never found the issues that need arithmetic across files (the rebate drain, absolute growth, pumps-not-separators, the December renewals).
-- Handing the model our analysis made it anchor and miss new anomalies, so the product pairs the code's findings with a fresh-eyes pass.
-- The fresh-eyes pass also caught a trap we had missed (the €6M spearhead is labelled "reversible"), which is now computed. See [docs/AUDIT.md](docs/AUDIT.md) for everything the audit fixed.
-
+- `vireon_data/vireon-data/` is Atenos's fictional mock data (31 CSVs + README), unchanged. The only real series is the ECB USD/EUR rate.
+- `rehearsal/heldout_data/` is a generated copy with injected anomalies, used only by `baseline.py` (gitignored).
+- Frank wrote everything in `rehearsal/` during the event, except Abdo's `breakplan.py`; Abdo also ran the Roihu runs.
+- Prior work by a team member ([agent-trust-kit](https://github.com/FrankPonce/agent-trust-kit)) is not used in this build.
