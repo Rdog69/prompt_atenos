@@ -8,6 +8,7 @@ from __future__ import annotations
 import datetime as dt
 import html
 import json
+import re
 import os
 
 from world import CHRISTMAS, TODAY, World, assumption_conflicts, eur
@@ -184,6 +185,7 @@ def timeline_svg(w: World) -> tuple[str, list[dict]]:
     for k, d in enumerate(sorted(dated, key=lambda d: d["date"])):
         day = dt.date.fromisoformat(d["date"])
         lab = short.get(d["decide"], d["decide"].replace("Renewal terms for ", "Renewal: "))
+        lab = lab.split(" Regional")[0].split(" Produce")[0] if lab.startswith("Renewal: ") else lab  # short; hover has the name
         lab = lab if len(lab) <= 34 else lab[:33] + "…"
         up = k % 2 == 0
         ty = ay - 58 if up else ay + 52

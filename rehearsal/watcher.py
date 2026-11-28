@@ -158,23 +158,23 @@ def _drag(w: World, A: Assumptions, v: dict) -> str:
 
 
 BRANCHES = [
-    {"id": "tariffs-stay", "name": "Tariffs stay high", "rehearsed_in": "run.py --compare (world: tariffs stay)",
+    {"id": "tariffs-stay", "name": "Tariffs stay high", "rehearsed_in": "the tariffs-stay world",
      "signature": [("tariff-rate", WORSE), ("tariffs-end-probability", {"holding"})], "consequence": _stay,
      "owner": "Mikko Saar (CFO)",
      "response": "Keep US list prices held and honour the 4 protection requests; if margin must be recovered, surcharge "
                  "only the duty above 5% at shipment. Keep the spearhead."},
-    {"id": "tariff-deal", "name": "Tariff deal lands", "rehearsed_in": "run.py --compare (world: tariff deal)",
+    {"id": "tariff-deal", "name": "Tariff deal lands", "rehearsed_in": "the tariff-deal world",
      "signature": [("tariffs-end-probability", {"not holding"}), ("us-duty-rate", {"not holding"})], "consequence": _deal,
      "owner": "Leadership team",
      "response": "Drop any surcharge, release the €1M US reserve, reopen the spearhead split with the US share."},
-    {"id": "brno-squeeze", "name": "Brno can't keep the US delivery promise", "rehearsed_in": "engine shock 'fitter-3'",
+    {"id": "brno-squeeze", "name": "Brno can't keep the US delivery promise", "rehearsed_in": "the shock: a third Brno fitter leaves",
      "signature": [("brno-assembly-hours", WORSE)], "consequence": _brno, "owner": "Aino Niemi (COO)",
      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h."},
-    {"id": "protection-drift", "name": "Price-protection customers drift away", "rehearsed_in": "customer agents (service lapse)",
+    {"id": "protection-drift", "name": "Price-protection customers drift away", "rehearsed_in": "AI customers letting service lapse",
      "signature": [("renewals", WORSE)], "consequence": _protect, "owner": "Oskari Laine (EVP Lifecycle Services)",
      "response": "Targeted renewal terms for the protection accounts before their anniversaries."},
     {"id": "incentive-drag", "name": "Pay plan pulls effort away from SEA",
-     "rehearsed_in": "seeded live runs + breakplan.py sea:hold",
+     "rehearsed_in": "800 live worlds and the quick check",
      "signature": [("sea-pipeline-share", WORSE)], "consequence": _drag, "owner": "CEO + sales director",
      "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December."},
 ]

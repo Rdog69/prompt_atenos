@@ -13,6 +13,7 @@ import datetime as dt
 import html
 import io
 import json
+import math
 import os
 import re
 import sys
@@ -100,6 +101,9 @@ select,input{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(-
 button{font:inherit;font-size:15px;padding:9px 18px;border:0;border-radius:980px;background:var(--blue);color:#fff;cursor:pointer}
 code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--mist);padding:1px 6px;border-radius:6px}
 details summary{cursor:pointer;color:var(--link)}
+.quote{margin:0 0 16px;padding:0 0 0 18px;border-left:3px solid var(--blue);font-size:22px;line-height:1.35}
+.quote cite{display:block;font-size:13px;color:var(--grey);font-style:normal;margin-top:6px}
+.saw{margin:8px 0 24px;font-size:15px}.voice{margin:0 0 12px;padding:0 0 0 14px;border-left:3px solid var(--line);font-size:15px}.working{margin-top:10px}.working>summary{padding:16px 0}
 ul,ol{padding-left:20px;margin:6px 0}li{margin:5px 0}
 footer{max-width:1024px;margin:0 auto;padding:0 22px 48px;color:var(--grey);font-size:12px;line-height:1.5}
 @media (max-width:734px){.band{padding:56px 18px}.band h2{font-size:28px}.lede2{font-size:17px}.stat .n{font-size:36px}.hero{padding:44px 18px 26px}.hero h1{font-size:36px;line-height:1.1}.hero .lede{font-size:17px}
@@ -111,7 +115,7 @@ def page(title: str, body: str, hero: str = "") -> bytes:
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/">Rehearse</a><nav aria-label="Pages"><a href="/">Overview</a>
-<a href="/replay">Replay</a><a href="/watch">Watcher</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a>
+<a href="/replay">Replay</a><a href="/watch">Watcher</a><a href="/memo">Memo</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a>
 <a href="/run">Try a move</a></nav></div></header>
 {hero}<main>{body}</main>
 <footer>Rehearse is a prototype built for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon 2026. Vireon is a
@@ -133,11 +137,21 @@ OPTIONS = [("sea", "hold", "Proposal as drafted: €6M SEA + hold US prices"),
            ("us", "us_assembly", "€6M US + bring US final assembly forward"),
            ("us", "targeted", "€6M US + targeted surcharge")]
 _OPT: dict = {}
+# /run: allowed range for each number a visitor can change
+RUN_LIMITS = {"share_gain_pp_per_m_sea": (0.0, 1.0), "share_gain_pp_per_m_us": (0.0, 1.0),
+              "us_gain_multiplier_no_tariff": (0.0, 5.0), "christmas_capacity_factor": (0.0, 1.0),
+              "horizon_years": (0.0, 10.0), "us_relationship_loss_per_lost_account": (0.0, 1.0)}
 
 
 def options_matrix() -> list[dict]:
-    """Distance to failure (breakplan.py) for the headline options; computed once (about 5 s) and cached."""
+    """Distance to failure (breakplan.py) for the headline options. Read from demo/precomputed.json (a test keeps it in
+    step with the model), so a cold start doesn't spend ~6 s; computed only if the file is missing."""
     if "rows" not in _OPT:
+        import precompute
+        pre = precompute.load()
+        if pre and [r["label"] for r in pre["options"]] == [lab for *_, lab in OPTIONS]:
+            _OPT["rows"] = pre["options"]
+            return _OPT["rows"]
         import breakplan as bp
         A = Assumptions()
         ev = bp.build_events(W, A)
@@ -149,7 +163,7 @@ def _live(plan: str) -> str:
     """Share of worlds broken in the live engine (Abdo's 800 recorded worlds, regulator neutralised), or a dash."""
     import priors as PR
     v = PR.LIVE_BROKEN.get(plan)
-    return f"{v[0]}% <span class='muted'>({v[1]}-{v[2]})</span>" if v else "<span class='muted'>not run</span>"
+    return f"{v[0]}% <span class='muted'>(range {v[1]}-{v[2]}%)</span>" if v else "<span class='muted'>not run</span>"
 
 
 def options_section() -> str:
@@ -187,11 +201,12 @@ def options_section() -> str:
                f"or for Brno hours freed for Europe, so it understates the cell. Order-level approach from Abdo's "
                f"us_assembly.py; all costs are labelled assumptions.</p>")
     return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
-<p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
-surprises that break it (robustness, not probability). "Broken in live runs" comes from 800 recorded live
-rehearsals (Qwen on CSC, replayed with the regulator switched off), where customers react to each other and the AI CEO
-responds mid-course. The structural search has no mid-course response, so its percentage is only a guide to which
-combinations break a plan and which response counters them. Values come from the offline model and labelled
+<p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Things that must go wrong</b> = the fewest actor
+reactions or surprises that break it (robustness, not probability). <b>Breaks in live runs</b> comes from 800 recorded live
+rehearsals, where customers react to each other and the AI CEO responds mid-course.<sup>1</sup> <b>Breaks in the quick
+check</b> has no mid-course response, so its percentage is only a guide to which combinations break a plan and which response
+counters them. <b>Value</b> assumes nobody reacts, which is why realigning the pay plan doesn't change it: realigning changes
+what happens when they do (see the other columns). Values come from the offline model and labelled
 assumptions, and they add one-off money (margin on the open US orders, overtime, US cell set-up), three years of lost
 service margin and one year (2027) of spearhead margin, so they are not discounted cash flows. Gaps of a few percent
 between options are within the noise of the share-gain assumptions; read the ranking, not the euros.</p>
@@ -200,9 +215,32 @@ effort cut alone at a 15%, 25% or 35% break line, as long as effort falls to 50%
 went to 30-35%); at 70% it takes two events. The realigned plan's distance is 1, 3 and more than 4 events at those three
 lines, so its "3" holds only at the 25% line. Splitting one event into smaller ones would raise the count, so compare
 plans on the same event list rather than reading the count as an absolute.</p>
-<table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Broken in live runs</th>
-<th>Broken in the structural search</th>
-<th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}</section>"""
+<table><tr><th>Option</th><th>Value if nobody reacts</th><th>Things that must go wrong</th><th>Breaks in live runs</th>
+<th>Breaks in the quick check</th>
+<th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}{_strengthened()}
+<p class="muted"><sup>1</sup> Qwen3.8-27B on CSC's Roihu supercomputer (Abdo), replayed with the SEA regulator switched off.</p></section>"""
+
+
+def _strengthened() -> str:
+    """Step 6, 'how to strengthen each': every combination of responses that can be agreed in advance, tried on the same
+    sampled worlds (breakplan.harden, ported from Abdo; precomputed)."""
+    import precompute
+    pre = precompute.load()
+    if not pre or not pre.get("strengthened"):
+        return ""
+    lever = {"realign": "realign the pay plan", "us_reserve": "hold €1M as a US option", "overtime": "pre-approve Brno overtime"}
+    label = {s_ + ":" + t_: lab for s_, t_, lab in OPTIONS}
+    rows = ""
+    for h in sorted(pre["strengthened"], key=lambda h: h["strengthened"]["broken"]):
+        a, b = h["as_drafted"], h["strengthened"]
+        names = " + ".join(lever.get(x, x) for x in b["levers"]) or "nothing improves it"
+        rows += (f"<tr><td>{esc(label.get(h['plan'], h['plan']))}</td><td>{a['broken']:.0%}</td><td>{esc(names)}</td>"
+                 f"<td><b>{b['broken']:.0%}</b></td></tr>")
+    return (f"<h3>The strongest version of each plan</h3><p class='muted'>Every combination of responses that can be agreed "
+            f"in advance, tried on the same sampled worlds (quick check). Realigning the pay plan is the only response in the "
+            f"strongest version of any plan; holding €1M as a US option makes the realigned SEA plans more fragile, and "
+            f"overtime never helps. Method ported from Abdo's breakplan --harden.</p>"
+            f"<table><tr><th>Plan</th><th>Breaks as drafted</th><th>Strengthened with</th><th>Breaks then</th></tr>{rows}</table>")
 
 
 def outputs_section() -> str:
@@ -272,6 +310,43 @@ def leadership_section() -> str:
 <p class="muted">Dated from the data (order ship dates, renewal anniversaries, the Christmas window); triggers come
 from the register's own thresholds. One page per executive: <a href="/prereads">pre-reads</a>.</p></section>
 <section id="opportunities"><h2>Opportunities</h2><ul>{opp}</ul></section>"""
+
+
+def memo_page() -> bytes:
+    """The decision memo (memo.py) as a printable page: what the team takes into the meeting."""
+    import memo
+    md = memo.build(W)
+    out, table = [], []
+
+    def flush():
+        if table:
+            rows = [[c.strip() for c in ln.strip("|").split("|")] for ln in table if not set(ln) <= set("|-: ")]
+            head = "".join(f"<th>{_md_inline(c)}</th>" for c in rows[0])
+            body = "".join("<tr>" + "".join(f"<td>{_md_inline(c)}</td>" for c in r) + "</tr>" for r in rows[1:])
+            out.append(f"<table><tr>{head}</tr>{body}</table>")
+            table.clear()
+    for ln in md.splitlines():
+        if ln.startswith("|"):
+            table.append(ln)
+            continue
+        flush()
+        if ln.startswith("# "):
+            out.append(f"<h2>{_md_inline(ln[2:])}</h2>")
+        elif ln.startswith("## "):
+            out.append(f"<h3>{_md_inline(ln[3:])}</h3>")
+        elif ln.startswith("- "):
+            out.append(f"<ul><li>{_md_inline(ln[2:])}</li></ul>")
+        elif ln.strip():
+            out.append(f"<p>{_md_inline(ln)}</p>")
+    flush()
+    css = "<style>@media print{header,footer{display:none}body{background:#fff}section{padding:0}}</style>"
+    return page("Decision memo", css + "<section class='memo'>" + "".join(out).replace("</ul><ul>", "") + "</section>")
+
+
+def _md_inline(t: str) -> str:
+    t = esc(t)
+    t = re.sub(r"\*\*(.+?)\*\*", lambda m: "<b>" + m.group(1) + "</b>", t)
+    return re.sub(r"`(.+?)`", lambda m: "<code>" + m.group(1) + "</code>", t)
 
 
 def prereads_page() -> bytes:
@@ -354,6 +429,15 @@ def _decision(rep: dict) -> str:
     return ", ".join(out)
 
 
+VOICES = [("sales_director", "AI sales director"), ("sea_team", "AI SEA team"), ("harbor_ridge", "Harbor Ridge (US distributor)"),
+          ("sea_rival", "Regional SEA rival"), ("ceo", "AI CEO")]
+
+
+def _first_sentences(text: str, n: int) -> str:
+    parts = re.split(r"(?<=[.!?])\s+", text.strip())
+    return " ".join(parts[:n])
+
+
 def replay_page() -> bytes:
     if not os.path.exists(REPLAY):
         return page("Replay", "<section>No recorded run in this build.</section>")
@@ -371,8 +455,16 @@ def replay_page() -> bytes:
                      f"<td>{esc(str(rep.get('reason', ''))[:420])}</td></tr>")
         chain = "".join(f"<li>{esc(c)}</li>" for c in r["chain"])
         rev = f"<p><b>Surprises so far:</b> {esc(', '.join(r['revealed']))}</p>" if r["revealed"] else ""
+        voices = ""
+        for k, who in VOICES:  # the conversation first: who said what this round, in their own words
+            rep = (r["replies"].get(k) or {}).get("reply") or {}
+            if rep.get("reason"):
+                side = "inside" if k in INSIDE else "outside"
+                voices += (f"<blockquote class='voice'><b>{esc(who)}</b> <span class='tag'>{side}</span><br>"
+                           f"{esc(_first_sentences(str(rep['reason']), 2))}</blockquote>")
+        saw = _saw_panel() if r["round"] == 2 else ""
         secs += (f"<section><h2>Round {r['round']} · {esc(r['date'])} <span class='tag'>value {eur(r['evaluation']['value'])}</span></h2>"
-                 f"{rev}<p><b>What happened</b> (state changes, in order):</p><ol>{chain or '<li>no change</li>'}</ol>"
+                 f"{rev}{voices}{saw}<p><b>What happened</b> (state changes, in order):</p><ol>{chain or '<li>no change</li>'}</ol>"
                  f"<p><b>AI CEO's response:</b> {esc(r.get('response') or 'no change')}</p>"
                  f"<details><summary>All {len(r['replies'])} actor replies</summary><table><tr><th>Actor</th><th>Decision</th>"
                  f"<th>Reason (as the AI wrote it)</th></tr>{rows}</table></details></section>")
@@ -420,47 +512,9 @@ def dashboard() -> bytes:
         tl, rest = story.timeline_svg(W)
         chips = "".join(f"<div class='chip'><b>{esc(d.get('date_label') or d.get('when'))}</b><br>{esc(d['decide'])}"
                         f"<div class='muted'>{esc(d['owner'])}</div></div>" for d in rest)
-        _OPT["story"] = f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
-<p class="lede">Vireon is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. The rehearsal plays
-both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
-<div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/watch">See what's firing today</a></div>
-{story.key_numbers(W, drop, base)}</div>
-<div class="band alt"><div class="inner"><h2>Two decisions, one register that bets both ways.</h2>
-<p class="lede2">Each decision rests on assumptions, and each assumption should have something watching it. Two of
-Vireon's assumptions can't both hold, two that matter most aren't in the register at all, and nothing watches four of them.</p>
-<div class="graphwrap">{_OPT["graph"]}</div>
-<p class="note">Red lines: reactions the rehearsal found that break an assumption. Blue: a question to answer before
-committing. Dashed: not in the register, or nothing watches it. Dots: today's readings (green holding, amber weakened, red not holding).</p></div></div>
-<div class="band"><div class="inner"><h2>What breaks, and how often.</h2>
-<p class="lede2">Each cell is 50 live rehearsals in which AI customers, rivals, the distributor and Vireon's own people
-react round after round, and an AI CEO responds. Holding US prices beats any surcharge in every row. The split breaks
-often because the sales director runs the US half at about 35% effort.</p>
-<div class="chartwrap">{story.heatmap_svg()}</div>{story.heatmap_table()}</div></div>
-<div class="band alt"><div class="inner"><h2>Why the proposal breaks: its own pay plan.</h2>
-<p class="lede2">The 2027 pay plan rewards US bookings. In this recorded run, the AI sales director cuts Southeast Asia
-effort from 90% to 30% the moment the plan is announced as drafted, and hiring falls with it. The AI CEO realigns the
-plan and both recover. Across 400 live worlds with the plan as drafted, effort was cut in 89%.</p>
-<div class="chartwrap">{story.effort_svg()}</div>
-<p class="note">One recorded live run of €6M in SEA with a targeted US surcharge (Claude Haiku 5.5 playing every
-actor). <a href="/replay">Replay it round by round</a>.
-Realigning before the plan is signed beats fixing it afterwards: 18% of live runs end broken instead of 32%.</p></div></div>
-<div class="band"><div class="inner"><h2>What to decide, and by when.</h2>
-<p class="lede2">The first deadline is a week away: the tariff response has been open since 26 October and the first
-order ships on 30 November, to a customer that asked for price protection.</p>
-<div class="chartwrap">{tl}</div><div class="chips">{chips}</div>
-<p class="note">Hover a date for the owner and the reason. Every executive's part is on their <a href="/prereads">pre-read</a>.</p></div></div>
-<div class="band alt"><div class="inner"><h2>Why trust it.</h2>
-<p class="lede2">Code computes every euro, hour and date from the case data; the AI only chooses how each actor reacts.
-Then we checked the AI against the case's own (synthetic) 2025 history and against a plain AI reading the same files.</p>
-{story.trust_row()}
-<p class="note">Where the actors were wrong: in the backtest they held prices when the real rivals raised them 1.5 points,
-and they made water utilities too price-sensitive. The AI regulator behaves differently in two models, so the tool asks
-leadership a question instead (how much SEA growth goes through public tenders?) rather than trusting either model.</p></div></div>
-<div class="band"><div class="inner"><h2>The working.</h2>
-<p class="lede2">Everything above in full: the brief's five outputs, the options side by side with how to strengthen
-each, every decision point, the opportunities and the 20 problems the code finds in the data.</p></div></div>"""
+        _OPT["story"] = _story(story, drop, base, tl, chips)
     hero = _OPT["story"]
-    body = outputs_section() + use_section() + war_room() + leadership_section() + f"""<section><h2>The decision on the table</h2>
+    working = (outputs_section() + use_section() + f"""<section><h2>The decision on the table</h2>
 <p>Vireon's leadership is about to commit the <b>€6M 2027 spearhead budget to Southeast Asia</b> while the <b>US tariff response</b>
 (11 open orders, 4 customers asking for price protection) is still open. This tool rehearses both moves against the people
 who will answer them (customers, the US distributor, rivals, a regulator, the plant, the sales organisation) over several
@@ -468,37 +522,149 @@ rounds, and turns what breaks into signposts with pre-agreed responses.</p>{card
 <section><h2>What would have to be true for Southeast Asia to beat the US</h2>
 <p>Using only market sizes and margins from the data (plus labelled no-tariff assumptions): every euro spent in SEA must win at
 least this many times the market-share points a euro wins in the US.</p>
-<table><tr><th>P(US tariffs end)</th><th>Required SEA vs US effectiveness</th></tr>{ratio_rows}</table>
+<table><tr><th>Odds US tariffs end</th><th>Required SEA vs US effectiveness</th></tr>{ratio_rows}</table>
 <p class="muted">The proposal never states this condition. It is the question leadership should answer before committing.</p></section>
 <section><h2>Can Brno ship the US orders on time?</h2><table><tr><th>Brno capacity</th><th>Late orders</th><th>Worst slip</th></tr>{brno_rows}</table>
 <p class="muted">Day-by-day schedule of the remaining assembly hours; order progress is a labelled assumption. The decision's own
 tripwire is 400 h/week, and the register still says "armed, 410 h".</p></section>
-<section id="risks"><h2>What the rehearsal surfaces from the data ({len(issues)})</h2><table>{issue_rows}</table></section>
+<section id="risks"><h2>Problems found in the data ({len(issues)})</h2><table>{issue_rows}</table></section>
 <section class="warn"><h2>Honesty notes</h2><p class="muted">Not a forecast: the brief asks to expose weaknesses, not to predict.
 Euros, hours and thresholds are computed in code from the mock data. Numbers that are not in the data are labelled assumptions
-(see <a href="/run">Rehearse a move</a>). The hosted page runs the rule-based actors (free); LLM actors run in the full tool.</p></section>"""
+(see <a href="/run">Try a move</a>). The hosted page runs the rule-based actors (free); LLM actors run in the full tool.</p></section>""")
+    body = (war_room() + leadership_section()
+            + f"""<details class="working"><summary><b>The full working</b>: the brief's five outputs, every option side by side
+and how to strengthen each, what would have to be true, Brno's capacity, and the {len(issues)} problems the code finds in the
+data</summary>{working}</details>""")
     return page("Rehearse: Vireon", body, hero)
+
+
+def _quotes() -> list[tuple[str, str]]:
+    """The three lines from round 2 of the recorded run that carry the story, in the actors' own words."""
+    try:
+        with open(REPLAY, encoding="utf-8") as f:
+            log = json.load(f)[0]["log"][1]["replies"]
+    except (OSError, KeyError, IndexError):
+        return []
+    want = [("sales_director", "My pay is therefore highest when I focus on the US.", "AI sales director"),
+            ("sea_team", "I expect to fill only about a third of planned hires", "AI SEA team"),
+            ("ceo", "Realigning the plan with the spearhead market fixes the cause.", "AI CEO")]
+    out = []
+    for aid, phrase, who in want:
+        text = str(((log.get(aid) or {}).get("reply") or {}).get("reason", ""))
+        if phrase in text:  # quote only what the recorded run actually says
+            out.append((phrase.rstrip(".") + ".", who))
+    return out
+
+
+def _saw_panel() -> str:
+    import boundaries as BD
+    c = BD.sales_director_card(W)
+    return (f"<div class='card saw'><b>What the sales director saw.</b> Its round-2 prompt contained the announcement: "
+            f"<i>\u201c{esc(c['passage_it_saw'][:240])}\u2026\u201d</i> Its standing brief says only: "
+            f"<i>\u201c{esc(c['standing_brief_line'])}\u201d</i> It didn't see the plan in round 1. All "
+            f"{c['numbers_found_in_prompt']} of the {c['numbers_cited']} numbers it cited were in its prompt. The "
+            f"{len(c['outside_never_saw'])} outside actors (customers, Harbor Ridge, rivals, the regulator) never saw the plan.</div>")
+
+
+def _watch_strip() -> str:
+    now, later = watcher.check(W), watcher.check(W, dt.date(2027, 2, 15), True)
+
+    def col(res, title):
+        rows = "".join(f"<li><b>{esc(b['status'])}</b>: {esc(b['name'])}</li>" for b in res["branches"]
+                       if b["status"] in ("on this branch", "blind spot"))
+        return f"<div class='card'><div class='muted'>{title}</div><ul>{rows}</ul></div>"
+    return f"<div class='grid'>{col(now, 'Today, 23 Nov')}{col(later, 'Time leap to 15 Feb (scenario feed)')}</div>"
+
+
+def _story(story, drop: float, base: float, tl: str, chips: str) -> str:
+    import priors as PR
+    from econ import late_realignment_cost
+    hits, n = PR.COUNTS[("sales:sea_effort_cut", "misaligned")]
+    never = PR.REALIGN_TIMING["never realigns"]
+    late = late_realignment_cost(W, Assumptions(), 4)
+    quotes = "".join(f"<blockquote class='quote'>\u201c{esc(q)}\u201d<cite>{esc(who)}, round 2 of a recorded live run</cite>"
+                     f"</blockquote>" for q, who in _quotes())
+    inst, assm = _register()
+    return f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
+<p class="lede">Vireon is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. The rehearsal plays
+both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
+<p class="lede">AI plays the people. Code computes every euro, hour and date from the 31 case files, and 98% of the
+numbers the AI actors cite match the data.</p>
+<div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/memo">Take the decision memo into the meeting</a>
+<a href="/watch">See what's firing today</a></div>
+{story.key_numbers(W, drop, base)}</div>
+<div class="band"><div class="inner"><h2>The AI found a problem nobody told it about: the proposal's own pay plan.</h2>
+<p class="lede2">The 2027 pay plan rewards US bookings. When it's announced as drafted, the AI sales director reads it and
+cuts Southeast Asia effort from 90% to 30%, and hiring falls with it. The AI CEO diagnoses the cause and realigns the plan.
+It isn't one lucky run: the effort cut happened in {hits} of {n} live worlds with the plan as drafted.</p>
+{quotes}{_saw_panel()}
+<div class="chartwrap">{story.effort_svg()}</div>
+<p class="note">If nobody realigns, {never[0]} of {never[1]} worlds break and the median value falls
+{PR.never_realign_cost():.0%} (Abdo's live runs, Haiku, 8 paired worlds per variant). Every week the drafted plan runs
+before it's realigned costs about {eur(late['per_week'])} of SEA margin. Realigning before it's signed is best: about 1 in 5
+live runs end broken instead of 1 in 3 (18% vs 32%). <a href="/replay">Replay the run round by round</a>.</p></div></div>
+<div class="band alt"><div class="inner"><h2>Two decisions, one register that bets both ways.</h2>
+<p class="lede2">Vireon's register assumes the US tariff stays below 10% for one decision and at 12% or more for the other.
+Whatever the tariff does, one of them breaks. Two assumptions that matter most aren't in the register at all, and nothing
+watches four of them.</p>
+<div class="graphwrap">{_OPT["graph"]}</div>
+<p class="note">Red lines: reactions the rehearsal found that break an assumption. Blue: a question to answer before
+committing. Dashed: not in the register, or nothing watches it. Dots: today's readings (green holding, amber weakened, red not
+holding). Hover a box for its full text.</p></div></div>
+<div class="band"><div class="inner"><h2>Rehearse once, recognise the branch later.</h2>
+<p class="lede2">Each dangerous branch becomes a pattern of readings the watcher checks every 6 hours. It says which branch
+reality is on and surfaces the response agreed in advance. It also flags the branch no instrument can see.</p>
+{_watch_strip()}
+<p class="note"><a href="/watch?feed=1&asof=2027-02-15">Open the watcher with the time leap</a>. The rehearsal's output
+also becomes <a href="/register">{len(assm)} new rows for the decision register</a>, in Atenos's own CSV columns, each with an
+owner and holding / weakened / not-holding bands.</p></div></div>
+<div class="band alt"><div class="inner"><h2>What breaks, and how often.</h2>
+<p class="lede2">Each cell is 50 live rehearsals in which AI customers, rivals, the distributor and Vireon's own people
+react round after round, and an AI CEO responds. Holding US prices beats any surcharge in every row. The split breaks
+often because the sales director runs the US half at about 35% effort.</p>
+<div class="chartwrap">{story.heatmap_svg()}</div>{story.heatmap_table()}</div></div>
+<div class="band"><div class="inner"><h2>What to decide, and by when.</h2>
+<p class="lede2">The first deadline is a week away: the tariff response has been open since 26 October and the first
+order ships on 30 November, to a customer that asked for price protection.</p>
+<div class="chartwrap">{tl}</div><div class="chips">{chips}</div>
+<p class="note">Hover a date for the owner and the reason. Every executive's part is on their <a href="/prereads">pre-read</a>,
+and the whole plan fits in the <a href="/memo">decision memo</a>.</p></div></div>
+<div class="band alt"><div class="inner"><h2>Why trust it, starting with where it was wrong.</h2>
+<p class="lede2">We tested the AI actors on the case's own (synthetic) 2025 surcharge, using only data from before it. They
+were wrong twice: they held prices when the real rivals raised them 1.5 points, and they made water utilities too
+price-sensitive. They got the direction of the three outcomes the surcharge moved right, and beat "nothing changes" on all three.</p>
+{story.trust_row()}
+<p class="note">Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a regulator calibrated on both,
+and automated checks on every case figure, time and preview consistency. <a href="/run">Try a move</a> to change the
+assumptions yourself.</p></div></div>"""
 
 
 # ---------------------------------------------------------------- rehearsal
 def rehearsal(q: dict) -> bytes:
     sp = q.get("spearhead", ["sea"])[0]
-    tr = q.get("tariff", ["targeted"])[0]
+    tr = q.get("tariff", ["hold"])[0]
     sp = sp if sp in SPEARHEAD_MOVES else "sea"
-    tr = tr if tr in TARIFF_MOVES else "targeted"
+    tr = tr if tr in TARIFF_MOVES else "hold"
     keys = ["share_gain_pp_per_m_sea", "share_gain_pp_per_m_us", "us_gain_multiplier_no_tariff", "christmas_capacity_factor",
             "horizon_years", "us_relationship_loss_per_lost_account"]
     overrides = {}
     for k in keys:
         if q.get(k, [""])[0]:
             try:
-                overrides[k] = float(q[k][0])
+                v = float(q[k][0])
             except ValueError:
-                pass
+                continue
+            if math.isfinite(v):  # inf / nan would crash the schedule; clamp the rest to a sensible range
+                lo, hi = RUN_LIMITS[k]
+                overrides[k] = min(hi, max(lo, v))
     A = Assumptions(overrides)
-    opts_sp = "".join(f"<option value='{k}' {'selected' if k == sp else ''}>{esc(k)}</option>" for k in SPEARHEAD_MOVES)
-    opts_tr = "".join(f"<option value='{k}' {'selected' if k == tr else ''}>{esc(k)}</option>" for k in TARIFF_MOVES)
-    inputs = "".join(f"<label>{esc(k)}<input name='{k}' size='6' value='{A[k]:g}'></label>" for k in keys)
+    opts_sp = "".join(f"<option value='{k}' {'selected' if k == sp else ''}>{esc(SPEARHEAD_MOVES[k])}</option>"
+                      for k in SPEARHEAD_MOVES)
+    opts_tr = "".join(f"<option value='{k}' {'selected' if k == tr else ''}>{esc(TARIFF_MOVES[k])}</option>"
+                      for k in TARIFF_MOVES)
+    lo_hi = lambda k: f" (allowed {RUN_LIMITS[k][0]:g} to {RUN_LIMITS[k][1]:g})"
+    inputs = "".join(f"<label title='{esc(DEFAULTS[k].note)}'>{esc(DEFAULTS[k].note)}{esc(lo_hi(k))}"
+                     f"<input name='{k}' size='6' value='{A[k]:g}'></label>" for k in keys)
     form = f"""<form method="get" action="/run"><label>Spearhead<select name="spearhead">{opts_sp}</select></label>
 <label>Tariff response<select name="tariff">{opts_tr}</select></label>{inputs}<button>Rehearse</button></form>
 <p class="muted">{esc(SPEARHEAD_MOVES[sp])} + {esc(TARIFF_MOVES[tr])}</p>"""
@@ -607,6 +773,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
+            elif u.path == "/memo":
+                self._send(200, memo_page())
             elif u.path == "/prereads":
                 self._send(200, prereads_page())
             elif u.path == "/register":
@@ -632,12 +800,20 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, json.dumps(SCHEDULES).encode(), "application/json")
             else:
                 self._send(404, page("Not found", "<section>Not found.</section>"))
-        except Exception as e:  # keep the demo up; show the error instead of dropping the connection
-            self._send(500, page("Error", f"<section><h2>Error</h2><pre>{esc(repr(e))}</pre></section>"))
+        except Exception as e:  # keep the demo up; log the detail, show the visitor a plain message
+            print(f"error on {self.path}: {e!r}", file=sys.stderr)
+            self._send(500, page("Something went wrong", "<section><h2>Something went wrong</h2><p>That page couldn't be "
+                                 "built. Try the <a href='/'>overview</a>.</p></section>"))
 
     def do_POST(self) -> None:
         u = urlparse(self.path)
-        n = int(self.headers.get("Content-Length") or 0)
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n > 64_000:  # the Maritime cron sends a short prompt; refuse anything large
+            self._send(413, b'{"error": "body too large"}', "application/json")
+            return
         raw = self.rfile.read(n) if n else b"{}"
         if u.path != "/chat":
             self._send(404, b'{"error": "not found"}', "application/json")

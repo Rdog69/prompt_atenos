@@ -1,6 +1,41 @@
 # Notes for Abdo (from Frank's side)
 
-For Abdo and his Claude. Newest first. Frank now owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own what the pages show. Each frontend item below names the function or file to read, so you don't need to touch the engine.
+For Abdo and his Claude. Newest first. Frank owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own how the pages look.
+
+## Sat 28 Nov, ~20:45: everything below is now implemented, plainly. Restyle it
+
+All the content from the earlier entries is now built into `rehearsal/web.py`, `story.py` and `graph.py` on our branch, with minimal styling. Copy the content and style it however you like. What matters for judges is **how prominent** each element is, so here is the ranking, by importance and impact on a judge who spends about five minutes.
+
+### Prominence ranking for `/` (top to bottom)
+
+| Rank | Element | Where in the code | How prominent |
+|---|---|---|---|
+| 1 | **Hero**: headline, lede, "AI plays the people; code computes every euro…", three calls to action (Watch a rehearsal, Take the decision memo into the meeting, See what's firing today), the four key numbers | `_story()` top, `story.key_numbers` | Full screen. The four numbers are the biggest type on the site |
+| 2 | **"The AI found a problem nobody told it about"**: the three quotes, the "what the sales director saw" panel, the effort chart, the note (5 of 8 break if nobody realigns, −39%, €19k per week, 32% → 18%) | `_story()` band 1, `_quotes()`, `_saw_panel()`, `story.effort_svg` | The most important band. Quotes in large type, sales director first. The "what it saw" panel should be visible without a click: it's what makes the quote believable |
+| 3 | **"Two decisions, one register that bets both ways"**: the plain sentence plus the register graph | band 2, `graph.decision_graph_svg` | Large. The sentence matters more than the graph for a five-minute judge |
+| 4 | **"Rehearse once, recognise the branch later"**: watcher today vs 15 Feb, plus the link to the 16 register rows in Atenos's format | band 3, `_watch_strip()` | Large. It's the most Atenos-specific idea; the two columns side by side should read as "it flips" |
+| 5 | **"Why trust it, starting with where it was wrong"**: misses first, then the four trust tiles, then one compact depth line | last band, `story.trust_row` | Medium-large. Keep the misses before the numbers |
+| 6 | **"What to decide, and by when"**: timeline plus chips | band 5, `story.timeline_svg` | Medium |
+| 7 | **"What breaks, and how often"**: heatmap | band 4, `story.heatmap_svg` | Medium. Strong for analytical judges, but it needs reading time |
+| 8 | **War-room brief** and **Decision points / Opportunities** | `war_room()`, `leadership_section()` | Normal sections below the story |
+| 9 | **"The full working"** (five outputs, how a team uses it, Step 6 with the new "strongest version of each plan" table, what would have to be true, Brno, the 20 problems, honesty notes) | `<details class="working">` | Folded by default. One line that says what's inside |
+
+### Other pages, ranked
+
+1. **`/replay`**: each round now opens with the actors' own words (sales director, SEA team, Harbor Ridge, SEA rival, AI CEO; tagged inside/outside), then the "what it saw" panel in round 2, then the state changes. The voices should dominate; the state list is supporting detail.
+2. **`/memo`** (new): the decision memo, printable (header and footer hidden in print). Style it like a document; it's what a CEO would hold in the meeting.
+3. **`/watch`**: wording is now plain ("rehearsed: the tariff-deal world"). The branch table matters more than the instruments table.
+4. **`/prereads`**, **`/register`**: content fixed earlier (CEO pre-read leads with the pay plan; register rows have statements, one decision and an owner each). Normal prominence.
+5. **`/run`**: defaults to the proposal (SEA + hold), options show readable names, number fields are labelled with their meaning and allowed range, and bad values are clamped. Low prominence; it's for curious judges.
+
+### Also done in the same pass
+
+- Cold start: Step 6 reads `demo/precomputed.json` (0.4 s instead of ~6 s locally, ~14 s on Vercel).
+- `/run` limits, a plain error page (detail goes to stderr), and `/chat` refuses bodies over 64 KB.
+- Graph boxes never cut a sentence silently: texts were shortened, overflow shows "…", and each box has the full text on hover.
+- Timeline renewals read "Renewal: Brindlemoor" and "Renewal: Rushholt".
+- Plain terms in Step 6 ("Things that must go wrong", "Breaks in live runs", "Breaks in the quick check", "Value if nobody reacts", ranges as "range 21-46%"), with a line explaining why the proposal and the realigned plan have the same value.
+- Nav has a "Memo" link.
 
 ## Sat 28 Nov, ~20:00: three new engine pieces to show
 

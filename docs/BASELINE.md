@@ -42,11 +42,23 @@ Handing the model our analysis made it worse at spotting new anomalies (3.7 → 
 
 The fresh-eyes pass also found a valid issue our list missed: `decisions.csv` labels the €6M spearhead "reversible" despite its "high" impact. The code now computes it as issue `spearhead-reversibility`. The same audit added `register-bets-both-ways`, the cross-decision conflict the pitch opens with, which had been found by hand: `tariff-rate` holds below 10% while `us-duty-rate` holds at 12% or more.
 
+## Rerun with a judge from another model family (Sat 28 Nov, evening)
+
+To remove the "Haiku grading Haiku" caveat, the same comparison ran again with **Qwen3.8-27B as the judge** (`JUDGE_MODEL=qwen/qwen3.8-27b`), on the current code, which now lists 20 problems (P19 and P20 were added after the first run). Reviewers are still Haiku 5.5, 3 seeds, $0.38. Log: `rehearsal/runs/baseline-heldout-20261128-171829.json`.
+
+| Reviewer | Planted P1-P20 (Qwen judge) | Held-out H1-H4 |
+|---|---|---|
+| plain prompt | **7.0** [5-10] of 20 | **4.0** of 4 |
+| tool-augmented | 17.7 [16-19] (handed to it) | **1.7** [1-3] of 4 |
+| **tool + fresh-eyes (union)** | **17-19 of 20 in every seed** | **4 of 4 in every seed** |
+
+The picture is the same under a different judge: a plain read finds about a third of the problems, handing the model our analysis makes it anchor and miss new ones, and the two together cover nearly all of both.
+
 ## Hand-check and caveats
 
 - I checked the judge by hand on the plain seed-0 answer, and all 13 of its matches are correct.
 - The unmatched plain findings in seed 0 include valid new points (the "reversible" label; tripwires not coordinated across decisions) and reasonable but generic ones (data gaps, missing signals). None is clearly false, but the judge can't see the data, so false alarms are not measured.
-- The judge is the same model family as the reviewers. A stronger judge (Sonnet) or a second model (Qwen on Roihu) would remove that bias.
+- In the first run the judge was the same model family as the reviewers. The Qwen-judge rerun above gives the same picture.
 - The tool reviewer was handed P1-P18 and still reported only 15 of them, so it doesn't simply copy its input.
 - 3 seeds and 4 held-out anomalies is a small sample. Read it as a direction; the numbers are not rates.
 - Two earlier attempts failed because hidden reasoning used the whole output budget on the 126k-token prompt ($1.19 wasted). `llm.py` now retries such replies once with reasoning off, and the engine warns if any actor falls back to the rule-based policy. None has: all 741 live replies so far came from the LLM.

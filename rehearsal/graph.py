@@ -44,7 +44,10 @@ def _wrap(text: str, width: int) -> list[str]:
         else:
             cur = f"{cur} {wd}".strip()
     lines.append(cur)
-    return lines[:3]
+    if len(lines) > 3:  # never cut a sentence silently: mark it, and the full text is in the node's tooltip
+        lines = lines[:3]
+        lines[2] = (lines[2][: max(1, width - 1)].rstrip() + "…")
+    return lines
 
 
 def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str | None = None, sub: str | None = None,
@@ -56,7 +59,8 @@ def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str 
     lh = 15
     ty = y + NH / 2 - (len(lines) - 1) * lh / 2 + 4
     stroke = f'stroke="{RED}" stroke-dasharray="4 4" fill="#fff"' if ghost else f'stroke="#d2d2d7" fill="#fff"'
-    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{NH}" rx="12" {stroke} stroke-width="1"/>']
+    out = [f'<title>{html.escape(text)}</title>',
+           f'<rect x="{x}" y="{y}" width="{w}" height="{NH}" rx="12" {stroke} stroke-width="1"/>']
     tx = x + (26 if dot else 12)
     if dot:
         out.append(f'<circle cx="{x + 14}" cy="{y + NH / 2}" r="4.5" fill="{dot}"/>')
@@ -66,7 +70,7 @@ def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str 
         color = GREY if is_sub else (RED if ghost else tone)
         out.append(f'<text x="{tx}" y="{ty + i * lh:.1f}" font-size="{12 if is_sub else 12.5}" font-weight="{weight}" '
                    f'fill="{color}">{html.escape(ln)}</text>')
-    return "".join(out), (x, y, w, NH)
+    return "<g>" + "".join(out) + "</g>", (x, y, w, NH)
 
 
 def _edge(a, b, color=LINE, width=1.2, dash: str | None = None) -> str:
@@ -144,17 +148,17 @@ def decision_graph_svg(w: World, watch_rows: list[dict], threshold: float | None
     findings = [
         ("tariff-rate", f"Tariffs stay at 15%: margin on the open orders falls from {x['margin_pct_at_5']:.0f}% to "
                         f"{x['margin_pct_at_15']:.0f}%", RED),
-        ("us-duty-rate", f"If tariffs end, SEA must win {required_effectiveness_ratio(w, A, 1.0):.1f}x the share per euro "
-                         f"the US wins ({required_effectiveness_ratio(w, A, 0.27):.2f}x at today's 27% odds)", RED),
-        ("ghost:sea-demand", (f"A local-content rule would have to block {threshold:.0%} of SEA growth to break the "
-                              f"realigned plan" if threshold else "Local-content exposure unknown"), BLUE),
-        ("ghost:pay-plan", f"The sales director cuts SEA effort in {PR.p('sales:sea_effort_cut', 'misaligned'):.0%} of "
-                           f"worlds while the pay plan stays as drafted", RED),
-        ("ghost:harbor", f"Harbor Ridge resists in {PR.HARBOR_RESIST[('no_us_budget', 'no_surcharge')]:.0%} of worlds with "
-                         f"no US budget, {PR.HARBOR_RESIST[('no_us_budget', 'surcharge')]:.0%} with a surcharge too", RED),
+        ("us-duty-rate", f"If tariffs end, SEA needs {required_effectiveness_ratio(w, A, 1.0):.1f}x the US's share per "
+                         f"euro ({required_effectiveness_ratio(w, A, 0.27):.2f}x today)", RED),
+        ("ghost:sea-demand", (f"A local-content rule must block {threshold:.0%} of SEA growth to break the plan"
+                              if threshold else "Local-content exposure unknown"), BLUE),
+        ("ghost:pay-plan", f"Sales director cuts SEA effort in {PR.p('sales:sea_effort_cut', 'misaligned'):.0%} of "
+                           f"worlds under the drafted pay plan", RED),
+        ("ghost:harbor", f"Harbor Ridge resists in {PR.HARBOR_RESIST[('no_us_budget', 'no_surcharge')]:.0%} of worlds "
+                         f"without a US budget, {PR.HARBOR_RESIST[('no_us_budget', 'surcharge')]:.0%} if surcharged", RED),
         ("brno-assembly-hours", f"One more fitter leaves: {len(late)} US orders ship late, the worst by {worst} days", RED),
-        ("renewals", f"Price-protection customers drop service in {PR.p('service', 'protection'):.0%} of surcharged "
-                     f"worlds; {eur(sum(o.service_contract_value for o in prot))}/yr at stake", RED),
+        ("renewals", f"Protection customers drop service in {PR.p('service', 'protection'):.0%} of surcharged worlds "
+                     f"({eur(sum(o.service_contract_value for o in prot))}/yr)", RED),
     ]
     for iid, text, color in findings:
         row = [i for i, (r, _) in enumerate(rows) if r == iid][0]
