@@ -21,6 +21,8 @@
   },
   "homepage": "https://github.com/Rdog69/prompt_atenos#readme",
   "devDependencies": {
-    "playwright": "^1.65.1"
+    "opentype.js": "^2.0.0",
+    "playwright": "^1.65.1",
+    "three": "^0.187.0"
   }
 }
