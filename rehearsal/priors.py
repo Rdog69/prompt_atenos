@@ -34,7 +34,21 @@ COUNTS: dict[tuple[str, str], tuple[int, int]] = {
     ("tallgrass:service_push", "no_surcharge"): (139, 200),
     ("sea_rival:price_cut", "sea_budget"): (270, 600),
     ("sea_rival:service_push", "sea_budget"): (382, 600),
+    ("sales:us_effort_cut", "split"): (189, 200),  # split plans: the US half gets ~35% effort (Qwen; not checked on Haiku)
 }
+# Base rates when NOT surcharged (UPDATES.md table, counts not published): a surcharge multiplies cancellations ~9x
+NOT_SURCHARGED = {"cancel": 0.01, "service": 0.05}
+
+# Share of worlds broken in the LIVE engine (customers react to each other, the AI CEO responds mid-course), from
+# Abdo's replay of the 800 recorded worlds with the regulator neutralised (counterfactual-no-regulator.md):
+# (percent, 95% CI low, high). breakplan's own % is structural: good for WHICH combinations break a plan and which
+# response counters them, not for how often (it has no mid-course CEO; mean gap ~21 points).
+LIVE_BROKEN = {"us:hold": (6, 2, 16), "sea_aligned:hold": (18, 10, 31), "us:share": (30, 19, 44),
+               "us:targeted": (30, 19, 44), "sea:hold": (32, 21, 46), "split:hold": (54, 40, 67),
+               "sea_aligned:share": (64, 50, 76), "sea:share": (68, 54, 79), "us:surcharge": (68, 54, 79),
+               "sea_aligned:targeted": (74, 60, 84), "split:share": (74, 60, 84), "split:targeted": (74, 60, 84),
+               "sea:targeted": (78, 65, 87), "split:surcharge": (92, 81, 97), "sea:surcharge": (94, 84, 98),
+               "sea_aligned:surcharge": (94, 84, 98)}
 # Harbor Ridge, deconfounded by run 2 (UPDATES.md table; per-cell counts not published)
 HARBOR_RESIST = {("us_budget", "no_surcharge"): 0.09, ("us_budget", "surcharge"): 0.43,
                  ("no_us_budget", "no_surcharge"): 0.46, ("no_us_budget", "surcharge"): 0.88}

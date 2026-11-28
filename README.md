@@ -227,20 +227,26 @@ flowchart LR
 
 The chance of each reaction comes from Abdo's 800 live worlds (`priors.py`); how much each one costs comes from code. The regulator stays a labelled assumption.
 
-| Plan | Value if nothing goes wrong | Events needed to break it | Sampled worlds broken |
-|---|---|---|---|
-| €6M SEA + hold US prices (as proposed) | €2.36M | 1 | 93% |
-| €6M SEA, pay plan realigned + hold US prices | €2.36M | 3 | 6% |
-| €6M SEA, pay plan realigned + targeted surcharge | €2.76M | 3 | 22% |
-| €3M / €3M split + targeted | €2.74M | 2 | 68% |
-| €6M US + hold US prices | €2.33M | 2 | 3% |
-| €6M US + targeted | €2.73M | 3 | 22% |
-| €6M SEA, realigned + US final assembly | €1.94M | 2 | 17% |
-| €6M US + US final assembly | €1.91M | 2 | 3% |
+| Plan | Value if nothing goes wrong | Events needed to break it | Broken in live runs | Broken in the structural search |
+|---|---|---|---|---|
+| €6M US + hold US prices | €2.33M | 2 | 6% | 3% |
+| €6M SEA, pay plan realigned + hold US prices | €2.36M | 3 | 18% | 6% |
+| €6M SEA + hold US prices (as proposed) | €2.36M | 1 | 32% | 93% |
+| €6M US + targeted | €2.73M | 3 | 30% | 22% |
+| €6M SEA, pay plan realigned + targeted surcharge | €2.76M | 3 | 74% | 22% |
+| €3M / €3M split + targeted | €2.74M | 2 | 74% | 96% |
+| €6M SEA, realigned + US final assembly | €1.94M | 2 | not run | 17% |
+| €6M US + US final assembly | €1.91M | 2 | not run | 3% |
+
+"Broken in live runs" comes from Abdo's 800 recorded rehearsals (Qwen on CSC), replayed with the regulator switched off. In those runs customers react to each other and the AI CEO responds mid-course. The structural search has no mid-course response, so it can be about 20 points off in either direction. It's useful for which combinations break a plan and which response counters them, not for how often. Both views agree on four things:
+- holding US prices beats any surcharge in every budget split;
+- US with prices held is the most robust plan, then SEA with the pay plan realigned;
+- realigning the pay plan before it's signed is the response that matters;
+- a split budget is fragile, because in 189 of 200 split worlds the AI sales director runs the US half at about 35% effort, the brief's "sales teams" example.
 
 The case's third tariff option, bringing US final assembly forward, is modelled order by order (the approach is Abdo's). A partner cell could open in about 10 weeks and take the 4 scheduled orders that ship from 26 Feb. Per moved order it saves €28k of duty, because duty is still charged on the imported kit, but costs €46k more to assemble in the US. So on duty alone it loses money, and it pays only if US value added reaches 49% of customs value. What it buys is Brno capacity: if a third fitter leaves, no order ships late instead of three. That makes it a contingency to agree in advance for Brno, not the base plan.
 
-The targeted surcharge earns about €0.4M more if nothing goes wrong, but more than triples the share of broken worlds, mostly because Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget).
+The targeted surcharge earns about €0.4M more if nothing goes wrong, but it breaks far more often. Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget), and a surcharge multiplies cancellations about nine times (1% of customers cancel when not surcharged, 9 to 11% when surcharged).
 
 Abdo's replay of his 800 recorded worlds with the regulator switched off gives the same order in the live engine, where customers react to each other and the AI CEO responds: the drafted SEA plan breaks in 32% of worlds even though the AI CEO usually realigns the pay plan mid-way, against 18% when it is realigned before signing, and 6% for the US with prices held. Realigning before the plan is signed beats fixing it after the effort has dropped.
 

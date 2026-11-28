@@ -186,6 +186,20 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
                      "data_file": "tariff_schedule.csv"}))
 
     misaligned = lambda w, st, A: _sea_budget(st) > 0 and not st.incentives_aligned
+    is_split = lambda w, st, A: _sea_budget(st) > 0 and ALLOC[st.spearhead][1] > 0
+
+    def us_effort_cut(w, st, A):
+        st.us_effort = min(st.us_effort, A["us_effort_split_cut"])
+
+    ev.append(Event("sales:us_effort_cut",
+                    f"Split budget half-executed: the sales director runs the US half at {A['us_effort_split_cut']:.0%} effort",
+                    "Sales director", "reaction", is_split, us_effort_cut,
+                    lambda w, st, A: PR.p("sales:us_effort_cut", "split"),
+                    PR.label("sales:us_effort_cut", "split") + " (Qwen; not checked on Haiku). The brief's 'sales teams' example",
+                    {"question": "US share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
+                     "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
+                     "not_holding": "below 60%", "revisit_when": "Two months below 90% on either half of a split budget",
+                     "data_file": "harbor_ridge_monthly.csv"}))
 
     def effort_cut(w, st, A):
         st.sea_effort = min(st.sea_effort, A["sea_effort_misaligned"])

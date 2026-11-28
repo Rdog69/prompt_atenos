@@ -62,6 +62,7 @@ DEFAULTS: dict[str, A] = {
     "hire_fill_misaligned": A(0.38, "share", "SEA hire fill under the drafted plan: mean of live AI SEA-team replies (0.45, 0.30)", "pilot"),
     "p_effort_cut_misaligned": A(0.89, "probability", "Chance the sales director cuts SEA effort if the plan is announced unaligned: 356 of 400 worlds (Qwen, Abdo's 800 Roihu runs; 95% CI 86-92%); Haiku 2 of 2", "measured"),
     "p_hires_fail_misaligned": A(0.93, "probability", "Chance SEA hiring stalls if the plan is announced unaligned: 373 of 400 worlds (Qwen, Abdo's 800 Roihu runs); Haiku 2 of 2", "measured"),
+    "us_effort_split_cut": A(0.35, "share", "US sales effort when the budget is split and the sales director under-funds the US half (Qwen median; 189 of 200 split worlds, Abdo's Roihu runs)", "measured"),
     "hire_fill_aligned_stall": A(0.60, "share", "SEA hire fill when hiring stalls even with the pay plan realigned (Qwen median; it stalls in 106 of 355 aligned worlds)", "measured"),
 }
 

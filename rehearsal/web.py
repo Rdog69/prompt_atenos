@@ -131,6 +131,13 @@ def options_matrix() -> list[dict]:
     return _OPT["rows"]
 
 
+def _live(plan: str) -> str:
+    """Share of worlds broken in the live engine (Abdo's 800 recorded worlds, regulator neutralised), or a dash."""
+    import priors as PR
+    v = PR.LIVE_BROKEN.get(plan)
+    return f"{v[0]}% <span class='muted'>({v[1]}-{v[2]})</span>" if v else "<span class='muted'>not run</span>"
+
+
 def options_section() -> str:
     rows = ""
     for r in options_matrix():
@@ -146,7 +153,8 @@ def options_section() -> str:
                        f"{esc(b['change'])}. Compare its robustness row.</div>" for b in r["dominated_by"])
         rows += (f"<tr><td><b>{esc(r['label'])}</b>{note}</td><td>{eur(r['expected_value'])}</td>"
                  f"<td class='{'fired' if (d or 99) <= 1 else 'ok' if (d or 99) >= 3 else ''}'>{d if d is not None else '> 4'}</td>"
-                 f"<td>{r['share_of_sampled_worlds_broken']:.0%}</td><td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
+                 f"<td>{_live(r['plan'])}</td><td class='muted'>{r['share_of_sampled_worlds_broken']:.0%}</td>"
+                 f"<td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
     from econ import State, us_assembly_pnl
     u = us_assembly_pnl(W, State(spearhead="sea_aligned", tariff="us_assembly"), Assumptions())
     A0 = Assumptions()
@@ -164,9 +172,13 @@ def options_section() -> str:
                f"all costs are labelled assumptions.</p>")
     return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
 <p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
-surprises that break it (robustness, not probability). Values come from the offline model and depend on labelled assumptions;
-read the ranking, not the euros.</p>
-<table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Sampled worlds broken</th>
+surprises that break it (robustness, not probability). "Broken in live runs" comes from 800 recorded live
+rehearsals (Qwen on CSC, replayed with the regulator switched off), where customers react to each other and the AI CEO
+responds mid-course. The structural search has no mid-course response, so its percentage is only a guide to which
+combinations break a plan and which response counters them. Values come from the offline model and labelled
+assumptions; read the ranking, not the euros.</p>
+<table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Broken in live runs</th>
+<th>Broken in the structural search</th>
 <th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}</section>"""
 
 
@@ -197,22 +209,25 @@ register</a>. The <a href="/watch">watcher</a> says which rehearsed branch reali
 
 def war_room() -> str:
     opts = options_matrix()
-    best = max(opts, key=lambda r: (r["distance_to_failure"] or 99, -r["share_of_sampled_worlds_broken"]))
+    import priors as PR
+    live = lambda r: PR.LIVE_BROKEN.get(r["plan"], (999,))[0]
+    ranked = sorted([r for r in opts if r["plan"] in PR.LIVE_BROKEN], key=lambda r: (live(r), -(r["distance_to_failure"] or 99)))
     drafted = opts[0]
+    sea_fix = next(r for r in opts if r["plan"] == "sea_aligned:hold")
     wr = watcher.check(W)
     fired = [r for r in wr["instruments"] if r["fired"]]
     blind = [b for b in wr["branches"] if b["status"] == "blind spot"]
-    hedges = {h["response"] for m in best["top_sets"] for h in m["hedges"][:1]} | {n["response"] for n in best["no_regret_levers"]}
+
     chains = "".join(f"<li>{esc(' + '.join(m['labels']))} <b>(−{eur(m['drop'])})</b></li>" for m in drafted["top_sets"][:3])
     trip = "".join(f"<li><b>{esc(r['instrument_id'])}</b>: {r['now']['value']:g} ({esc(r['now']['outcome'])})"
                    + (" <span class='fired'>register not updated</span>" if r["unrecorded_change"] else "") + "</li>" for r in fired)
     trip += "".join(f"<li><span class='fired'>blind spot</span>: {esc(b['name'])} (no instrument)</li>" for b in blind)
     return f"""<section id="brief"><h2>War-room brief</h2><div class="grid">
-<div class="card"><div class="muted">Most robust option in the rehearsal</div><b>{esc(best['label'])}</b>
-<div class="muted">Breaks only if {best['distance_to_failure'] or '> 4'} things go wrong ({best['share_of_sampled_worlds_broken']:.0%} of
-sampled worlds). The proposal as drafted breaks on {drafted['distance_to_failure']} ({drafted['share_of_sampled_worlds_broken']:.0%}).</div>
-<div style="margin-top:6px"><b>Pre-agree:</b> {esc('; '.join(sorted(hedges)) or 'nothing needed')}</div>
-<div style="margin-top:6px"><b>Before signing in December:</b> realign the 2027 pay plan with the spearhead.</div></div>
+<div class="card"><div class="muted">Most robust in the live runs</div>
+<ol>{"".join(f"<li><b>{esc(r['label'])}</b>: broken in {_live(r['plan'])}</li>" for r in ranked[:2])}</ol>
+<div class="muted">The proposal as drafted: {_live(drafted['plan'])}. Holding prices beats any surcharge in every budget split.</div>
+<div style="margin-top:8px"><b>If the team chooses Southeast Asia:</b> realign the 2027 pay plan before it's signed in
+December. It is the response that matters ({_live(drafted['plan'])} → {_live(sea_fix['plan'])}), at no modelled cost.</div></div>
 <div class="card"><div class="muted">Top 3 ways the proposal as drafted breaks</div><ol>{chains}</ol></div>
 <div class="card"><div class="muted">Tripwires firing today ({esc(wr['as_of'])})</div><ul>{trip}</ul>
 <div class="muted"><a href="/watch">Which rehearsed branch are we on?</a></div></div></div>
