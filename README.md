@@ -69,8 +69,10 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 2. **Two load-bearing assumptions point opposite ways.** "Hold US prices" bets the tariff stays *below 10%*; the spearhead proposal bets US tariffs *stay high*.
 3. **The 2027 incentive plan pulls against the Southeast Asia proposal.** 60% of the sales director's bonus is on US bookings, the 1.5× accelerator is North America only, SEA new hires get no commission for six months, and executive share awards count only the Americas. It's dated December, so it's *future* information on the case date.
 4. **The US adds about twice the demand in euros** (+€98M/yr vs +€48M/yr) even though SEA grows faster in percent.
-5. **US losses aren't only about price.** 25 of 124 lost deals were on lead time, after a rival started offering 8-week lead times.
-6. **The 4 price-protection customers ship earliest and hold about €544k/yr of service contracts.**
+5. **The US price problem is pumps, not separators.** Of 89 US deals lost on price, 52 were dosing pumps, 31 process pumps and only 6 separators, so a separator surcharge hits the line that *wasn't* losing on price. The October "weakened" lost-on-price reading (30%) is 3 of 10 deals; the trailing 12 months is 43%.
+6. **The 4 price-protection customers ship earliest and hold about €544k/yr of service contracts.** Two renew in December (Brindlemoor 4 Dec, Rushholt 20 Dec), right when a surcharge would land. The first order ships 30 Nov while the tariff decision is still open.
+7b. **Brno can't ship every open US order on time at today's 368 h/week once Christmas is counted** (needs ≥377 h/week with a half-capacity holiday, ≥402 with a full shutdown; day-by-day schedule). US work has also cut European separator assembly by 38%.
+7c. **Two load-bearing assumptions behind the €6M proposal (`sea-demand`, `one-market-focus`) have no owner and no instrument.** Every existing instrument watches the US side.
 7. **Follow-ups are overdue,** including the tariff-exposure list that was due *before* the tariff meeting.
 8. **If a tariff deal lands, 6 of the 11 open orders ship after 1 Feb,** so the surcharge's gain nearly disappears while its relationship cost remains.
 9. **What the SEA proposal implicitly assumes:** for SEA to beat spending the same €6M in the US, each euro in SEA must win **≥2.45× the share points** a euro wins in the US even if tariffs never end, and **2.75–3.7×** at today's 27% market odds of tariffs ending. Computed from market sizes and margins in the data; the proposal never states it.
