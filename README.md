@@ -364,3 +364,11 @@ So far we've spent $2.28 of a $30 OpenRouter budget, plus free CSC GPU time.
 - `rehearsal/heldout_data/` is a generated copy with injected anomalies, used only by `baseline.py` (gitignored).
 - Frank wrote everything in `rehearsal/` during the event, except Abdo's `breakplan.py`; Abdo also ran the Roihu runs.
 - Prior work by a team member ([agent-trust-kit](https://github.com/FrankPonce/agent-trust-kit)) is not used in this build.
+
+## Showcase: the 3D game and page styles
+
+`showcase/` holds Abderahim's static front ends, built from the engine's own outputs (no AI calls, no keys):
+- **The Board**, a 3D game. You play Vireon's CEO and make the round-2 call: https://rehearse-styles.vercel.app/game/ (add `?demo` for the judge's 90-second version). "Make the call" runs on `rehearsal/demo/branches`; "Beat the odds" runs on the 800 recorded Qwen worlds.
+- **Nine page styles** of the same story: https://rehearse-styles.vercel.app/
+
+Details and how to rebuild them: `showcase/README.md`.
