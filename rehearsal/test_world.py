@@ -164,9 +164,23 @@ def branch_recognition(w: World) -> None:
     check("15 Feb: flipped to 'tariff deal'", late["tariff-deal"] == "on this branch" and late["tariffs-stay"] == "not on it")
 
 
+def backtest_leakage() -> None:
+    import backtest
+    print("== Backtest (no leakage)")
+    P = {c: backtest.prompts(c) for c in backtest.MOVE}  # raises SystemExit on any post-cutoff date
+    check("no post-cutoff date in any actor's data", all(not backtest.leakage(v[2]) for p in P.values() for v in p.values()))
+    check("leakage detector catches a planted date", backtest.leakage("reading 2025-06-03") == ["2025-06-03"])
+    act = backtest.actuals()
+    check("actual win rate Jun-Aug 2025 = 44.2%", abs(act["post"]["all"]["win_rate"] - 44.2) < 0.1, f"{act['post']['all']['win_rate']:.1f}")
+    check("actual lost-on-price share 18.8% -> 37.9%", abs(act["pre"]["all"]["price_share_of_losses"] - 18.8) < 0.1
+          and abs(act["post"]["all"]["price_share_of_losses"] - 37.9) < 0.1)
+    check("local rivals +1.5 pts by Aug 2025", abs(act["rival_price_change_pct"] - 1.5) < 1e-9)
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
     mutation_test(world)
     branch_recognition(world)
+    backtest_leakage()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

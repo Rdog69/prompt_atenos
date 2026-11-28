@@ -127,3 +127,18 @@ Everything in `rehearsal/` was written during the event. Prior work by a team me
   The drafted plan's own pay plan is its biggest single risk: **−€1.01M of €2.36M from one reaction.** Realigning before the plan is signed in December prevents all of it, at no *modelled* cost.
 - **Rehearse once, recognise the branch later** (`watcher.py`, `/watch`): each rehearsed branch is stored as the instrument pattern it leaves behind. On the case date the watcher says we are on *tariffs stay*, *Brno squeeze* (1 order late at 368 h/wk) and *protection drift* (€544k/yr; Brindlemoor renews 4 Dec). On 20 Jan (scenario feed) we are *between* the two tariff branches. On 15 Feb it flips to *tariff deal* (SEA now needs 5.88× vs 3.70×). The pay-plan branch is a **blind spot**: no instrument in the register can see it.
 
+## Backtest: the 2025 pump surcharge ([docs/BACKTEST.md](docs/BACKTEST.md))
+
+The actors saw only data up to 31 May 2025 (checked automatically) and rehearsed the 8% US pump surcharge of 1 Jun 2025 (5 seeds, plus a no-surcharge control; $0.05). On the three outcomes the surcharge actually moved, the direction was right each time and persistence was beaten on error each time:
+
+| | Rehearsed effect | Actual change |
+|---|---|---|
+| Win rate | −9 pts | −12 pts |
+| Lost-on-price share | +16 pts | +19 pts |
+| Harbor Ridge volume | −5 pts | −7 pts |
+
+Honest misses:
+- the AI rivals held prices, while the real ones raised them +1.5 pts;
+- the AI water utilities turned price-driven, while the real ones didn't;
+- the lost-on-price level overshoots (50% vs 38%).
+
