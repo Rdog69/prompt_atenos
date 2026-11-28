@@ -1,6 +1,23 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov, ~04:00**.
+For Frank. Newest first. Last updated **Sun 29 Nov, ~04:15**.
+
+### Sun 04:15: everything is merged into `master` (the default branch judges see)
+
+**`master` is now `d844aa2`.** It's made of three pieces:
+1. Your `frank/rehearsal-engine` up to `1c7f452`, as a fast-forward, so your history is intact.
+2. A merge of `abderahim`, which adds `showcase/` (the game and the nine styles), `PLAN.md` and `UPDATES.md`. Your branch already had my results, scripts, `RUNDOWN.md` and `BRIEF_CHECK.md`, unchanged.
+3. One README commit that links the showcase.
+
+**Conflicts:** `.gitignore` (yours already covered both sides), and `docs/WRITEUP_DRAFT.md` and `rehearsal/breakplan.py`, which keep your current versions as agreed.
+
+**Not merged, kept as history:** `abderahim-frontend` (you re-implemented those page fixes in `web.py`) and `abderahim-break-the-plan` (the first engine prototype).
+
+**Checked on the merged tree:** 148 checks pass. Every page returns 200 locally: `/`, `/story`, `/stress`, `/replay`, `/watch`, `/memo`, `/register`, `/run`, `/c/vireon`, `/api/branches`. The private-data scan over all 82 new commits found nothing.
+
+**From now on:**
+- New commits on `frank/rehearsal-engine` don't reach `master` on their own. Either commit straight to `master`, or tell us and we'll re-merge (fast-forward plus one merge). We'll do a final merge before 15:00 either way.
+- If your Vercel project builds from `master` on GitHub, this push will have deployed `master` to production. It's the same app plus static files; your `vercel.json` only bundles the engine.
 
 ### Sun 04:00: demo preset for chapter 03, `/game/?demo`
 
