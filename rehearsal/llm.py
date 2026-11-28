@@ -42,6 +42,8 @@ REPORT_MODEL = os.environ.get("REPORT_MODEL", "anthropic/claude-sonnet-5.5")
 BASE_URL = os.environ.get("OPENROUTER_BASE_URL", "https://openrouter.ai/api/v1")
 CACHE_DIR = os.path.join(HERE, "cache")
 SPEND = {"usd": 0.0, "calls": 0, "cached": 0}
+# Hard cap per process: once reached, calls raise LLMError and the engine falls back to offline actors.
+BUDGET_USD = float(os.environ.get("LLM_BUDGET_USD", "3"))
 _lock = threading.Lock()
 
 
@@ -81,6 +83,9 @@ def chat(system: str, user: str, model: str | None = None, temperature: float = 
             SPEND["cached"] += 1
         content = json.load(open(path, encoding="utf-8"))["content"]
         return _extract_json(content) if as_json else content
+    with _lock:
+        if SPEND["usd"] >= BUDGET_USD:
+            raise LLMError(f"budget reached (${SPEND['usd']:.2f} of ${BUDGET_USD:.2f}); set LLM_BUDGET_USD to raise it")
     payload = {"model": model, "temperature": temperature, "seed": seed, "max_tokens": max_tokens,
                "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                "usage": {"include": True}}

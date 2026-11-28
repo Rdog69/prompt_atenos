@@ -20,23 +20,29 @@ from world import TODAY, World, eur
 
 ROUND_DATES = [TODAY, dt.date(2026, 12, 15), dt.date(2027, 1, 20), dt.date(2027, 3, 1)]
 SURPRISES = {
-    "incentive-plan": {"source": "data: incentive_plan_2027.csv (dated December 2026)",
+    "incentive-plan": {"public": False, "source": "data: incentive_plan_2027.csv (dated December 2026)",
                        "text": "The 2027 incentive plan is announced: sales director bonus 60% on US bookings growth through "
                                "Harbor Ridge and 40% on group bookings; one-time bonus for opening a US sales office; 1.5x "
                                "commission only for North America; SEA teams on flat quotas with no accelerator; SEA new hires "
                                "get no commission for six months; executive share awards vest only if the Americas reach 25% "
                                "of group revenue by 2028, SEA revenue does not count; Harbor Ridge's 3% growth rebate is paid "
-                               "from the international growth budget."},
-    "fitter-3": {"source": "scenario (assumption: one more Brno fitter leaves)",
+                               "from the international growth budget.",
+                       # what gets announced if leadership realigned the plan before signing (a modelled lever)
+                       "text_if_aligned": "The 2027 incentive plan is announced, REALIGNED by leadership before signing: the "
+                               "sales director's bonus is weighted on spearhead-market (Southeast Asia) bookings and group "
+                               "bookings; the 1.5x new-market accelerator applies to Southeast Asia; SEA new hires earn "
+                               "commission from day one; executive share awards count Southeast Asia revenue. Harbor Ridge's "
+                               "3% growth rebate is still paid from the international growth budget."},
+    "fitter-3": {"public": False, "source": "scenario (assumption: one more Brno fitter leaves)",
                  "text": "A third Brno separator fitter resigns, effective immediately."},
-    "tariff-deal": {"source": "scenario (README: the demo env scripts a January 2027 tariff deal)",
+    "tariff-deal": {"public": True, "source": "scenario (README: the demo env scripts a January 2027 tariff deal)",
                     "text": "A US-EU deal is announced: the US tariff on EU process equipment returns to 5% for shipments "
                             "from 1 February 2027, and tariffs on EU pumps are expected to end."},
-    "harbor-rival-line": {"source": "scenario (assumption)",
+    "harbor-rival-line": {"public": True, "source": "scenario (assumption)",
                           "text": "Harbor Ridge signs a distribution agreement for a US pump maker's competing line."},
-    "sea-hire-poached": {"source": "scenario (assumption; the SEA rival runs a service centre in Ho Chi Minh City)",
+    "sea-hire-poached": {"public": False, "known_to": ["sea_rival"], "source": "scenario (assumption; the SEA rival runs a service centre in Ho Chi Minh City)",
                          "text": "The regional SEA rival hires away two experienced Vireon sellers in Singapore."},
-    "tallgrass-price-cut": {"source": "scenario (assumption)",
+    "tallgrass-price-cut": {"public": True, "source": "scenario (assumption)",
                             "text": "Tallgrass Pump Works cuts US list prices by 5% on separators and dosing pumps."},
 }
 DEFAULT_SCHEDULE = {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}
@@ -110,10 +116,14 @@ def actor_ctx(a: Actor, w: World, st: State, A: Assumptions, base: dict) -> dict
     return ctx
 
 
-def ask_phase(actors: list[Actor], w: World, st: State, A: Assumptions, base: dict, mode: str,
+def ask_phase(actors: list[Actor], w: World, st: State, A: Assumptions, bases: dict, mode: str,
               judge: str | None, seed: int) -> dict[str, dict]:
     out, jobs, keys = {}, [], []
     for a in actors:
+        base = dict(bases["inside" if a.side == "inside" else "outside"])
+        known = [SURPRISES[x]["text"] for x in st.revealed if a.actor_id in SURPRISES[x].get("known_to", [])]
+        if known:
+            base["new_developments"] = base["new_developments"] + known
         ctx = actor_ctx(a, w, st, A, base)
         if judge and a.actor_id == judge:
             out[a.actor_id] = {"reply": ask_judge(a, ctx), "source": "judge", "grounding": None}
@@ -203,20 +213,32 @@ def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
 
 
 CEO_SYSTEM = """You are Elina Kallio, President and CEO of Vireon (people.csv), chairing the leadership team.
-Each round you see what customers, the US distributor, rivals, regulators and your own organisation just did,
-and a menu of responses. Every option's consequence was computed by finance from the data (value in euros =
-equipment margin - overtime - service margin lost over the horizon + 2027 spearhead margin; broken promises =
-delivery dates promised to customers that Brno can no longer meet).
+Each round you see what customers, the US distributor, rivals, regulators and your own organisation just did and said,
+and a menu of responses. Finance computed each option's consequence from the data (value in euros = equipment margin
+- overtime - service margin lost over the horizon + 2027 spearhead margin; broken promises = delivery dates promised to
+customers that Brno can no longer meet).
+IMPORTANT: the computed consequence is measured BEFORE anyone reacts to your choice. It does not include how customers,
+the distributor or rivals will respond next round. Use what they said this round to judge that yourself.
 Pick ONE option by index. Weigh relationships, credibility and risk, not only the euro figure.
 Reply with ONE JSON object: {"choice": int, "reason": "...", "evidence": "..."}"""
 
 
-def ceo_choose(options: list[dict], st: State, rec: dict, seed: int) -> tuple[dict, dict | None]:
-    """LLM CEO picks among code-previewed options; falls back to the auto policy."""
-    menu = [{"index": i, "option": o["label"], "computed_consequence": o["preview"]} for i, o in enumerate(options)]
+def ceo_choose(options: list[dict], st: State, rec: dict, seed: int, can_switch: bool = False) -> tuple[dict, dict | None]:
+    """LLM CEO picks among code-previewed options; falls back to the auto policy. By default the CEO may only take
+    contingency actions, so a rehearsal tests the move it was asked to test (switching is for judge/manual play)."""
+    if not can_switch:
+        options = [o for o in options if not o["label"].startswith(("Switch", "Re-split"))]
+    menu = [{"index": i, "option": o["label"], "computed_consequence_before_reactions": o["preview"]}
+            for i, o in enumerate(options)]
+    said = {}
+    for k, v in rec["replies"].items():
+        r = v["reply"]
+        msg = r.get("message_to_vireon") or r.get("offer") or r.get("position") or r.get("recommendation")
+        if msg and not k.startswith("customer:"):
+            said[k] = str(msg)[:300]
     situation = {"date": rec["date"], "round": rec["round"], "current_moves": {"spearhead": SPEARHEAD_MOVES[st.spearhead],
                  "tariff": TARIFF_MOVES[st.tariff]}, "what_happened_this_round": rec["chain"] or ["no notable changes"],
-                 "new_developments": [SURPRISES[s]["text"] for s in st.revealed],
+                 "what_actors_said": said, "new_developments": [SURPRISES[s]["text"] for s in st.revealed],
                  "previous_rounds": [r["summary"] for r in st.log], "options": menu}
     user = "SITUATION:\n" + dumps(situation)
     rs = chat_many([(CEO_SYSTEM, user)], seed=seed, temperature=0.4)
@@ -271,18 +293,19 @@ def state_events(b: dict, a: dict, w: World) -> list[str]:
 
 
 # ---------------------------------------------------------------- round + run
-def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=()) -> dict:
+def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=(), ceo_can_switch=False) -> dict:
     before = snapshot(st)
     for s in new_surprises:
         st.revealed.append(s)
         apply_shock(st, s, A)
     st.date = ROUND_DATES[min(st.round, len(ROUND_DATES) - 1)]
-    base = common_context(w, st, A, SURPRISES)
+    bases = {"inside": common_context(w, st, A, SURPRISES, "inside"),
+             "outside": common_context(w, st, A, SURPRISES, "outside")}
     rec = {"round": st.round + 1, "date": st.date.isoformat(), "spearhead": st.spearhead, "tariff": st.tariff,
            "revealed": list(st.revealed), "replies": {}, "effects": [], "chain": []}
     for phase in (1, 2, 3):
         group = [a for a in actors.values() if a.phase == phase]
-        answers = ask_phase(group, w, st, A, base, mode, judge, seed)
+        answers = ask_phase(group, w, st, A, bases, mode, judge, seed)
         for a in group:
             ans = answers[a.actor_id]
             rec["replies"][a.actor_id] = ans
@@ -290,7 +313,7 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
     rec["chain"] += [f"R{rec['round']}: {e}" for e in state_events(before, snapshot(st), w)]
     opts = response_options(w, st, A)
     if company == "llm" and mode != "offline":
-        pick, ceo = ceo_choose(opts, st, rec, seed)
+        pick, ceo = ceo_choose(opts, st, rec, seed, ceo_can_switch)
         if ceo:
             rec["replies"]["ceo"] = {"reply": ceo["reply"], "source": "llm", "grounding": ceo["grounding"]}
     else:
@@ -320,6 +343,13 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
     rec["summary"] = (f"R{rec['round']} {rec['date']} [{st.spearhead} | {st.tariff}] customers {acts}; "
                       f"Harbor Ridge {st.harbor_stance}; response: {pick['label']}; value {eur(ev['value'])}; "
                       f"lost accounts {len(ev['lost_accounts'])}; broken promises {len(ev['capacity']['broken_promises'])}")
+    name = {o.customer_id: o.customer for o in w.orders}
+    visible = [f"{name[k.split(':')[1]]} {v['reply'].get('action')}s" for k, v in rec["replies"].items()
+               if k.startswith("customer:") and v["reply"].get("action") in ("cancel", "delay")]
+    rec["public_summary"] = (f"R{rec['round']} {rec['date']}: Vireon's US tariff response: {TARIFF_MOVES[st.tariff]} "
+                             f"Vireon's 2027 spearhead: {SPEARHEAD_MOVES['sea' if st.spearhead == 'sea_aligned' else st.spearhead]} Harbor Ridge stance: {st.harbor_stance}. "
+                             f"Tallgrass: {st.us_rival}. SEA rival: {st.sea_rival}. Visible customer moves: "
+                             f"{', '.join(visible) or 'none'}.")
     st.log.append(rec)
     st.round += 1
     return rec
@@ -327,14 +357,14 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
 
 def run(spearhead: str, tariff: str, A: Assumptions, rounds: int = 3, schedule: dict | None = None,
         mode: str = "offline", judge: str | None = None, company: str = "auto", seed: int = 0,
-        verbose: bool = True) -> State:
+        verbose: bool = True, ceo_can_switch: bool = False) -> State:
     w = World.load()
     actors = build_actors(w)
     st = State(spearhead=spearhead, tariff=tariff, brno_hours=w.brno_capacity()["latest_actual"],
                overtime_cost=A["overtime_cost_per_hour"], incentives_aligned=(spearhead == "sea_aligned"))
     schedule = DEFAULT_SCHEDULE if schedule is None else schedule
     for r in range(1, rounds + 1):
-        rec = play_round(w, st, A, actors, mode, judge, company, seed, schedule.get(r, []))
+        rec = play_round(w, st, A, actors, mode, judge, company, seed, schedule.get(r, []), ceo_can_switch)
         if verbose:
             print(rec["summary"])
             for c in rec["chain"]:

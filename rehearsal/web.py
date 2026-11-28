@@ -32,6 +32,8 @@ from world import World, brno_feasibility, eur, holiday_factor_from_data  # noqa
 W = World.load()
 LOCK = threading.Lock()
 DATA_DIR = "/data" if os.path.isdir("/data") else os.path.join(os.path.dirname(__file__), "runs")
+SCHEDULES = [{"id": "signpost-check", "cron": "0 */6 * * *", "tz": "Europe/Helsinki",
+              "prompt": "Run the signpost check", "enabled": True}]
 WORLDS = {"tariffs stay": {2: ["incentive-plan", "fitter-3"]},
           "tariff deal": {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}}
 
@@ -226,6 +228,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, open(p, "rb").read()[-20000:] if os.path.exists(p) else b"", "text/plain; charset=utf-8")
             elif u.path == "/health":
                 self._send(200, b'{"ok": true}', "application/json")
+            elif u.path == "/schedules":
+                # Maritime holds the alarm clock: it wakes the sleeping VM and delivers the prompt to POST /chat
+                self._send(200, json.dumps(SCHEDULES).encode(), "application/json")
             else:
                 self._send(404, page("Not found", "<section>Not found.</section>"))
         except Exception as e:  # keep the demo up; show the error instead of dropping the connection

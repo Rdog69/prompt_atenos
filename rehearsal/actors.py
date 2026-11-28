@@ -53,16 +53,35 @@ class Actor:
     context: Callable | None = None  # (w, st, A, base) -> dict; default: base
 
 
-def common_context(w: World, st: State, A: Assumptions, surprises: dict) -> dict:
+PUBLIC_EVENT_CATEGORIES = {"tariff", "market", "pricing", "competitor", "marketing"}
+
+
+def common_context(w: World, st: State, A: Assumptions, surprises: dict, side: str = "inside") -> dict:
+    """What an actor can know. Inside actors (Vireon's own people) see internal events, every development
+    and the full round history. Outside actors (customers, distributor, rivals, regulators) see only public
+    events, public developments and what Vireon has announced; never internal plans, staffing or values."""
     recent = [e for e in w.raw["events_log"] if e["date"] >= "2026-08-01"]
+    if side != "inside":
+        recent = [e for e in recent if e["category"] in PUBLIC_EVENT_CATEGORIES]
+    def dev_text(s):
+        if st.incentives_aligned and surprises[s].get("text_if_aligned"):
+            return surprises[s]["text_if_aligned"]
+        return surprises[s]["text"]
+    devs = [dev_text(s) for s in st.revealed if side == "inside" or surprises[s].get("public")]
+    history = [r["summary"] if side == "inside" else r.get("public_summary", "") for r in st.log]
+    # outsiders see the market decision, not Vireon's internal pay design
+    public_spearhead = "sea" if (side != "inside" and st.spearhead == "sea_aligned") else st.spearhead
     return {
         "date": st.date.isoformat(), "round": st.round + 1,
-        "vireon_spearhead_move": SPEARHEAD_MOVES[st.spearhead],
-        "vireon_tariff_move": TARIFF_MOVES[st.tariff],
-        "incentives_realigned_by_vireon": st.incentives_aligned,
-        "recent_public_events": [f"{e['date']} [{e['category']}/{e['market'] or 'group'}] {e['event']}" for e in recent],
-        "new_developments": [surprises[s]["text"] for s in st.revealed],
-        "previous_rounds": [r["summary"] for r in st.log],
+        "vireon_decisions": {
+            "spearhead_2027": "ADOPTED, budget committed: " + SPEARHEAD_MOVES[public_spearhead],
+            "us_tariff_response": "ANNOUNCED to US customers: " + TARIFF_MOVES[st.tariff],
+        },
+        **({"incentives_realigned_by_vireon": st.incentives_aligned} if side == "inside" else {}),
+        ("recent_events" if side == "inside" else "recent_public_events"):
+            [f"{e['date']} [{e['category']}/{e['market'] or 'group'}] {e['event']}" for e in recent],
+        "new_developments": devs,
+        "previous_rounds": history,
     }
 
 
@@ -139,9 +158,11 @@ def customer_actor(o) -> Actor:
 # ======================================================================== Harbor Ridge
 def _harbor_brief(w, st, A):
     t = tariff_decision_timing(w)
+    rebate_src = (", paid from Vireon's international growth budget under the 2027 plan"
+                  if "incentive-plan" in st.revealed else "")
     return ("You are Harbor Ridge, Vireon's US distributor. You earn a 23% commission on list value (company_profile.csv) "
-            "and a 3% rebate on year-on-year US volume growth, paid from Vireon's international growth budget "
-            "(incentive_plan_2027.csv / harbor_ridge_monthly.csv). US volume has fallen since the tariffs, so your rebate "
+            f"and a 3% rebate on year-on-year US volume growth{rebate_src} (harbor_ridge_monthly.csv). "
+            "US volume has fallen since the tariffs, so your rebate "
             "has mostly been zero. A surcharge earns you no commission and strains your customer relationships. Four of the "
             "eleven open separator customers asked YOU for price protection (events_log.csv, 2026-10-22). "
             + _price_mix(w) + f" Vireon's tariff decision has been open since its {t['decision_meeting']} meeting; the 15% tariff "
@@ -150,7 +171,7 @@ def _harbor_brief(w, st, A):
 
 
 def _harbor_offline(ctx):
-    if ctx["vireon_tariff_move"].startswith("Hold"):
+    if ctx["vireon_decisions"]["us_tariff_response"].split(": ", 1)[1].startswith("Hold"):
         return {"stance": "support", "demand": {"type": "none"}, "message_to_vireon": "Holding prices keeps my accounts.",
                 "reason": "volume", "evidence": "23% commission on list"}
     return {"stance": "conditional",
@@ -176,7 +197,7 @@ def _tallgrass_brief(w, st, A):
 
 
 def _tallgrass_offline(ctx):
-    if ctx["vireon_tariff_move"].startswith("Hold"):
+    if ctx["vireon_decisions"]["us_tariff_response"].split(": ", 1)[1].startswith("Hold"):
         return {"action": "hold", "customer_ids": [], "offer": "", "reason": "Vireon absorbed the tariff", "evidence": ""}
     return {"action": "target_customers", "customer_ids": ctx["unhappy_customers"] or ctx["protection_customers"],
             "offer": "8-week delivery, no tariff", "reason": "customers resisting the surcharge", "evidence": "8-week lead times"}
@@ -199,7 +220,7 @@ def _sea_rival_brief(w, st, A):
 
 
 def _sea_rival_offline(ctx):
-    if "Southeast Asia" in ctx["vireon_spearhead_move"] and ctx["round"] >= 2:
+    if "Southeast Asia" in ctx["vireon_decisions"]["spearhead_2027"] and ctx["round"] >= 2:
         return {"action": "price_cut", "reason": "defend home market against a €6M push", "evidence": "HCMC service centre"}
     return {"action": "hold", "reason": "no threat yet", "evidence": ""}
 
@@ -220,7 +241,7 @@ def _regulator_brief(w, st, A):
 
 
 def _regulator_offline(ctx):
-    if "Southeast Asia" in ctx["vireon_spearhead_move"] and ctx["round"] >= 2:
+    if "Southeast Asia" in ctx["vireon_decisions"]["spearhead_2027"] and ctx["round"] >= 2:
         return {"action": "local_content", "blocked_share_of_sea_growth": 0.15,
                 "reason": "public water tenders in Indonesia favour domestic content", "evidence": "TKDN",
                 "assumptions": "15% of planned SEA growth is Indonesian public utility tenders (offline scenario)"}
@@ -257,9 +278,9 @@ def _sales_apply(st, r, A, w):
 # ======================================================================== SEA sales team (inside)
 def _sea_team_brief(w, st, A):
     return ("You speak for Vireon's Singapore sales and service team (27 people, headcount_monthly.csv) and the candidates it "
-            "must hire in Jakarta and Ho Chi Minh City (€2.5M of the plan is team expansion, spearhead_budget.csv). Under the "
-            "2027 plan, if announced, SEA has flat quotas with no new-market accelerator and new hires earn no commission for "
-            "six months. Estimate what share of planned hires you can actually fill (0-1) and whether anyone leaves.")
+            "must hire in Jakarta and Ho Chi Minh City (€2.5M of the plan is team expansion, spearhead_budget.csv). Your pay "
+            "and the new hires' pay follow the incentive plan in force; only a plan announced in NEW DEVELOPMENTS changes it. "
+            "Estimate what share of planned hires you can actually fill (0-1) and whether anyone leaves.")
 
 
 def _sea_team_offline(ctx):

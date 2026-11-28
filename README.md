@@ -84,3 +84,21 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 ## Disclosure (hackathon rules)
 
 Everything in `rehearsal/` was written during the event. Prior work by a team member ([agent-trust-kit](https://github.com/FrankPonce/agent-trust-kit): signed approvals and receipts) may be reused for the approval/receipt step and will be marked where used.
+
+## First live runs (Haiku 5.5 actors + LLM CEO chair; 3 runs, $0.14 total)
+
+- **All 171 actor/CEO replies were valid JSON**; about 2 minutes and 5 cents per 3-round run. Grounding (numbers in claims traceable to the prompt, or shown as a one-step calculation): **98.7% and 96.7%** after fixes (target ≥95%).
+- **Incentive misalignment emerges from the AI actors, not from our rules:**
+
+  | Plan | AI sales director: SEA effort by round | AI SEA team: hiring by round |
+  |---|---|---|
+  | As drafted | 90% → 35% → 30% | 40% → 30% → 30% |
+  | Realigned before signing | 90% → 90% → 85% | 70% → 70% → 75% |
+
+  One sample each; seeded repeats are next.
+- **Second-order behaviour nobody coded:** after the tariff deal, customers delay orders so they ship after 1 Feb at 5% duty instead of 15%.
+- **Fixed after run 1:**
+  - Information leaks: outside actors had seen internal plans and staffing. They now see only public events.
+  - Our own announcement text contradicted the realignment lever (the actors caught it).
+  - The CEO chased previews that ignore reactions. The previews are now labelled, and the CEO keeps the move under test.
+  - Grounding-checker bugs.
