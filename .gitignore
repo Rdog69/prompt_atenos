@@ -22,3 +22,8 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Generated reports
+out/
+rehearsal/runs/
+rehearsal/cache/
