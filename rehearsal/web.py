@@ -53,7 +53,7 @@ header{position:sticky;top:0;z-index:10;background:rgba(251,251,253,.82);backdro
 .bar{max-width:1024px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;gap:24px}
 .brand{font-weight:600;font-size:19px;letter-spacing:-0.02em;color:var(--ink);margin-right:auto}
 .brand:hover{text-decoration:none}
-nav{display:flex;gap:20px;overflow-x:auto}
+nav{display:flex;gap:20px;align-items:center;white-space:nowrap}
 nav a{color:var(--ink);opacity:.8;font-size:12px;letter-spacing:-0.01em;white-space:nowrap}
 nav a:hover{opacity:1;text-decoration:none}
 .hero{background:#fff;padding:44px 22px 32px;text-align:center}
@@ -138,7 +138,12 @@ def switcher(current: str) -> str:
 
 
 def page(title: str, body: str, hero: str = "", company: str = "vireon") -> bytes:
-    links = "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in NAV.get(company, NAV["vireon"]))
+    items = NAV.get(company, NAV["vireon"])
+    main, more = items[:5], items[5:]  # five links fit a laptop header; the rest go under "More" (no sideways scroll)
+    links = "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in main)
+    if more:
+        links += ("<details class='more'><summary>More</summary><div class='menu'>"
+                  + "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in more) + "</div></details>")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>{CSS}{report.REPORT_CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/companies">{registry.logo('rehearse', 24)}Rehearse</a>{switcher(company)}

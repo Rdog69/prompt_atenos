@@ -82,7 +82,7 @@ def build(w: World, head: dict, quotes: list[tuple[str, str]]) -> bytes:
 <div class="scene"><div class="k">December 2026 · you're the CEO · €6M in Southeast Asia, US prices held</div>
 <p>The 2027 pay plan has just been announced inside the company. Your plan was worth {eur(br['value_if_nobody_reacts'])}
 if nobody reacted. It's now at <b>{eur(br['round2']['value'])}</b>.</p>
-<blockquote>“{esc(sd[:230])}{'…' if len(sd) > 230 else ''}”<cite>Your AI sales director, round 2 of a recorded live run</cite></blockquote>
+<blockquote>“{esc(sd[:170])}{"…" if len(sd) > 170 else ""}”<cite>Your AI sales director, round 2 of a recorded live run</cite></blockquote>
 <p class="ask">What do you do?</p><div class="choices">{buttons}</div><div class="outcome" id="outcome"></div></div>
 <script>const G={data};</script></div>"""
 
@@ -189,38 +189,38 @@ CSS = """
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
 body{margin:0;background:var(--navy);color:var(--ink);font:18px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 a{color:var(--gold)}h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;letter-spacing:-.01em}
-h1{font-size:68px;line-height:1.04;margin:18px 0}h1 em{color:var(--gold)}h2{font-size:46px;line-height:1.1;margin:10px 0 20px;max-width:900px}
-section{min-height:100vh;display:flex;align-items:center;scroll-snap-align:start;padding:90px 7vw 60px}
+h1{font-size:clamp(40px,9vh,68px);line-height:1.04;margin:2vh 0}h1 em{color:var(--gold)}h2{font-size:clamp(26px,5.6vh,44px);line-height:1.1;margin:1vh 0 2vh;max-width:920px}
+section{height:100vh;height:100dvh;overflow:hidden;display:flex;align-items:center;scroll-snap-align:start;padding:64px 6vw 3vh}
 section:nth-child(even){background:var(--navy2)}.in{max-width:1040px;width:100%;margin:0 auto}
 .k{font:600 12.5px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.lead{font-size:21px;color:var(--ink);max-width:820px;opacity:.92}.note{color:var(--mute);font-size:15px;max-width:820px}
-.hint{color:var(--mute);font:13px ui-monospace,Consolas,monospace;margin-top:40px}
-.brand{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:26px}
-.bignum{display:flex;align-items:baseline;gap:26px;margin-top:34px;flex-wrap:wrap}
-.bignum .n{font-family:"Iowan Old Style",Georgia,serif;font-size:104px;line-height:1;color:var(--gold)}
-.bignum p{max-width:420px;font-size:18px;color:var(--ink);margin:0}
-.src{margin-top:18px;color:var(--mute);font:12.5px ui-monospace,Consolas,monospace}
-blockquote{margin:0 0 18px;font-family:"Iowan Old Style",Georgia,serif;font-size:26px;line-height:1.3}
-blockquote.big{font-size:40px}blockquote cite{display:block;font:14px -apple-system,"Segoe UI",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
-.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:22px}.cols.four{grid-template-columns:repeat(4,1fr)}
-.cols p{color:var(--ink);opacity:.88;font-size:16.5px}.cols .num{font-family:Georgia,serif;font-size:46px;color:var(--gold)}
-.cols ul{padding-left:18px;font-size:16px}.card{background:rgba(255,255,255,.06);border-radius:14px;padding:18px 22px;margin-top:24px;max-width:820px}
-.card p{margin:6px 0 0}.btn{display:inline-block;background:var(--ink);color:var(--navy);border-radius:980px;padding:11px 22px;
+.lead{font-size:clamp(15px,2.5vh,20px);line-height:1.5;color:var(--ink);max-width:860px;opacity:.92;margin:1vh 0}.note{color:var(--mute);font-size:clamp(12.5px,1.9vh,15px);max-width:860px;margin:1vh 0}
+.hint{color:var(--mute);font:13px ui-monospace,Consolas,monospace;margin-top:5vh}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:3vh}
+.bignum{display:flex;align-items:baseline;gap:26px;margin-top:3vh;flex-wrap:wrap}
+.bignum .n{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(54px,12vh,100px);line-height:1;color:var(--gold)}
+.bignum p{max-width:440px;font-size:clamp(14px,2.3vh,18px);color:var(--ink);margin:0}
+.src{margin-top:1.6vh;color:var(--mute);font:12.5px ui-monospace,Consolas,monospace}
+blockquote{margin:0 0 1.5vh;font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(15px,2.6vh,22px);line-height:1.3}
+blockquote.big{font-size:clamp(24px,5vh,38px)}blockquote cite{display:block;font:13px -apple-system,"Segoe UI",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:2vh}.cols.four{grid-template-columns:repeat(4,1fr)}
+.cols p{color:var(--ink);opacity:.88;font-size:clamp(13.5px,2.2vh,16.5px);margin:.8vh 0}.cols .num{font-family:Georgia,serif;font-size:clamp(32px,6vh,46px);color:var(--gold)}
+.cols ul{padding-left:18px;font-size:clamp(13px,2.1vh,16px);margin:.6vh 0}.cols li{margin:.5vh 0}.card{background:rgba(255,255,255,.06);border-radius:14px;padding:1.6vh 22px;margin-top:2vh;max-width:860px;font-size:clamp(14px,2.2vh,17px)}
+.card p{margin:6px 0 0}.btn{display:inline-block;background:var(--ink);color:var(--navy);border-radius:980px;padding:1.2vh 22px;
 text-decoration:none;margin:6px 10px 0 0}.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(243,239,230,.4)}
 nav.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 4vw;
 background:linear-gradient(var(--navy),rgba(11,26,51,0))}nav.top a{color:var(--ink);text-decoration:none;font-size:15px}
 nav.top .b{display:flex;align-items:center;gap:8px}.dots{display:flex;gap:8px}.dots a{width:8px;height:8px;border-radius:50%;
 background:rgba(243,239,230,.3)}.dots a.on{background:var(--gold)}
-.scene{background:rgba(255,255,255,.05);border-radius:16px;padding:22px 26px}.scene p{font-size:18px}.ask{color:var(--gold);font-weight:600}
-.choices{display:flex;flex-wrap:wrap;gap:10px}.choice{font:inherit;font-size:15px;color:var(--ink);background:transparent;
-border:1px solid rgba(243,239,230,.35);border-radius:980px;padding:9px 16px;cursor:pointer}.choice:hover{border-color:var(--gold)}
-.choice.picked{background:var(--gold);color:var(--navy);border-color:var(--gold)}.outcome{margin-top:16px;font-size:18px;min-height:52px}
+.scene{background:rgba(255,255,255,.05);border-radius:16px;padding:1.8vh 24px}.scene p{font-size:clamp(14px,2.3vh,17px);margin:.8vh 0}.ask{color:var(--gold);font-weight:600}
+.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{font:inherit;font-size:clamp(12.5px,1.9vh,15px);color:var(--ink);background:transparent;
+border:1px solid rgba(243,239,230,.35);border-radius:980px;padding:.9vh 14px;cursor:pointer}.choice:hover{border-color:var(--gold)}
+.choice.picked{background:var(--gold);color:var(--navy);border-color:var(--gold)}.outcome{margin-top:1.4vh;font-size:clamp(13.5px,2.2vh,17px);min-height:6vh}
 .ok{color:var(--green)}.bad{color:var(--red)}.mid{color:var(--amber)}
-form.try{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:12px}form.try label{display:flex;flex-direction:column;
+form.try{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:1.5vh}form.try label{display:flex;flex-direction:column;
 gap:6px;font-size:14px;color:var(--mute)}form.try input{font:inherit;width:150px;padding:9px 12px;border-radius:10px;
 border:1px solid rgba(243,239,230,.35);background:rgba(255,255,255,.06);color:var(--ink)}
 form.try button{font:inherit;background:var(--gold);color:var(--navy);border:0;border-radius:980px;padding:11px 20px;cursor:pointer}
-.verdict{margin-top:22px;font-family:Georgia,serif;font-size:34px;min-height:44px}.verdict small{display:block;font:16px -apple-system,
+.verdict{margin-top:2.5vh;font-family:Georgia,serif;font-size:clamp(24px,4.5vh,34px);min-height:5vh}.verdict small{display:block;font:16px -apple-system,
 "Segoe UI",sans-serif;color:var(--mute);margin-top:6px}
 @media (max-width:900px){h1{font-size:44px}h2{font-size:32px}.cols,.cols.four{grid-template-columns:1fr}.bignum .n{font-size:72px}}
 """
