@@ -6,14 +6,14 @@ The headline live numbers come from Abdo's 800 worlds on Qwen3.8-27B, run on an 
 
 - Claude Haiku 5.5 plays every actor and the CEO, through OpenRouter.
 - 5 plans × 30 sampled worlds, with the same surprise draws for every plan (`run.py --live --company llm --sample 30 --independent`). Each world has its own seed, so the 30 are independent samples of the actors. A first run without `--independent` reused one seed, which made worlds with the same surprises identical (15 distinct per plan); its numbers agreed with these.
-- A plan counts as broken when its final value is at least 25% below its no-reaction value, as in Abdo's runs.
+- A plan "falls short" in a world when its final value is at least 25% below its value if nobody reacts, as in Abdo's runs.
 - $5.87. Grounding 97.7-98.1% per plan. No reply fell back to the rule-based actors.
 
 Logs: `rehearsal/runs/rerun2-20261128/` (not committed; regenerate with the command above).
 
 ## Results
 
-| Plan | Broken, Haiku, current engine | Broken, Qwen, older engine (Abdo) |
+| Plan | Falls 25% short (Haiku, current engine) | Falls 25% short (Qwen, older engine, Abdo) |
 |---|---|---|
 | €6M US + hold prices | **1 of 30** | 6% |
 | €6M US + US final assembly | 6 of 30 | not run |

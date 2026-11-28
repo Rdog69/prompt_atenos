@@ -39,7 +39,7 @@ def key_numbers(w: World, drop: float, base: float) -> str:
         (f"{eff[0] / eff[1]:.0%}", f"of {eff[1]} live worlds: the AI sales director cuts Southeast Asia effort while the "
                                   f"pay plan stays as drafted. Once it's realigned: 0%.", "Abdo's live runs, Qwen on CSC"),
         (f"{u[0]}% · {PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]}",
-         f"of live worlds end broken with the €6M in the US and prices held, on two AI models. The SEA plans break far "
+         f"of live worlds fall 25% short with the €6M in the US and prices held, on two AI models. The SEA plans fall short far "
          f"more often ({d[0]}% and {PR.LIVE_BROKEN_HAIKU['sea:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['sea:hold'][1]} as drafted).",
          "Qwen, 50 worlds per plan (Abdo); Haiku, 30 per plan, current engine"),
         ("0", ("tariff levels keep both decisions safe: the register bets the tariff stays "
@@ -83,7 +83,7 @@ def heatmap_svg() -> str:
             fill, txt = _shade(v)
             x = lw + i * cw
             ring = f' stroke="{INK}" stroke-width="2"' if (sh, tm) == ("sea", "hold") else ""
-            out.append(f'<g><title>{esc(rlab)} + {esc(clab.lower())}: broken in {v}% of 50 live worlds '
+            out.append(f'<g><title>{esc(rlab)} + {esc(clab.lower())}: falls 25% short in {v}% of 50 live worlds '
                        f'(95% interval {lo}-{hi}%)</title>'
                        f'<rect x="{x + gap}" y="{y + gap}" width="{cw - 2 * gap}" height="{ch - 2 * gap}" rx="8" '
                        f'fill="{fill}"{ring}/>'
@@ -91,7 +91,7 @@ def heatmap_svg() -> str:
                        f'fill="{txt}">{v}%</text></g>')
     # legend: the ramp
     ly = top + len(ROWS) * ch + 26
-    out.append(f'<text x="0" y="{ly + 12}" font-size="12.5" fill="{GREY}">Share of live worlds that end broken</text>')
+    out.append(f'<text x="0" y="{ly + 12}" font-size="12.5" fill="{GREY}">Share of live worlds that fall 25% short</text>')
     lx, sw = lw, 70
     prev = 0
     for k, (topv, fill, _) in enumerate(STEPS):
@@ -101,7 +101,7 @@ def heatmap_svg() -> str:
     out.append(f'<text x="{lx + len(STEPS) * sw - 2}" y="{ly + 30}" font-size="11.5" fill="{GREY}" text-anchor="end">100%</text>')
     out.append(f'<text x="{lw + len(COLS) * cw}" y="{ly + 12}" font-size="12.5" fill="{GREY}" text-anchor="end">'
                f'Outlined: the proposal on the table</text>')
-    label = "Heatmap of the share of live rehearsals that end broken, by budget choice and tariff response."
+    label = "Heatmap of the share of live rehearsals that fall 25% short, by budget choice and tariff response."
     return (f'<svg class="chart" viewBox="0 0 {W} {H}" role="img" aria-label="{label}" font-family="{FONT}">'
             f'<title>{label}</title>{"".join(out)}</svg>')
 

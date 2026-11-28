@@ -203,9 +203,9 @@ def options_section() -> str:
                f"or for Brno hours freed for Europe, so it understates the cell. Order-level approach from Abdo's "
                f"us_assembly.py; all costs are labelled assumptions.</p>")
     return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
-<p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Things that must go wrong</b> = the fewest actor
-reactions or surprises that break it (robustness, not probability). <b>Breaks in live runs</b> comes from 800 recorded live
-rehearsals, where customers react to each other and the AI CEO responds mid-course.<sup>1</sup> <b>Breaks in the quick
+<p class="muted">A plan <b>falls short</b> when it ends up worth 25% less than it looked on paper. <b>Things that must go wrong</b> = the fewest actor
+reactions or surprises that break it (robustness, not probability). <b>Falls short in live runs</b> comes from 800 recorded live
+rehearsals, where customers react to each other and the AI CEO responds mid-course.<sup>1</sup> <b>Falls short in the quick
 check</b> has no mid-course response, so its percentage is only a guide to which combinations break a plan and which response
 counters them. <b>Value</b> assumes nobody reacts, which is why realigning the pay plan doesn't change it: realigning changes
 what happens when they do (see the other columns). Values come from the offline model and labelled
@@ -217,8 +217,8 @@ effort cut alone at a 15%, 25% or 35% break line, as long as effort falls to 50%
 went to 30-35%); at 70% it takes two events. The realigned plan's distance is 1, 3 and more than 4 events at those three
 lines, so its "3" holds only at the 25% line. Splitting one event into smaller ones would raise the count, so compare
 plans on the same event list rather than reading the count as an absolute.</p>
-<table><tr><th>Option</th><th>Value if nobody reacts</th><th>Things that must go wrong</th><th>Breaks in live runs</th>
-<th>Breaks in the quick check</th>
+<table><tr><th>Option</th><th>Value if nobody reacts</th><th>Things that must go wrong</th><th>Falls 25% short in live runs</th>
+<th>Falls 25% short in the quick check</th>
 <th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}{_strengthened()}
 <p class="muted"><sup>1</sup> Qwen3.8-27B on CSC's Roihu supercomputer (Abdo), replayed with the SEA regulator switched off.</p></section>"""
 
@@ -242,7 +242,7 @@ def _strengthened() -> str:
             f"in advance, tried on the same sampled worlds (quick check). Realigning the pay plan is the only response in the "
             f"strongest version of any plan; holding €1M as a US option makes the realigned SEA plans more fragile, and "
             f"overtime never helps. Method ported from Abdo's breakplan --harden.</p>"
-            f"<table><tr><th>Plan</th><th>Breaks as drafted</th><th>Strengthened with</th><th>Breaks then</th></tr>{rows}</table>")
+            f"<table><tr><th>Plan</th><th>Falls short as drafted</th><th>Strengthened with</th><th>Falls short then</th></tr>{rows}</table>")
 
 
 def outputs_section() -> str:
@@ -287,7 +287,7 @@ def war_room() -> str:
     trip += "".join(f"<li><span class='fired'>blind spot</span>: {esc(b['name'])} (no instrument)</li>" for b in blind)
     return f"""<section id="brief"><h2>War-room brief</h2><div class="grid">
 <div class="card"><div class="muted">Most robust in the live runs</div>
-<ol>{"".join(f"<li><b>{esc(r['label'])}</b>: broken in {_live(r['plan'])}</li>" for r in ranked[:2])}</ol>
+<ol>{"".join(f"<li><b>{esc(r['label'])}</b>: falls 25% short in {_live(r['plan'])}</li>" for r in ranked[:2])}</ol>
 <div class="muted">The proposal as drafted: {_live(drafted['plan'])}. Holding prices beats any surcharge in every budget split.</div>
 <div style="margin-top:8px"><b>If the team chooses Southeast Asia:</b> realign the 2027 pay plan before it's signed in
 December. It is the response that matters ({_live(drafted['plan'])} → {_live(sea_fix['plan'])}), at no modelled cost.</div></div>
@@ -635,9 +635,9 @@ reality is on and surfaces the response agreed in advance. It also flags the bra
 <p class="note"><a href="/watch?feed=1&asof=2027-02-15">Open the watcher with the time leap</a>. The rehearsal's output
 also becomes <a href="/register">{len(assm)} new rows for the decision register</a>, in Atenos's own CSV columns, each with an
 owner and holding / weakened / not-holding bands.</p></div></div>
-<div class="band alt"><div class="inner"><h2>What breaks, and how often.</h2>
+<div class="band alt"><div class="inner"><h2>Which plans fall short, and how often.</h2>
 <p class="lede2">Each cell is 50 live rehearsals in which AI customers, rivals, the distributor and Vireon's own people
-react round after round, and an AI CEO responds. Holding US prices beats any surcharge in every row. The split breaks
+react round after round, and an AI CEO responds. Holding US prices beats any surcharge in every row. The split falls short
 often because the sales director runs the US half at about 35% effort.</p>
 <div class="chartwrap">{story.heatmap_svg()}</div>{story.heatmap_table()}</div></div>
 <div class="band"><div class="inner"><h2>What to decide, and by when.</h2>
