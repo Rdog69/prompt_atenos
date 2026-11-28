@@ -82,9 +82,8 @@ def measure(rows: list[dict], protection: set[str]) -> dict:
         for cid_key in {k for rec in log for k in rec["replies"] if k.startswith("customer:")}:
             cid = cid_key.split(":", 1)[1]
             is_surcharged = tariff in ("surcharge", "share") or (tariff == "targeted" and cid not in protection)
-            if not is_surcharged:
-                continue
-            group = "protection" if cid in protection else "no_protection"
+            # not surcharged (hold plans, and protection customers under 'targeted'): the base rate
+            group = ("protection" if cid in protection else "no_protection") if is_surcharged else "not_surcharged"
             rep = [rec["replies"].get(cid_key, {}).get("reply", {}) for rec in log]
             count(("cancel", group), any(x.get("action") == "cancel" for x in rep))
             count(("service", group), any(bool(x.get("drop_service_contract")) for x in rep))

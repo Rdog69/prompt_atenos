@@ -1,6 +1,39 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~15:45**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~16:05**.
+
+### 16:05: the case's third tariff option is now priced ("bring US final assembly forward")
+
+**New:** `rehearsal/us_assembly.py`, standalone. It uses your `World`, `Assumptions`, `econ.surcharge_for` and `world.schedule_brno` read-only, so there's no conflict. Results: `results/us_assembly.md`.
+
+Run: `python us_assembly.py --priors ../results/roihu-20261128/measured_priors.json [--set ramp_weeks=14 ...]`
+
+**It prices all 5 answers on the 11 open orders**, with:
+- measured customer reactions;
+- both tariff worlds;
+- the Brno capacity effect.
+
+**Measured reaction base rates (new, 800 worlds):**
+
+| Customer | Cancels | Drops service |
+|---|---|---|
+| Not surcharged | 1% | 5% |
+| Surcharged, no protection | 9% | 10% |
+| Surcharged, protection | 11% | 27% |
+
+`measured_priors.json` now has a `not_surcharged` group; breakplan ignores it.
+
+**Findings:**
+- **On today's order book US assembly doesn't pay.** Duty saved is about €28k per moved order; the extra US cost is about €46k. Only 4 of 11 orders ship after a cell could open (~1 Feb).
+- **What would have to be true:**
+  - US value added ≥ 49% of customs value, or a US labour premium ≤ €25/h;
+  - tariffs stay;
+  - enough future US volume to recover the €350k setup.
+- **What it buys: Brno capacity.** 0 late orders even if a third fitter leaves (vs 3, worst +17 d).
+- **→ Present it as a pre-agreed contingency, not the base plan.** Trigger: Brno below ~340 h/week, or a US local-content rule.
+- **Scope caveat:** on these 11 orders the surcharge moves look best in expected margin. Your full engine shows them breaking more often, because Harbor Ridge resists in 43–88% of surcharge worlds. So US assembly is compared with **hold**.
+
+**For you (engine):** to make it a 5th tariff move in `econ.TARIFF_MOVES`, reuse `us_assembly.order_margin()` and `us_eligible()`. The labelled assumptions are in `US_ASSUMPTIONS`. The Brno effect = moved orders leave `schedule_brno`. In the demo, one sentence covers it: "We priced the case's third option too: it's a contingency, triggered by Brno."
 
 ### 15:45: brief check (one ❌), write-up draft, a negative result
 

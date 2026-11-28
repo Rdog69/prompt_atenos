@@ -24,7 +24,7 @@ Every explicit ask in Atenos's brief and the Vireon case, against what the produ
 |---|---|---|---|
 | Spearhead proposal: €6M to SEA, not the US | Rehearsed as 4 options (SEA / US / split / SEA realigned) | ✅ | |
 | "What would need to be true" (3 bullets) + its 3 indicators | Computed ratio (≥ 2.45×); indicators re-read; unwatched assumptions flagged | ✅ | |
-| **Tariff decision: "hold list prices, add a surcharge, or bring US final assembly forward"** | hold, surcharge, targeted, share. **"Bring US final assembly forward" is not modelled.** | ❌ | Add it as a 5th tariff move. It needs labelled assumptions (US assembly cost per order, ramp-up weeks, share of value that escapes the EU duty) and interacts with Brno capacity. A judge will notice the case's own option is missing. (Frank: econ.py + actors; ~1 h) |
+| **Tariff decision: "hold list prices, add a surcharge, or bring US final assembly forward"** | hold, surcharge, targeted, share. **"Bring US final assembly forward" is not modelled.** | ⚠️ priced, not yet in the engine | **Priced** in `rehearsal/us_assembly.py` / `results/us_assembly.md`: doesn't pay on today's 11 orders (duty saved ~€28k vs extra cost ~€46k per moved order); buys Brno capacity (0 late orders even after a 3rd fitter leaves) → a pre-agreed contingency. Still to do: add it as a 5th tariff move. It needs labelled assumptions (US assembly cost per order, ramp-up weeks, share of value that escapes the EU duty) and interacts with Brno capacity. A judge will notice the case's own option is missing. (Frank: econ.py + actors; ~1 h) |
 | Current decisions and their latest readings | Stale tripwires detected (Brno fired unrecorded; renewals fired without action) | ✅ | |
 | "Use as much or as little of the mock data as you like" | All 31 CSVs used; only the FX series is real | ✅ | |
 
@@ -44,6 +44,6 @@ Every explicit ask in Atenos's brief and the Vireon case, against what the produ
   3. the before/in/after-meeting flow.
 
 ## Priority fixes before submission
-1. ❌ → ✅ **Model "bring US final assembly forward"** (the case's own option). Frank: econ + actors.
+1. ❌ → ⚠️ **"Bring US final assembly forward"**: priced and explained (`us_assembly.py`). Still to do: wire it into the engine as a 5th move (Frank).
 2. ⚠️ → ✅ **Put the brief's five output words on the war-room page.** Frank: web.py, quick.
 3. ⚠️ → ✅ **Write-up and demo use "how often and how widely" and "how a leadership team would use it"** (Abderahim: draft updated).
