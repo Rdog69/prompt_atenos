@@ -29,7 +29,9 @@ COMMON_RULES = """You are one actor in a strategy rehearsal for Vireon, a fictio
 Rules:
 - Act in your OWN interest as described. You are not here to help Vireon, and you may do nothing.
 - Use only facts in YOUR ROLE and the SITUATION. Put anything you assume in "assumptions" (that field may contain guesses).
-- In "evidence", cite the facts behind your choice (file names / figures given to you). Do not invent figures in "reason" or "evidence".
+- In "evidence", cite the facts behind your choice (file names / figures given to you).
+- Every number in "reason" or "evidence" must be copied from YOUR ROLE or SITUATION, or shown as a calculation with its
+  inputs in the same sentence (e.g. "10% of €467k = €46.7k"). Put any estimate or guess in "assumptions" instead.
 - Reply with ONE JSON object matching the schema. No prose outside JSON."""
 
 
@@ -105,7 +107,7 @@ def customer_actor(o) -> Actor:
 
     def context(w, st, A, base):
         peers = [m for m in st.public_moves if m["segment"] == o.segment or m["big_account"]]
-        return base | {"your_surcharge_share_of_list": round(surcharge_for(o, st, A), 3),
+        return base | {"your_surcharge_share_of_list": round(surcharge_for(o, st, A), 3), "your_surcharge_eur": round(surcharge_for(o, st, A) * o.list_value),
                        "your_order_status": o.status, "already_cancelled": cid in st.cancelled,
                        "harbor_ridge_this_round": st.log_harbor,
                        "tallgrass_is_courting_you": cid in st.rival_targets,
@@ -264,8 +266,8 @@ def _sales_brief(w, st, A):
 def _sales_offline(ctx):
     revealed = any("incentive plan" in d.lower() for d in ctx["new_developments"])
     if revealed and not ctx["incentives_realigned_by_vireon"]:
-        return {"sea_effort": 0.6, "us_effort": 1.0, "recommendation": "Keep SEA on paper; my bonus is US bookings.",
-                "reason": "60% of bonus on US bookings growth", "evidence": "incentive_plan_2027.csv"}
+        return {"sea_effort": 0.33, "us_effort": 1.0, "recommendation": "Keep SEA on paper; my bonus is US bookings.",
+                "reason": "60% of bonus on US bookings growth", "evidence": "incentive_plan_2027.csv; effort 0.33 = mean of live LLM runs (0.35, 0.30, 0.35, 0.30)"}
     return {"sea_effort": 1.0, "us_effort": 1.0, "recommendation": "Execute the plan as approved.", "reason": "", "evidence": ""}
 
 
@@ -286,7 +288,7 @@ def _sea_team_brief(w, st, A):
 def _sea_team_offline(ctx):
     revealed = any("incentive plan" in d.lower() for d in ctx["new_developments"])
     if revealed and not ctx["incentives_realigned_by_vireon"]:
-        return {"hire_fill_rate": 0.6, "reason": "no commission for six months deters good sellers",
+        return {"hire_fill_rate": 0.38, "reason": "no commission for six months deters good sellers (0.38 = mean of live LLM runs 0.45, 0.30)",
                 "evidence": "incentive_plan_2027.csv"}
     return {"hire_fill_rate": 1.0, "reason": "", "evidence": ""}
 

@@ -102,7 +102,11 @@ def actor_ctx(a: Actor, w: World, st: State, A: Assumptions, base: dict) -> dict
         ctx |= {"open_orders": [{"customer_id": o.customer_id, "customer": o.customer, "ship_date": o.ship_date.isoformat(),
                                  "status": o.status, "price_protection_requested": o.protection,
                                  "surcharge_share_of_list": round(surcharge_for(o, st, A), 3),
+                                 "surcharge_eur": round(surcharge_for(o, st, A) * o.list_value),
+                                 "list_value_eur": o.list_value,
                                  "cancelled": o.customer_id in st.cancelled} for o in w.orders],
+                "total_surcharge_eur_on_open_orders": round(sum(surcharge_for(o, st, A) * o.list_value for o in w.orders
+                                                                 if o.customer_id not in st.cancelled)),
                 "scheduled_protection_customers": [o.customer_id for o in w.orders if o.protection and o.status == "scheduled"
                                                    and o.customer_id not in st.cancelled],
                 "broken_delivery_promises": [s["customer"] for s in capacity_check(w, st, A)["broken_promises"]]}

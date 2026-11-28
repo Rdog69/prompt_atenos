@@ -68,6 +68,10 @@ class _Index:
 
 def check(reply, prompt_text: str, rel_tol: float = 0.02) -> dict:
     base = [v for v in _numbers(prompt_text) if v != 0]
+    # the actor's own decision values (effort 0.7, share 0.5...) may be restated in its reasoning
+    if isinstance(reply, dict):
+        base += [float(x) for k, x in reply.items() if k not in CLAIM_FIELDS and isinstance(x, (int, float))
+                 and not isinstance(x, bool)]
     lit = _Index([x for g in base for x in _variants(g)], rel_tol)
     literal = derived = claimed = 0
     bad = []

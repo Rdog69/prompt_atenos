@@ -102,3 +102,11 @@ Everything in `rehearsal/` was written during the event. Prior work by a team me
   - Our own announcement text contradicted the realignment lever (the actors caught it).
   - The CEO chased previews that ignore reactions. The previews are now labelled, and the CEO keeps the move under test.
   - Grounding-checker bugs.
+
+## Seeded experiment (4 seeds × 2 conditions, LLM actors + LLM CEO)
+
+- **Every time the 2027 plan was announced unaligned (2 of 2), the AI sales director cut SEA effort to 0.35 and 0.30.** In all 26 aligned rounds, effort held at 0.85–0.90. Hiring under an unaligned announcement: 0.45 and 0.30.
+- **The AI CEO found the remedy itself in 4 of 4 drafted-plan runs.** It realigned the incentive plan (twice pre-emptively, twice after the effort collapse), and effort recovered to 0.90. That's why final values converge (€2.20M vs €2.19M): the rehearsal surfaces both the failure and the fix.
+- The offline policies now use these **measured** values (effort 0.33, hiring 0.38) instead of invented ones.
+- Grounding across about 600 replies: 96.6–97.0%. After handing actors code-computed euro amounts: **98.1–98.2%**. Target ≥99%. The remaining misses are actors halving or summing figures in their head.
+- OpenRouter spend to date: $0.55 of $30.
