@@ -59,7 +59,7 @@ def page(title: str, body: str) -> bytes:
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
 <header><h1>Vireon rehearsal: see the response before you move</h1>
 <p>Atenos challenge · Prompt Strategy Hackathon · code owns the numbers, AI plays the actors</p>
-<nav style="margin-top:8px"><a href="/">Dashboard</a><a href="/run">Rehearse a move</a><a href="/watch">Signpost watcher</a><a href="/replay">Replay a live run</a></nav></header>
+<nav style="margin-top:8px"><a href="/">Dashboard</a><a href="/run">Rehearse a move</a><a href="/watch">Signpost watcher</a><a href="/replay">Replay a live run</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a></nav></header>
 <main>{body}</main></body></html>""".encode("utf-8")
 
 
@@ -149,6 +149,82 @@ sampled worlds). The proposal as drafted breaks on {drafted['distance_to_failure
 <a href="/replay">replay a live run</a>.</p></section>"""
 
 
+# ---------------------------------------------------------------- the brief's outputs for a 5-8 person team
+def leadership_section() -> str:
+    import leadership as L
+    dps = L.decision_points(W)
+    rows = "".join(
+        f"<tr><td><b>{esc(d.get('date_label') or d['date'] or d['when'])}</b></td><td>{esc(d['decide'])}</td>"
+        f"<td>{esc(d['owner'])}</td><td class='muted'>{esc(d['why'])}</td></tr>" for d in dps)
+    opp = "".join(f"<li><b>{esc(o['title'])}.</b> <span class='muted'>{esc(o['evidence'])}</span></li>"
+                  for o in L.opportunities(W))
+    return f"""<section><h2>Decision points <span class="tag">who decides what, by when</span></h2>
+<table><tr><th>By</th><th>Decide</th><th>Owner</th><th>Why now</th></tr>{rows}</table>
+<p class="muted">Dated from the data (order ship dates, renewal anniversaries, the Christmas window); triggers come
+from the register's own thresholds. One page per executive: <a href="/prereads">pre-reads</a>.</p></section>
+<section><h2>Opportunities <span class="tag">not only risks</span></h2><ul>{opp}</ul></section>"""
+
+
+def prereads_page() -> bytes:
+    import leadership as L
+    secs = ""
+    for r in L.prereads(W):
+        own = "".join(f"<li>{esc(o)}</li>" for o in r["owns"]) or "<li class='muted'>no decision or assumption in the register</li>"
+        trip = "".join(
+            f"<li><b>{esc(t['instrument'])}</b>: {t['now']:g} ({esc(t['outcome'])})"
+            + (" <span class='fired'>register not updated</span>" if t["register_not_updated"] else "")
+            + (f"<div class='muted'>Pre-agreed: {esc(t['agreed_response'])}</div>" if t["agreed_response"] else "") + "</li>"
+            for t in r["tripwires"])
+        iss = "".join(f"<li><b>{esc(i['title'])}</b><div class='muted'>{esc(i['evidence'])}</div></li>" for i in r["issues"])
+        notes = "".join(f"<li class='fired'>{esc(n)}</li>" for n in r["notes"])
+        secs += (f"<section><h2>{esc(r['person'])}</h2>"
+                 f"<p><b>The question only you can answer:</b> {esc(r['question'])}</p>"
+                 f"<div class='grid'><div class='card'><div class='muted'>You own</div><ul>{own}{notes}</ul></div>"
+                 f"<div class='card'><div class='muted'>Your tripwires today</div><ul>{trip or '<li class=muted>none</li>'}</ul></div></div>"
+                 f"<p class='muted' style='margin-top:10px'>What the rehearsal puts on your desk:</p><ul>{iss}</ul></section>")
+    body = ("<section><h2>Pre-reads: one page per executive</h2><p>For the leadership team's one or two meetings: "
+            "what each person owns in the register, which of their tripwires are firing, the rehearsal's findings in their "
+            "area, and the one question only they can answer. Generated from the data and the engine (no LLM).</p>"
+            "<p class='muted'>Which findings land on whose desk is a labelled mapping by role.</p></section>" + secs)
+    return page("Pre-reads", body)
+
+
+def _register() -> tuple[list[dict], list[dict]]:
+    import breakplan as bp
+    import leadership as L
+    return L.register_rows(W, options_matrix(), bp.build_events(W, Assumptions()))
+
+
+def _csv(rows: list[dict]) -> bytes:
+    import csv as _csv_mod
+    buf = io.StringIO()
+    if rows:
+        wr = _csv_mod.DictWriter(buf, fieldnames=list(rows[0].keys()), lineterminator="\n")
+        wr.writeheader()
+        wr.writerows(rows)
+    return buf.getvalue().encode("utf-8")
+
+
+def register_page() -> bytes:
+    inst, assm = _register()
+    def tbl(rows, cols):
+        head = "".join(f"<th>{esc(c)}</th>" for c in cols)
+        body = "".join("<tr>" + "".join(f"<td>{esc(r.get(c, ''))}</td>" for c in cols) + "</tr>" for r in rows)
+        return f"<table><tr>{head}</tr>{body}</table>"
+    body = (f"<section><h2>Proposed register rows <span class='tag'>Atenos's own format</span></h2>"
+            f"<p>The rehearsal's output, written as new rows for the decision register: one assumption per thing that "
+            f"breaks a rehearsed plan, each with an instrument (question, where to look, cadence, holding / weakened / "
+            f"not-holding bands, when to revisit). The same columns as <code>assumptions.csv</code> and "
+            f"<code>instruments.csv</code>, so they import straight into the register the watcher reads.</p>"
+            f"<p><a href='/register/assumptions.csv'>assumptions_proposed.csv</a> · "
+            f"<a href='/register/instruments.csv'>instruments_proposed.csv</a></p></section>"
+            f"<section><h2>Assumptions ({len(assm)})</h2>"
+            f"{tbl(assm, ['assumption_id', 'decision_id', 'statement', 'owner', 'load_bearing', 'basis'])}</section>"
+            f"<section><h2>Instruments ({len(inst)})</h2>"
+            f"{tbl(inst, ['instrument_id', 'assumption_id', 'question', 'look_at', 'cadence', 'holding', 'weakened', 'not_holding', 'revisit_when'])}</section>")
+    return page("Register rows", body)
+
+
 # ---------------------------------------------------------------- replay of a recorded live LLM run (no API calls)
 REPLAY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo", "replay_sea_targeted.json")
 INSIDE = {"sales_director", "sea_team", "brno", "ceo"}  # see internal plans; everyone else sees public moves only
@@ -221,7 +297,7 @@ def dashboard() -> bytes:
     issue_rows = "".join(f"<tr><td><b>{esc(i.title)}</b><span class='tag'>{esc(i.severity)}</span><div class='muted'>{esc(i.evidence)}</div></td></tr>"
                          for i in issues)
     ratio_rows = "".join(f"<tr><td>{p:.0%}</td><td><b>{r:.2f}×</b></td></tr>" for p, r in ratios)
-    body = war_room() + f"""<section><h2>The decision on the table</h2>
+    body = war_room() + leadership_section() + f"""<section><h2>The decision on the table</h2>
 <p>Vireon's leadership is about to commit the <b>€6M 2027 spearhead budget to Southeast Asia</b> while the <b>US tariff response</b>
 (11 open orders, 4 customers asking for price protection) is still open. This tool rehearses both moves against the people
 who will answer them (customers, the US distributor, rivals, a regulator, the plant, the sales organisation) over several
@@ -365,6 +441,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
+            elif u.path == "/prereads":
+                self._send(200, prereads_page())
+            elif u.path == "/register":
+                self._send(200, register_page())
+            elif u.path in ("/register/assumptions.csv", "/register/instruments.csv"):
+                inst, assm = _register()
+                self._send(200, _csv(assm if "assumptions" in u.path else inst), "text/csv; charset=utf-8")
             elif u.path == "/api/watch":
                 feed = q.get("feed", ["0"])[0] == "1"
                 as_of = dt.date.fromisoformat(q["asof"][0]) if q.get("asof") else None

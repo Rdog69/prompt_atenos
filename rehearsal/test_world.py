@@ -193,6 +193,21 @@ def audit_fixes(w: World) -> None:
           len(ids) == 20 and {"register-bets-both-ways", "spearhead-reversibility"} <= ids)
 
 
+def leadership_outputs(w: World) -> None:
+    import leadership as L
+    print("== Brief outputs (decision points, opportunities, pre-reads, register rows)")
+    dps = [d for d in L.decision_points(w) if d["date"]]
+    check("decision points dated and sorted; first = tariff response by 30 Nov",
+          dps == sorted(dps, key=lambda d: d["date"]) and dps[0]["date"] == "2026-11-30")
+    check("protection renewals are decision points (Brindlemoor 4 Dec, Rushholt 20 Dec)",
+          {"2026-12-04", "2026-12-20"} <= {d["date"] for d in dps})
+    pr = L.prereads(w)
+    check("one pre-read per executive in people.csv (6), each with a question", len(pr) == 6 and all(r["question"] for r in pr))
+    check("sales director's pre-read flags the 3 unowned spearhead assumptions",
+          sum("Unowned" in n for r in pr for n in r["notes"]) == 3)
+    check("at least 4 opportunities, all with evidence", len(L.opportunities(w)) >= 4)
+
+
 def heldout_sanity() -> None:
     import csv, os
     import heldout
@@ -237,4 +252,5 @@ if __name__ == "__main__":
     backtest_leakage()
     heldout_sanity()
     audit_fixes(world)
+    leadership_outputs(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

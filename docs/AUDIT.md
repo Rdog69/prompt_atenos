@@ -49,3 +49,27 @@ A full pass over the roadmap (including stretch goals), the code, the docs and t
 - **Small samples:** backtest 5 seeds, baseline 3 seeds, held-out 4 items. Say "direction", not "rate".
 - **The judge is the same model family** as the reviewers.
 - **The demo depends on the live Maritime URL.** Have a local fallback (`py -3 rehearsal\web.py`) and screenshots.
+
+## Alignment with how Atenos will judge
+Atenos sets its own criteria and hasn't published them, so the brief's own words are the best proxy. Each line points to where we answer it.
+
+| The brief asks for | Where we answer it | Status |
+|---|---|---|
+| "How others, **outside and inside** the company, will respond" | 18 actors incl. inside ones (sales director, SEA team, Brno, AI CEO) with information boundaries; `/replay` | strong |
+| The 6-step loop (move → reactions → world update → company response → next round with surprises → compare) | engine rounds + shocks + AI CEO; Step 6 matrix "how to strengthen each" | strong |
+| **Plans** | Step 6 option matrix | done |
+| **Contingencies** | "pre-agree" levers per breaking set; watcher's pre-agreed responses | done |
+| **Decision points** | dated decision points with owners (dashboard), plus triggers from the register's thresholds | **added in this audit** |
+| **Risks** | 20 computed issues, failure chains, distance to failure | strong |
+| **Signals to watch** | watcher + branch recognition + blind spot; proposed instruments | strong |
+| Expose weaknesses, **interactions** and **opportunities** | weaknesses: issues; interactions: register-bets-both-ways, rebate drain, Brno shared by US/EU; **opportunities panel** | **opportunities added in this audit** |
+| "Not to predict the future" | distance to failure, coverage; nothing claims a forecast; backtest scores direction | strong |
+| A leadership team of 5–8, partial info, 1–2 meetings | war-room brief; **one pre-read per executive (6 in the data)** | **pre-reads added in this audit** |
+| Fits Atenos's product (their register schema) | **proposed rows in their `assumptions.csv` / `instruments.csv` format** (`/register`, CSV download) | **added in this audit** |
+| Trust (implied) | tests, grounding, backtest, baseline, held-out, honest misses | strong, and rare in a hackathon |
+| Presentation (implied) | demo script, platform write-up, rehearsal, backup | **not started: top priority** |
+
+**Still weak against the brief:**
+- **"Partial information":** we show what's unmonitored, but not "what you don't know". A "missing signals" list (the plain baseline produced one) would help.
+- **The leadership team is a single AI CEO,** not a 5–8 person table.
+
