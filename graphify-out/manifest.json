@@ -1,0 +1,98 @@
+{
+  "rehearsal/actors.py": {
+    "mtime": 1795859430.6257305,
+    "seen": 1795859679.8847063,
+    "ast_hash": "0ba4ff75c973c2252103f10b317e85e4",
+    "semantic_hash": "0ba4ff75c973c2252103f10b317e85e4"
+  },
+  "rehearsal/assumptions.py": {
+    "mtime": 1795859508.2899785,
+    "seen": 1795859679.8847063,
+    "ast_hash": "29f67c8fce286c0dee1a88ae645d631c",
+    "semantic_hash": "29f67c8fce286c0dee1a88ae645d631c"
+  },
+  "rehearsal/brief.py": {
+    "mtime": 1795856727.6252575,
+    "seen": 1795859679.8847063,
+    "ast_hash": "3f98bfeae5649f2c9ea0de50bd37cdbd",
+    "semantic_hash": "3f98bfeae5649f2c9ea0de50bd37cdbd"
+  },
+  "rehearsal/econ.py": {
+    "mtime": 1795859508.029178,
+    "seen": 1795859679.8847063,
+    "ast_hash": "f8cac78712ae6c8fc5873a5b1350d8d1",
+    "semantic_hash": "f8cac78712ae6c8fc5873a5b1350d8d1"
+  },
+  "rehearsal/engine.py": {
+    "mtime": 1795859579.3946047,
+    "seen": 1795859679.8847063,
+    "ast_hash": "380321c13187aefb8375c80696d54367",
+    "semantic_hash": "380321c13187aefb8375c80696d54367"
+  },
+  "rehearsal/grounding.py": {
+    "mtime": 1795857451.7505186,
+    "seen": 1795859679.8847063,
+    "ast_hash": "d9a6b16afa15b6d982c4bb6abf955819",
+    "semantic_hash": "d9a6b16afa15b6d982c4bb6abf955819"
+  },
+  "rehearsal/issues.py": {
+    "mtime": 1795859461.62357,
+    "seen": 1795859679.8847063,
+    "ast_hash": "915a3b5f10d93c9178937ff164259f6c",
+    "semantic_hash": "915a3b5f10d93c9178937ff164259f6c"
+  },
+  "rehearsal/llm.py": {
+    "mtime": 1795857359.7190547,
+    "seen": 1795859679.8847063,
+    "ast_hash": "720a465a684d9a41e1f1f94d69d6ea60",
+    "semantic_hash": "720a465a684d9a41e1f1f94d69d6ea60"
+  },
+  "rehearsal/run.py": {
+    "mtime": 1795859523.1920428,
+    "seen": 1795859679.8847063,
+    "ast_hash": "510bf3b7922a177a08dfbae5e788932d",
+    "semantic_hash": "510bf3b7922a177a08dfbae5e788932d"
+  },
+  "rehearsal/test_world.py": {
+    "mtime": 1795859539.408464,
+    "seen": 1795859679.8847063,
+    "ast_hash": "7b221e9f0e6aee78c2177ebbf0ec387b",
+    "semantic_hash": "7b221e9f0e6aee78c2177ebbf0ec387b"
+  },
+  "rehearsal/world.py": {
+    "mtime": 1795859396.7062974,
+    "seen": 1795859679.8847063,
+    "ast_hash": "11f5517782d51b3bd7424a2eddc83e43",
+    "semantic_hash": "11f5517782d51b3bd7424a2eddc83e43"
+  },
+  "README.md": {
+    "mtime": 1795858290.1424942,
+    "seen": 1795859679.8847063,
+    "ast_hash": "4d9b812b6925927649b8b627f5bc808a",
+    "semantic_hash": "4d9b812b6925927649b8b627f5bc808a"
+  },
+  "docs/PITCH.md": {
+    "mtime": 1795857895.7995362,
+    "seen": 1795859679.8847063,
+    "ast_hash": "5a84de5676cd315df176bfadab96fe90",
+    "semantic_hash": "5a84de5676cd315df176bfadab96fe90"
+  },
+  "docs/ROADMAP.md": {
+    "mtime": 1795857895.4242084,
+    "seen": 1795859679.8847063,
+    "ast_hash": "14ea5ac77c8d59dc4ad2eadc2786a50c",
+    "semantic_hash": "14ea5ac77c8d59dc4ad2eadc2786a50c"
+  },
+  "docs/archive/early-brainstorm.md": {
+    "mtime": 1795857900.9778812,
+    "seen": 1795859679.8847063,
+    "ast_hash": "add8cfe55bc9da249a991a65a73e3bce",
+    "semantic_hash": "add8cfe55bc9da249a991a65a73e3bce"
+  },
+  "vireon_data/vireon-data/README.md": {
+    "mtime": 1795856727.5647433,
+    "seen": 1795859679.8847063,
+    "ast_hash": "21a8f7d987263c76eb032919809132ec",
+    "semantic_hash": "21a8f7d987263c76eb032919809132ec"
+  }
+}

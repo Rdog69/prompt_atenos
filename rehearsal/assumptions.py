@@ -24,7 +24,7 @@ DEFAULTS: dict[str, A] = {
     "progress_final_assembly": A(0.90, "share done", "Orders 'in final assembly' are this far along", "assumption"),
     "progress_in_assembly": A(0.50, "share done", "Orders 'in assembly' are this far along", "assumption"),
     "overtime_cost_per_hour": A(60.0, "€/h", "Brno overtime cost per hour", "assumption"),
-    "christmas_capacity_factor": A(0.5, "share", "Brno capacity during 21 Dec-3 Jan relative to a normal week", "assumption"),
+    "christmas_capacity_factor": A(0.576, "share", "Brno capacity during 21 Dec-3 Jan vs a normal week, measured from Christmas 2024 and 2025 (world.holiday_factor_from_data)", "data"),
     "fitter_loss_hours": A(40.0, "h/week", "Capacity lost if a third fitter leaves", "scenario"),
     "tariff_deal_duty": A(0.05, "rate", "Duty on process equipment after a tariff deal", "scenario"),
     # --- horizon (fixes one-off vs annual mixing)

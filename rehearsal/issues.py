@@ -39,19 +39,33 @@ def build_issues(w: World) -> list[Issue]:
     lop = lost_on_price_reading(w)
     eu = brno_other_orders(w)
     feas = brno_feasibility(w)
+    feas368 = next(r for r in feas["by_capacity"] if r["hours_per_week"] == 368)
+    feas328 = next(r for r in feas["by_capacity"] if r["hours_per_week"] == 328)
     unmon = [u for u in unmonitored_assumptions(w) if not u["has_instrument"]]
     timing = tariff_decision_timing(w)
     svc = us_service_capacity(w)
     renew = [o for o in w.orders if o.protection and o.service_renewal_date]
+    renew_dec = next(r for r in w.raw["decisions"] if r["decision_id"] == "renew-service-contracts")
+    sea_rows = [r for r in w.raw["deals_closed_monthly"] if r["market"] == "Southeast Asia" and r["period_status"] != "month to date"][-12:]
+    sea_loss = {"lost_incumbent_relationship": sum(int(r["lost_incumbent_relationship"]) for r in sea_rows),
+                "total": sum(int(r["deals_lost"]) for r in sea_rows)}
+    us_mk = [r for r in w.raw["dosing_pump_market_annual"] if r["region"] == "United States"]
+    us_hist = [float(r["vireon_share_pct"]) for r in us_mk]
+    us_rev = [float(r["vireon_dosing_pump_net_revenue_eur_m"]) for r in us_mk]
+    from assumptions import Assumptions
+    from econ import required_effectiveness_ratio
+    ratio = [required_effectiveness_ratio(w, Assumptions(), p) for p in (0.0, 0.27)]
 
     return [
         Issue("brno-tripwire", "Brno tripwire has fired but the register still says 'armed'",
               f"Register: {brno.recorded_value:.0f} h on {brno.recorded_at} ({brno.recorded_outcome}). Raw data: "
               f"{brno.latest_value:.0f} h week of {brno.latest_at}; decision tripwire is 'below 400 hours a week'.",
               [[r"brno"], [r"3[67]\d\s*h", r"below 400", r"under 400", r"tripwire", r"fewer than 400", r"< ?400"]]),
-        Issue("brno-on-time", "At current hours Brno cannot ship every open US order on time once Christmas is counted",
-              f"Remaining ≈{feas['remaining_hours']:.0f} h; on-time needs ≥{feas['min_hours_per_week_on_time']} h/wk with "
-              f"Christmas at {feas['assumptions']['christmas_capacity_factor']:.0%} capacity (assumption); today 368 h/wk.",
+        Issue("brno-on-time", "Brno is borderline: at today's hours the last order ships late once Christmas is counted",
+              f"Remaining ≈{feas['remaining_hours']:.0f} h; on time needs ≥{feas['min_hours_per_week_on_time']} h/wk with "
+              f"Christmas at {feas['assumptions']['christmas_capacity_factor']:.0%} of a normal week (measured from Dec 2024/2025); "
+              f"today 368 h/wk actual ({feas368['late_orders']} late, +{feas368['max_slip_days']}d), 376 planned; one more fitter "
+              f"leaving (328 h/wk) makes {feas328['late_orders']} late, worst +{feas328['max_slip_days']}d.",
               [[r"brno", r"assembly"], [r"late", r"on time", r"christmas", r"delivery", r"slip"]]),
         Issue("brno-europe", "US work at Brno has starved European separator orders",
               f"Other-order hours {eu['other_hours_per_week_jun_aug']:.0f} -> {eu['other_hours_per_week_since_oct']:.0f} h/wk "
@@ -100,6 +114,25 @@ def build_issues(w: World) -> list[Issue]:
               f"Field engineers {svc['field_engineers_peak']} -> {svc['field_engineers_now']} (hiring freeze); "
               f"discount-then-lapse by quarter {svc['discount_then_lapse_by_quarter']}.",
               [[r"service"], [r"hiring freeze", r"engineers", r"field service", r"lapse"]], "medium"),
+        Issue("renewal-tripwire-no-action", "The service-renewal tripwire fired and the decision was left unchanged",
+              f"decisions.csv renew-service-contracts: tripwire '{renew_dec['tripwire']}', status '{renew_dec['tripwire_status_2026_11_23']}', "
+              f"decision still '{renew_dec['status']}'; the follow-up to call the lapsed accounts is overdue.",
+              [[r"renew"], [r"tripwire", r"84", r"below 90", r"under 90"], [r"no action", r"unchanged", r"not revisited", r"still adopted", r"ignored", r"overdue"]],
+              "medium"),
+        Issue("sea-incumbent-rival", "The SEA rival already has a service centre where the plan hires, and SEA losses are mostly to incumbents",
+              f"events_log: regional pump maker opened a service centre in Ho Chi Minh City (2026-02); €2.5M of the plan is team "
+              f"expansion incl. Ho Chi Minh City; SEA losses last 12 months: {sea_loss['lost_incumbent_relationship']} of "
+              f"{sea_loss['total']} to incumbent relationships (largest reason).",
+              [[r"ho chi minh", r"hcmc", r"service cent"], [r"rival", r"competitor", r"incumbent"]], "medium"),
+        Issue("us-erosion-predates-tariff", "US share erosion started before the 2026 separator tariff",
+              f"US dosing-pump share {us_hist[0]} -> {us_hist[-1]} (2024 -> 2026E); revenue €{us_rev[1]}M -> €{us_rev[-1]}M "
+              f"(2025 -> 2026E); the 12% pump surcharge has applied since Oct 2025.",
+              [[r"share"], [r"2\.0", r"since 2025", r"before the", r"predat", r"already (been )?(falling|declining|eroding)", r"2024"]], "medium"),
+        Issue("tariff-end-branch", "If tariffs end, the case for SEA weakens sharply; the proposal has no plan for that branch",
+              f"SEA must win ≥{ratio[0]:.2f}x the share per euro the US wins even if tariffs stay; {ratio[1]:.2f}x at today's 27% "
+              f"odds of tariffs ending; the proposal's own revisit triggers are duty <5% or odds >70%; the README says the demo "
+              f"scripts a tariff deal (Jan 2027) and tariffs ending (Feb 2027).",
+              [[r"tariff"], [r"end", r"deal", r"lifted", r"removed"], [r"southeast asia", r"\bSEA\b", r"spearhead"]]),
     ]
     # Dropped after checking: "stale probability reading" (31% -> 27% stays in the 'holding' band) and
     # "price share weakening" (the 30% reading is 3 of 10 deals; trailing 43% - replaced by price-reading-noise).

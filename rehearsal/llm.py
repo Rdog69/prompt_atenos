@@ -61,7 +61,9 @@ def _extract_json(text: str) -> dict:
 def _post(payload: dict) -> dict:
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
-        raise LLMError("OPENROUTER_API_KEY not set (use --offline to run without it)")
+        if "openrouter.ai" in BASE_URL:
+            raise LLMError("OPENROUTER_API_KEY not set (use --offline to run without it)")
+        key = "EMPTY"  # self-hosted OpenAI-compatible servers (e.g. vLLM on CSC Roihu) need no key
     req = urllib.request.Request(BASE_URL.rstrip("/") + "/chat/completions", data=json.dumps(payload).encode(),
                                  headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
                                           "X-Title": "strategy-rehearsal"})

@@ -13,7 +13,7 @@ import copy
 import datetime as dt
 import random
 
-from world import World, brno_feasibility, brno_other_orders, check_instruments, lost_on_price_reading, market_growth, \
+from world import World, brno_feasibility, brno_other_orders, check_instruments, holiday_factor_from_data, lost_on_price_reading, market_growth, \
     price_losses_by_line, rebate_exposure, schedule_brno, tariff_decision_timing, unmonitored_assumptions, \
     us_service_capacity
 
@@ -77,6 +77,14 @@ def case_figures(w: World) -> None:
     check("P12 on-time needs more than today's 368 h/wk once Christmas is counted (50% dip)", f["min_hours_per_week_on_time"] > 368, f"needs {f['min_hours_per_week_on_time']}")
     f1 = brno_feasibility(w, holiday_factor=1.0)
     check("P12 sanity: without a dip, 368 h/wk is enough", f1["min_hours_per_week_on_time"] <= 368, f"needs {f1['min_hours_per_week_on_time']}")
+    hf = holiday_factor_from_data(w)
+    check("Christmas dip measured from data (2024, 2025) is 55-60% of a normal week", 0.55 <= hf["factor"] <= 0.60, str(hf["by_year"]))
+    from assumptions import DEFAULTS
+    check("registry's christmas factor matches the data", abs(DEFAULTS["christmas_capacity_factor"].value - hf["factor"]) < 0.005)
+    fd = brno_feasibility(w, holiday_factor=hf["factor"])
+    check("borderline: 368 h/wk late, 376 h/wk on time (measured dip)",
+          any(r["hours_per_week"] == 368 and r["late_orders"] > 0 for r in fd["by_capacity"])
+          and any(r["hours_per_week"] == 376 and r["late_orders"] == 0 for r in fd["by_capacity"]), f"needs {fd['min_hours_per_week_on_time']}")
     hol = schedule_brno(w.orders, 368, holiday_factor=0.0)
     check("holiday shutdown never makes an order earlier", all(a["finish"] >= b["finish"] for a, b in zip(hol, s)))
 

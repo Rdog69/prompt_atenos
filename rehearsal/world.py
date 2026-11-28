@@ -137,7 +137,20 @@ def evaluate_move(world: "World", move: str, reactions: dict[str, Reaction] | No
 # --------------------------------------------------------------------------
 # Brno capacity
 # --------------------------------------------------------------------------
-CHRISTMAS = (dt.date(2026, 12, 21), dt.date(2027, 1, 3))  # plant holiday window (assumption, see assumptions.py)
+CHRISTMAS = (dt.date(2026, 12, 21), dt.date(2027, 1, 3))  # plant holiday window; the dip is measured from data below
+
+
+def holiday_factor_from_data(w: "World") -> dict:
+    """Brno's Christmas capacity relative to normal weeks, measured from the two past Christmases
+    (weeks starting 22/23 and 29/30 Dec vs the three weeks before)."""
+    rows = {r["week_start"]: _f(r["total_assembly_hours"]) for r in w.raw["brno_assembly_hours_weekly"]}
+    ratios = []
+    for hol, base in ((("2024-12-23", "2024-12-30"), ("2024-12-02", "2024-12-09", "2024-12-16")),
+                      (("2025-12-22", "2025-12-29"), ("2025-12-01", "2025-12-08", "2025-12-15"))):
+        h = sum(rows[d] for d in hol) / len(hol)
+        b = sum(rows[d] for d in base) / len(base)
+        ratios.append(h / b)
+    return {"factor": sum(ratios) / len(ratios), "by_year": [round(r, 3) for r in ratios]}
 
 
 def schedule_brno(orders: list[Order], hours_per_week: float, start: dt.date = TODAY,
@@ -172,7 +185,7 @@ def schedule_brno(orders: list[Order], hours_per_week: float, start: dt.date = T
 
 
 def brno_feasibility(w: "World", progress_final: float = 0.9, progress_in: float = 0.5,
-                     holiday_factor: float = 0.5) -> dict:
+                     holiday_factor: float = 0.576) -> dict:
     """P12: can Brno ship all open US orders on time? Exact day-by-day check across capacities."""
     remaining = {"in final assembly": 1 - progress_final, "in assembly": 1 - progress_in, "scheduled": 1.0}
     need = sum(o.hours * remaining.get(o.status, 1.0) for o in w.orders)
