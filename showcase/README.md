@@ -16,7 +16,7 @@ Everything here is static HTML built from the engine's own outputs. No LLM calls
 - If a machine renders under 30 fps, the game automatically drops resolution and shadow detail, then the glow.
 
 
-A 3D game where you play Vireon's CEO. You pick where the €6M goes (4 options) and how to answer the tariff (4 options), guess how often that move falls 25% short, then play three rounds while the 18 actors and the AI CEO react.
+**Beat the odds, in detail:** pick where the €6M goes (4 options) and how to answer the tariff (4 options), guess how often that move falls 25% short, then watch three rounds while the 18 actors and the AI CEO react. The points below apply to both modes unless they mention the Qwen worlds.
 
 - **Every line is a recorded reply** from the 800 live worlds (Qwen 3.8 27B on CSC Roihu, `replay-noreg`, regulator effect switched off). Each play draws one of 10 worlds per move, picked across the range of outcomes. The fall-short counts per move match `priors.LIVE_BROKEN` exactly (e.g. `us:hold` 3/50, `sea:hold` 16/50).
 - **Reading pace:** one speaker at a time in a dialogue box, timed to the length of the text. Space or click goes to the next speaker, P pauses. A transcript drawer keeps every line.
