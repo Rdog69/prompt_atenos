@@ -1,6 +1,23 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~17:00**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~17:20**.
+
+### 17:20: realignment timing measured live
+
+See `results/realign_timing.md`. Haiku, plan `sea:hold`, the same 8 worlds and seeds per variant, $0.46.
+
+| Variant | Broken | Median value | SEA effort R1→R3 |
+|---|---|---|---|
+| CEO may realign mid-flight | 3/8 | €1.89M | 0.88 → 0.55 → 0.89 |
+| **CEO never realigns** | **5/8** | **€1.16M** | 0.88 → 0.37 → 0.32 |
+| aligned from the start | 4/8 | €1.91M | 0.89 → 0.90 → 0.89 |
+
+- **Never realigning costs ~39% of the plan's value.** That's the claim to make.
+- Up front vs mid-flight is a tie *in final value*, but `evaluate()` scores the final state only, so the round-2 effort dip (0.55) isn't counted. **Possible engine improvement:** score spearhead effort averaged over rounds instead of the final round only. That would price the cost of fixing late.
+- **For the pitch:** "the rehearsal shows the fix (realign) *and* what happens if nobody makes it".
+
+**OpenRouter spend by me today:** $0.51 (regulator $0.04, realign $0.46, smoke $0.002).
+
 
 ### 17:00: regulator fixed (tested live on both models); realignment-timing experiment running
 

@@ -110,6 +110,8 @@ Plus: overdue follow-ups, the service-renewal tripwire fired with no action, a n
 
 This measures robustness, not a forecast, which matches "not to predict".
 
+**Measured live (Haiku, same 8 worlds per variant):** if the CEO is never allowed to realign, SEA effort collapses to 0.32 and the median outcome falls ~39% (€1.9M → €1.16M). Realigning up front or mid-flight ends at about the same value, but only up front avoids the effort dip in between (`results/realign_timing.md`).
+
 **Headline (using the pilot and measured probabilities):** the proposal as drafted (€6M SEA, prices held) **breaks after 1 event**, the sales director deprioritising SEA as their pay plan rewards. **Realigning the pay plan before it's signed moves it to 3 events.** The fix costs nothing in the model; renegotiating pay has real-world costs the model doesn't include.
 
 ---
