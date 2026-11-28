@@ -484,6 +484,40 @@ def render(slug: str, extra: str = "") -> tuple[str, str]:
     return hero(A), body
 
 
+# ---------------------------------------------------------------- JSON (for other frontends: /api/company/<slug>)
+def company_json(c) -> dict:
+    return {"slug": c.slug, "name": c.name, "tagline": c.tagline, "description": c.description,
+            "case_date": c.case_date, "accent": c.accent, "logo_svg": REG.logo(c.slug, 64),
+            "facts": [{"label": k, "value": v} for k, v in c.facts], "money": c.money, "scarce": c.scarce,
+            "on_the_table": c.on_the_table, "profile_source": c.profile_source, "live_rehearsal": c.live_rehearsal,
+            "report_url": c.report_url}
+
+
+def as_json(slug: str) -> dict:
+    """Everything the board report shows, as data. Same numbers as /c/<slug>."""
+    A = analyse(slug)
+    e = A["economy"]
+    return {
+        "company": company_json(A["company"]), "as_of": A["as_of"].isoformat(), "currency": A["spec"].currency,
+        "loss_threshold": LOSS,
+        "economy": {**{k: v for k, v in e.items() if k != "markets"},
+                    "markets": [{"name": m.name, "size_m": m.size_m, "growth_pct": m.growth_pct,
+                                 "gross_margin": m.gross_margin, "share_gain_pp_per_m": m.share_gain_pp_per_m,
+                                 "share_gain_is_assumption": True} for m in e["markets"]]},
+        "register_rules": A["rules"],
+        "fresh_eyes": A["fresh"],
+        "plans": [{k: r[k] for k in ("plan", "label", "description", "value", "floor", "distance_to_failure",
+                                     "share_of_sampled_worlds_broken", "top_sets")} for r in A["plans"]],
+        "what_would_have_to_be_true": A["wwhtbt"],
+        "decisions": [{"decision": x["d"], "tripwire_status": x["status"], "flags": x["flags"],
+                       "readings": [{"instrument": r["inst"], "reading": r["reading"], "band": r["band"]}
+                                    for r in x["readings"]]} for x in A["decisions"]],
+        "assumptions": [{"assumption": x["a"], "instrument": x["inst"], "reading": x["reading"], "band": x["band"],
+                         "register_says": x["said"], "mismatch": x["mismatch"]} for x in A["assumptions"]],
+        "actors": A["actors"],
+    }
+
+
 # ---------------------------------------------------------------- all companies, side by side
 def compare_rows() -> list[tuple[str, list[str]]]:
     cos = list(REG.COMPANIES)

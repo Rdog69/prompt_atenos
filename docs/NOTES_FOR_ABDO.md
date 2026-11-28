@@ -2,6 +2,25 @@
 
 For Abdo and his Claude. Newest first. Frank owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own how the pages look.
 
+## Sat 28 Nov, ~22:45: pull everything as JSON for the Atenos-style frontend
+
+Every page's content is now also data, with CORS open (`Access-Control-Allow-Origin: *`), so your frontend can `fetch()` it straight from the browser. Base URL: `https://rehearse-ochre.vercel.app` (Maritime serves the same paths). Copy the numbers from these endpoints rather than from the HTML, so they stay in step when the engine changes.
+
+| Endpoint | What's in it | Feeds |
+|---|---|---|
+| `/api` | the list below | |
+| `/api/headline` | the four hero numbers with sources: one reaction breaks the proposal (drop, base, effort range), effort-cut counts on Qwen and Haiku, live break rates per plan on both models, the register's opposite tariff bets | hero |
+| `/api/stress` | the four steps: `sim.plans` (per plan: `v0`, `ev`, `best_share`, `short_share`, `ev_deal`, `ev_no_deal`), `rec`, `sets`, `sets_granted`, `price` (tariff responses), `trap_with` / `trap_without`, `hedge_cost_no_deal`, `realign_worth`, tipping points (`tip_sea`, `tip_us`, `tip_mult`, `tip_deal`), `resist`, and `models` (the both-models table) | stress section |
+| `/api/stress/challenge?share_gain_pp_per_m_sea=0.3` | the judge's re-run: `verdict.verdict` is `survives`, `flips` or `too close to call`, plus the plan table. Parameters: `us_gain_multiplier_no_tariff`, `tariff_deal_p` (percent), `share_gain_pp_per_m_sea`, `share_gain_pp_per_m_us`, `sea_effort_misaligned`, `ceo=haiku` | step 4 form (about 1 s) |
+| `/api/companies` | each company: name, tagline, description, `accent` colour, `logo_svg`, facts, `money`, `scarce`, `on_the_table` | company switcher, companies page |
+| `/api/company/vireon`, `/api/company/linden-quay` | the full board report as data: economy, register rules, saved AI read, plans compared, what would have to be true, decisions with readings, assumptions, actors | board reports |
+| `/api/memo` | the decision memo as Markdown | memo page |
+| `/api/decision-points` | dated decisions with owners, plus triggers | timeline |
+| `/api/models` | which conclusions hold on both AI models | trust section |
+| `/api/watch?feed=1&asof=2027-02-15` | the watcher (existing) | watcher strip |
+
+Two content changes to carry over: the site no longer recommends holding a €1M US reserve (the stress test shows it makes the SEA plan fragile), so the watcher and triggers now say "move uncommitted 2027 money to the US". And the demo script is in `docs/DEMO_SCRIPT.md`; the pages it uses, in order, are `/`, `/replay`, `/stress`, `/watch` and optionally `/c/linden-quay`.
+
 ## Sat 28 Nov, ~22:00: `/stress`, the decision stress test (our strongest demo page now)
 
 Four steps plus a model check, each computed by `rehearsal/stress.py` and saved in `demo/stress.json`:

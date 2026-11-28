@@ -44,6 +44,11 @@ def local_content_threshold(w: World, spearhead: str = "sea_aligned", tariff: st
     return None
 
 
+def _hedge_cost() -> float:
+    import stress  # the saved stress test (demo/stress.json): what holding €1M back costs if tariffs stay
+    return stress.load()["hedge_cost_no_deal"]
+
+
 def decision_points(w: World) -> list[dict]:
     P = _people(w)
     A = Assumptions()
@@ -70,7 +75,7 @@ def decision_points(w: World) -> list[dict]:
                        "the opposite of the SEA spearhead: the largest single rehearsed loss."})
     r0, r27 = required_effectiveness_ratio(w, A, 0.0), required_effectiveness_ratio(w, A, 0.27)
     pts.append({"date": "2026-12-01", "date_label": "with the 2027 budget (day not in the data)",
-                "decide": "Commit the €6M 2027 spearhead (SEA, US, split, or SEA + €1M US option)",
+                "decide": "Commit the €6M 2027 spearhead (US, SEA or split; holding €1M back makes SEA more fragile)",
                 "owner": _label(P["elina"]),
                 "why": f"What would have to be true: SEA must win at least {r0:.2f}x the share per euro the US wins "
                        f"({r27:.2f}x at today's 27% odds of tariffs ending). The proposal never states this."})
@@ -85,7 +90,7 @@ def decision_points(w: World) -> list[dict]:
                            f"behaves differently in different models, so it is a question to answer, not a measurement."})
     pts.sort(key=lambda p: p["date"])
     triggers = [
-        {"when": "Prediction market on tariffs ending reaches 70%", "decide": "Release the €1M US reserve; reopen the split",
+        {"when": "Prediction market on tariffs ending reaches 70%", "decide": "Move uncommitted 2027 spearhead money to the US; reopen the split",
          "owner": "Leadership team", "why": "the spearhead's own instrument turns 'not holding' at 70% (instruments.csv)"},
         {"when": "Effective US duty on EU pumps falls below 6%", "decide": "Revisit the spearhead (its own tripwire is <5%)",
          "owner": _label(P["elina"]), "why": "the spearhead's load-bearing assumption is that tariffs stay high"},
@@ -121,10 +126,11 @@ def opportunities(w: World) -> list[dict]:
          "evidence": f"The euro is {-fx['protection_usd_cost_change_pct']:.1f}% cheaper in dollars than when they ordered "
                      f"(ECB). With euro invoicing, a 50/50 split (5% surcharge) costs them about "
                      f"{(1 + fx['protection_usd_cost_change_pct'] / 100) * 1.05 * 100 - 100:+.1f}% in dollars vs signing."},
-        {"title": "The US adds twice the demand in euros: keep that option open cheaply",
+        {"title": "The US adds twice the demand in euros: keep that option open without holding cash back",
          "evidence": f"2026E added demand: US +€{mg['United States']['added_demand_eur_m']:.0f}M vs SEA "
-                     f"+€{mg['Southeast Asia']['added_demand_eur_m']:.0f}M a year. A €1M US reserve, released only if "
-                     f"tariffs end, keeps the US branch open without changing the SEA plan."},
+                     f"+€{mg['Southeast Asia']['added_demand_eur_m']:.0f}M a year. Holding €1M back for the US costs about "
+                     f"{eur(_hedge_cost())} if tariffs stay and lets two reactions break a realigned SEA plan (see /stress), so agree a "
+                     f"trigger instead: if the odds of tariffs ending reach 70%, move uncommitted 2027 money to the US."},
     ]
 
 

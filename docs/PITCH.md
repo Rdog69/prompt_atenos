@@ -3,6 +3,8 @@
 ## One line
 "Your register says Vireon is betting the tariff stays low *and* stays high. Here's what happens when the world picks one, and what you should agree today so you're ready when it does."
 
+Second line, for the stress test: "Before anyone reacts, Southeast Asia looks €30k better. Once the world answers, the US wins in 70% of worlds, and every way it fails runs through one partner. Here's what keeping that partner costs, who decides, and by when."
+
 ## The gap in Atenos's model
 Atenos's mock data is shaped like a product: decisions → load-bearing assumptions → instruments with thresholds → readings → tripwires → meetings → follow-ups. (That's our inference from the schema.) It monitors decisions after they're made, while the challenge asks about the time before.
 
@@ -49,13 +51,24 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 - No rule in our code tells the sales director to cut effort; the AI does it on its own. When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to 0.30-0.35 in 2 of 2 cases and said openly that its pay favours the US. In 26 of 26 aligned rounds, effort held at 0.85-0.90.
 - The AI CEO found the remedy on its own in 4 of 4 runs: realign the incentive plan before or right after it is announced.
 - After a tariff deal, customers delayed orders so they would ship after 1 Feb at 5% duty instead of 15%. Nobody coded that behaviour. The P&L now credits it: a delayed order's duty follows its new ship date.
-- Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 89 checks (every case figure, a mutation test, leakage and branch tests).
+- Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 137 checks (every case figure, a mutation test, leakage and branch tests).
 - The dashboard is live on Maritime. A judge can open it on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.
 - Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds) found the same pattern at scale: effort cut in 89% of misaligned worlds (356/400) and 0% of aligned ones (0/355). Haiku cuts effort to 0.30-0.35, Qwen to about 0.20.
 - The regulator disagrees across models. Haiku imposed local content 0 of 39 times; Qwen did in 592 of 600 worlds and always chose to block 50%. It now picks only an action, and code applies a labelled effect. The pitch shows the threshold instead: a rule would have to block 46% of SEA growth to break the realigned plan on its own.
 - With no US budget, Harbor Ridge resists in 46% of worlds (88% with a surcharge), against 9% when the US gets budget and no surcharge. The all-SEA plan costs Vireon the goodwill of its only US channel.
 - Backtest on the case's own 2025 history, which is synthetic like the rest of the data (`docs/BACKTEST.md`): frozen at 31 May 2025, the actors reproduce the direction and rough size of the 8% surcharge's effect (win rate −9 vs actual −12 pts; lost-on-price +16 vs +19; volume −5 vs −7). They missed the rivals (held prices vs +1.5) and the segment gap.
 - Baseline (`docs/BASELINE.md`): a plain LLM over all the CSVs never finds the cross-file issues (rebate drain, absolute growth, pumps-not-separators, December renewals). It is better at spotting new text anomalies, so the product pairs our analysis with a fresh-eyes pass: 15 to 16 of 18 planted issues plus 4 of 4 held-out ones in every seed.
+
+## Stress test (`/stress`): what to say
+
+- **The recommendation:** €6M in the US with prices held. It's the best of four plans in 70% of 2,000 sampled worlds and falls 25% short in 3%. It still leads with no tariff deal.
+- **What breaks it:** every smallest breaking set runs through Harbor Ridge. Grant that the distributor cooperates and nothing within three reactions breaks it.
+- **The response and its price:** hold prices (CCO + CFO, by 30 Nov). It forgoes €620k of surcharge if nobody reacts and is worth €243k more on expectation, because Harbor Ridge resists 9% of the time when prices are held against 43% when surcharged.
+- **The surprise:** for the SEA alternative, the cautious €1M US reserve is what breaks it (costs €250k if tariffs stay; two reactions break it instead of three). The AI CEO chose that hedge in 27 of 30 Haiku worlds. We didn't write that scenario.
+- **The judge's turn:** "Type the SEA share rate you believe." It flips at 58% above ours (or the US rate 37% below). Those rates are invented, and we say so.
+
+## "What if your AI is wrong?"
+"We ran it on two model families. The pay-plan effect holds on both (356 of 400 Qwen worlds, 25 of 30 Haiku), and so does the US plan being the most robust (6%, and 1 of 30). Two things depend on the model: whether realigning alone rescues Southeast Asia, and whether a regulator acts. The stress page shows that table, and we built the recommendation only on what holds on both."
 
 ## What to say when asked "why not just ChatGPT the CSVs?"
 "We tried exactly that, three times. A plain model finds the visible problems and misses the ones that need arithmetic across files: the rebate that drains the same budget, the pumps-not-separators price problem, the December renewal cliff. Our code finds those every time. The plain model is better at noticing new text in the data, so we run it as a fresh-eyes pass next to the code. Together they caught 15 to 16 of the 18 problems we planted, and all 4 we hid, in every run."

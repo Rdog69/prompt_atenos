@@ -36,13 +36,13 @@ RESPONSES = {
     },
     "tariffs-end-probability": {
         "owner": "Leadership team",
-        "weakened": "Keep the €1M US option ready; brief Harbor Ridge on a restart plan.",
-        "not holding": "Release the €1M US reserve; reopen the spearhead split (US share).",
+        "weakened": "Prepare the US restart (accounts, Harbor Ridge plan) without holding budget back; brief Harbor Ridge.",
+        "not holding": "Move uncommitted 2027 spearhead money to the US; reopen the split (US share).",
     },
     "us-duty-rate": {
         "owner": "Mikko Saar (CFO)",
         "weakened": "Model US re-entry pricing without the surcharge.",
-        "not holding": "Drop the US pump surcharge; release the US reserve.",
+        "not holding": "Drop the US pump surcharge; move uncommitted spearhead money to the US.",
     },
     "lost-on-price": {
         "owner": "Jonas Lehto (CCO)",
@@ -166,7 +166,7 @@ BRANCHES = [
     {"id": "tariff-deal", "name": "Tariff deal lands", "rehearsed_in": "the tariff-deal world",
      "signature": [("tariffs-end-probability", {"not holding"}), ("us-duty-rate", {"not holding"})], "consequence": _deal,
      "owner": "Leadership team",
-     "response": "Drop any surcharge, release the €1M US reserve, reopen the spearhead split with the US share."},
+     "response": "Drop any surcharge, move uncommitted 2027 spearhead money to the US, reopen the split with the US share."},
     {"id": "brno-squeeze", "name": "Brno can't keep the US delivery promise", "rehearsed_in": "the shock: a third Brno fitter leaves",
      "signature": [("brno-assembly-hours", WORSE)], "consequence": _brno, "owner": "Aino Niemi (COO)",
      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h."},

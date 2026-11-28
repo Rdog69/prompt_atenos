@@ -506,6 +506,16 @@ def stress_test() -> None:
     finally:
         llm._post = real
     check("the stress page calls no LLM and shows all four steps", not calls and all(f"Step {i}" in html for i in (1, 2, 3, 4)))
+    out = {path: web.api(path, {}) for path in web.API if "<" not in path and path != "/api/stress/challenge"}
+    out["/api/company/vireon"] = web.api("/api/company/vireon", {})
+    check("every JSON endpoint answers and serialises (for Abdo's frontend)",
+          all(v is not None for v in out.values()) and all(json.dumps(v, default=str) for v in out.values()),
+          str([k for k, v in out.items() if v is None]))
+    check("the API carries the same stress numbers as the page", out["/api/stress"]["rec"] == saved["rec"]
+          and web.api("/api/company/nobody", {}) is None)
+    check("no page or advice still tells the team to hold a €1M US reserve",
+          "release the €1M US reserve" not in json.dumps(out["/api/decision-points"]).lower()
+          and "release the €1m us reserve" not in out["/api/memo"]["markdown"].lower())
 
 
 def company_reports() -> None:

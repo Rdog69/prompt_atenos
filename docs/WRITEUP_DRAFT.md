@@ -1,124 +1,124 @@
-# Hub write-up: DRAFT for Frank and Abderahim to review
+# Hub write-up: draft for Frank and Abderahim to review
 
-*Not on the hub yet. The hub write-up is public by default once saved, so we save it only when we both say so.
-Fields below match the hub form. Cover photo: add a screenshot of the live war-room page on the website.*
+*Not on the hub yet. The hub saves write-ups publicly, so we save it only when we both agree. Fields follow the hub form. Cover image: a screenshot of the `/stress` page (step 3, the response card) or the top of `/`.*
+
+*Updated Sat 28 Nov, ~22:30. Every number below is on the live site or in `docs/`, and the checklist at the end says where.*
 
 ---
 
-**Project name:** Rehearsal: a flight simulator for leadership decisions
-*(alternatives: "See it before you move", "Vireon War Room")*
+**Project name:** Rehearse: a flight simulator for leadership decisions
 
-**One-line pitch:** Rehearse a strategic move against the customers, rivals, regulators and your own people who will answer it, before you commit; then watch for the branch reality takes.
+**One-line pitch:** Rehearse a strategic move against the customers, rivals, distributor and your own people who will answer it, see what breaks and what it costs to prevent, then let a watcher tell you which rehearsed branch reality is on.
 
 **Links:**
-- **Demo (live, 24/7 on Maritime):** https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/
-- **Replay of a live AI run:** https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay
-- **Watcher with time leap:** https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15
-- **Repo:** private. Decide: make it public, or offer access on request.
+- Live site: https://rehearse-ochre.vercel.app
+- Stress test, one decision end to end: https://rehearse-ochre.vercel.app/stress
+- Replay of a live AI run: https://rehearse-ochre.vercel.app/replay
+- Decision memo for the meeting: https://rehearse-ochre.vercel.app/memo
+- Watcher, with a time leap to February: https://rehearse-ochre.vercel.app/watch?feed=1&asof=2027-02-15
+- A second company, never seen before the blind test: https://rehearse-ochre.vercel.app/c/linden-quay
+- The same app running 24/7 on Maritime, where the watcher wakes every 6 hours: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/
+- Code: branch `frank/rehearsal-engine` of https://github.com/Rdog69/prompt_atenos (private for now; decide before saving)
 
 ---
 
 ## The problem
 
-Leadership teams commit to big moves (entering a market, changing prices, answering a tariff) with a few weeks, partial information and one or two meetings. Strategies rarely fail because the idea was bad. They fail because the world answered in a way nobody played through. A rival matches the price cut; the distributor demands better terms; the sales team chases its bonus instead of the plan.
+A leadership team commits to a big move with a few weeks, partial information and one or two meetings. The idea itself is rarely what fails. What fails is the response nobody played through: the rival that matches the price, the distributor that pushes a competing line, the sales team that follows its bonus instead of the plan.
 
-Nobody rehearses that back-and-forth more than once, or from more than a few perspectives.
-
-Atenos's own case shows it. Vireon's leadership is about to put **€6M into Southeast Asia** while a **15% US tariff** squeezes 11 open orders (€6.2M, margin 31% → 18%). Hidden in its 31 data files:
-- **the company's own 2027 pay plan works against the proposal:** 60% of the sales director's bonus is US bookings, and executive share awards ignore Southeast Asia;
-- **a plant tripwire has already fired and nobody recorded it;**
-- **the decision register bets that the tariff stays low *and* high at the same time.**
+Atenos's Vireon case has all of these. Leadership is about to put €6M into Southeast Asia while a 15% US tariff hits 11 open orders worth €6.2M (margin 31% → 18%). Spread across its 31 data files:
+- the 2027 pay plan pays the sales director mostly for US bookings, which works against the Southeast Asia proposal;
+- a plant tripwire has already fired, and the register still says "armed";
+- the register bets that the tariff stays below 10% for one decision and at 12% or more for the other.
 
 ## What we built
 
-A **rehearsal engine** for a leadership decision, running live today on Atenos's Vireon case.
+Rehearse, live on Vireon's case and on a second company.
 
-- **The moves:** 16 plans to rehearse (4 ways to spend the €6M × 4 responses to the tariff).
-- **The actors:** 18 AI actors answer each move over several rounds.
-  - **Outside:** 11 US customers, the US distributor, two rivals and a regulator. Customers see each other's public moves, so reactions spread.
-  - **Inside:** the sales director, the Singapore team and the Brno plant. They see the pay plan, the budget and the plant.
-- **An AI CEO** responds each round, choosing from options that code has priced in euros.
-- **Surprises:** a fitter leaves, a tariff deal lands, a rival poaches sellers.
-- **For each plan, "Break the plan"** finds the smallest set of reactions that breaks it, and the response to agree in advance that prevents the damage.
-- **What a 5–8 person team receives:**
-  - a war-room brief;
-  - dated decision points with owners;
-  - one pre-read per executive;
-  - **new rows for the decision register in Atenos's own format;**
-  - a **24/7 watcher** that re-reads the indicators, flags tripwires that fired unrecorded, and recognises **which rehearsed branch reality is on**, with the response the team agreed.
+**The rehearsal.** 18 AI actors answer each move over several rounds:
+- outside the company, 11 US customers, the US distributor Harbor Ridge, two rivals and a regulator. They see only public moves, and customers see each other's;
+- inside it, the sales director, the Singapore team and the Brno plant, which see the pay plan, the budget and the plant.
 
-**Rehearse once, recognise the branch later.** That links Atenos's monitoring, which works after a decision, to the moment before it.
+An AI CEO responds each round, choosing between options that code has already priced. Surprises arrive along the way: a fitter leaves, a tariff deal lands, a rival poaches sellers.
 
-**The five outputs the brief asks for:**
-- **Plans:** the option matrix, all 16 plans compared.
-- **Contingencies:** the response to agree in advance for each way a plan breaks.
-- **Decision points:** dated, with owners (the first: the tariff response, due before the first order ships on 30 Nov).
-- **Risks:** 20 problems computed from the data, plus the failure chains the rehearsals produce.
-- **Signals to watch:** new instruments, with thresholds, that the watcher reads 24/7.
+**The stress test** takes one decision through four steps, each computed by the model:
+1. **The recommendation:** put the €6M in the US and hold US prices. Before anyone reacts, Southeast Asia with the pay plan realigned is worth €30k more. Once reactions are drawn at the odds measured in live runs, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
+2. **What breaks it:** every way the US plan fails runs through the distributor. Grant that Harbor Ridge cooperates, and no combination of up to three reactions breaks it.
+3. **The cheapest response, with an owner and a deadline:** hold prices, decided by the CCO and CFO before the first order ships on 30 Nov. In the live runs Harbor Ridge resisted in 9% of worlds when prices were held and 43% when they were surcharged. Holding gives up €620k of surcharge if nobody reacts, but it's worth €243k more across the sampled worlds. A second finding nobody planned: if the team picks Southeast Asia anyway, the cautious move of holding €1M back for the US is what breaks it. The hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose exactly that hedge in 27 of 30 live worlds.
+4. **The judge's turn:** change an assumption and the page re-runs the same worlds, then says whether the recommendation survives, flips or is too close to call. It survives 0% odds of a tariff deal. It flips if the real US share gain per €1M is 37% below our assumption, or Southeast Asia's 58% above it.
+
+**What a leadership team of 5-8 gets:**
+- a one-page pre-read per executive, with the question only they can answer;
+- a decision memo with dated decisions, owners and pre-agreed responses;
+- new rows for the decision register, in Atenos's own column format;
+- a watcher that re-reads the instruments every 6 hours, flags tripwires that fired without anyone recording them, and recognises which rehearsed branch reality is on, with the response the team agreed.
+
+**Any company is a config.** The same code produces a board report for every company: who it is and how it makes money, register checks, an AI read, the plans compared and what would have to be true. Vireon and Linden Quay share one page design, and `/companies` compares their economies side by side.
+
+**The brief's five outputs:** plans (20 compared), contingencies (a response per way a plan breaks), decision points (dated, with owners), risks (20 problems computed from the data, plus the failure chains) and signals to watch (instruments with thresholds the watcher reads).
 
 ## How a leadership team uses it
 
-The brief asks how a team would actually use this. Our answer covers three moments around its one or two meetings:
+1. **Before the meeting:** each executive reads a one-page pre-read, and the team reads the memo.
+2. **In the meeting:** play the move, open the stress test, and argue about the one number that would flip the recommendation. Agree the responses for the dangerous branches while everyone is calm.
+3. **After it:** the agreed signals become rows in the register, and the watcher reports which branch reality is on and hands over the response already agreed.
 
-1. **Before the meeting:**
-   - Each executive gets a one-page pre-read: how the move hits their area, and the question only they can answer.
-   - The war-room brief fits in 30 seconds.
-2. **In the meeting:**
-   - Play the move live and see which plans break and how easily.
-   - Agree the responses for the 2–3 dangerous branches while everyone is calm.
-   - Leave with dated decision points and owners.
-3. **After it:**
-   - The agreed responses and signals become rows in the decision register.
-   - The watcher tells the team **which branch reality is on**, and hands them the response they agreed.
+Atenos's product watches decisions after they're made. Rehearse covers the time before, and its output is the monitoring the team runs afterwards.
 
-That's how AI changes **how often and how widely** a team rehearses. *Widely:* 18 perspectives across 800 rehearsals instead of a few voices in one meeting. *Often:* the watcher keeps checking every day, not once.
+## How it works, and where the AI is
 
-## How it works, and what's AI about it
+**AI decides, code computes.** Each actor is an LLM with its own brief and only the information that party would have. It returns a decision ("resist", "cancel", "cut Southeast Asia effort to 30%"), never a euro figure. Tested code turns decisions into euros, hours and delivery dates from Atenos's data. 98% of the numbers actors cite match their data or a calculation they show.
 
-**AI decides, code computes.**
-- Each actor is an LLM with its own brief and only the information that party would really have. It returns a **decision** ("cancel", "resist", "cut Southeast Asia effort to 20%"), never a number.
-- Tested code turns those decisions into euros, hours and delivery dates, using Atenos's data.
-- Every number an actor cites is checked against what it was given: **98–99% trace back.**
+**At scale, on two model families:**
+- 800 live worlds on Qwen (16 plans × 50, on CSC's Roihu supercomputer, run by Abderahim);
+- 150 live worlds on Claude Haiku on the current engine (5 plans × 30, $5.87).
 
-**At scale:** we ran **800 full live rehearsals** (16 plans × 50 sampled worlds) with an open model (Qwen3.8-27B) on the CSC Roihu supercomputer, at no API cost, plus Claude Haiku runs for comparison.
+**What holds on both models:**
+- With the pay plan as drafted, the AI sales director cuts Southeast Asia effort in 356 of 400 Qwen worlds and 25 of 30 Haiku worlds. With it realigned: 0 of 355, and 0 of 30. No rule tells it to; it reads the plan and says its pay favours the US.
+- The US with prices held is the plan that falls 25% short least often (6% on Qwen, 1 of 30 on Haiku).
 
-**What the AI actors did:**
-- **The incentive trap emerges on its own.** When the pay plan is announced as drafted, the AI sales director cuts Southeast Asia effort in **89% of worlds** (to about 20%), and says openly that its pay favours the US. With the plan realigned: **0%**. The same happens with a second AI model.
-- **The AI CEO discovers the fix itself:** it realigns the pay plan mid-rehearsal.
-- **Behaviour nobody coded:** after a tariff deal, customers delay orders so they ship at the lower duty.
+**What depends on the model, and the page says so:** whether realigning alone rescues Southeast Asia (Qwen yes, 32% → 18%; Haiku no, because its CEO held the €1M back), and whether a regulator acts (Qwen 592 of 600 worlds, Haiku 0 of 39).
 
-**What it tells Vireon:**
-- **The proposal as drafted is fragile.** It breaks (loses 25%+ of its value) after **1** adverse event.
-- **Realigning the pay plan before it's signed in December** moves it to **3** events. In the live rehearsals, broken worlds fall from **32% to 18%**.
-- **Holding US prices with a US spearhead is the most robust plan** (6% broken), which the proposal never considered.
-- **Decision point:** check Southeast Asian local-content rules before committing the €6M. The AI regulator raised this, and it's real in some markets.
+## Why trust it
 
-**Why trust it** (five checks):
-1. **The maths:** 60 tests reproduce every figure in the case.
-2. **Grounding:** 98–99% of cited numbers trace to the data.
-3. **Stability:** across 800 worlds, two independent halves agree within 2 points, and the key behaviour holds in two different AI models.
-4. **Reality check:** we froze Vireon's data at 31 May 2025 and rehearsed its real June 2025 price surcharge. The rehearsal got the **direction right on all three outcomes** (win rate, lost-on-price share, distributor volume) and was closer than "nothing changes" on all three. It missed rival pricing, and we say so.
-5. **Better than a plain prompt:** an LLM given all 31 files finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds **15–16 of 18, and 4 of 4 problems we hid in the data.**
+1. **The maths:** 137 automated checks, including every figure the case publishes, a mutation test of the tripwire detector, and a lock that stops a later policy from repricing shipped orders.
+2. **Grounding:** 98% of the figures the actors cite trace to their data or a shown calculation.
+3. **A backtest:** we froze Vireon's (synthetic) history at 31 May 2025 and rehearsed its June 2025 surcharge. The actors got the direction right on all three outcomes and beat "nothing changes" on all three. They missed the rivals' price move, and we say so on the home page.
+4. **Against a plain prompt:** an LLM given all 31 files finds 7 of 20 planted problems. Our analysis plus a fresh-eyes AI pass finds 17 to 19 in every run, and 4 of 4 problems we hid. A judge from a different model family graded it.
+5. **A blind test:** an outside reviewer wrote a second company with 8 hidden problems and kept the answer key. We committed our findings before opening it: 8 of 8.
+6. **Robustness, not a forecast:** each claim states the range it holds over. The pay-plan risk holds for any effort cut below 61% (the AI runs measured about 33%), and the stress test shows where each assumption would flip the recommendation.
 
-**Limits:**
-- It measures robustness, not a forecast, as the brief asks.
-- Absolute share-gain rates are labelled assumptions.
-- AI actors have known biases (rivals under-react on price), and we flag them.
+**Limits we state on the site:**
+- the share-gain rates are invented, and they're the weak point;
+- one AI CEO stands in for a leadership team;
+- the samples are small (30-50 worlds per plan);
+- the data is the challenge's synthetic case.
 
 ## What's next
 
-- **Connect to a live decision register,** so rehearsals read and write real assumptions and instruments, and outcomes grade the rehearsal: did reality follow the branch we rehearsed?
-- **Seat the real leadership team:** each executive plays their own chair against the AI world.
-- **Calibrate actors per company** on its own history, as we did with Vireon's 2025 surcharge.
+- Read and write a real decision register, so outcomes grade the rehearsal: did reality follow the branch we rehearsed?
+- Seat the real leadership team: each executive plays their own chair against the AI world.
+- Calibrate the actors per company on its own history, as we did with Vireon's 2025 surcharge, and replace the invented share-gain rates with the company's own.
 
 ---
 
-*Numbers to double-check before saving:*
-- grounding 98–99%;
-- 89% / 0%;
-- 32% → 18% (a first-order replay without the regulator artifact);
-- 6% for US + hold;
-- 7.7 vs 15–16 of 18;
-- 60 tests.
+## Checklist before saving (where each number lives)
 
-*Sources:* Frank's `README.md` / `docs/BACKTEST.md` / `docs/BASELINE.md`, and `results/roihu-20261128/`.
+| Claim | Source |
+|---|---|
+| 70% / 3% / €30k / €620k / €243k / €250k / 37% / 58% | `/stress`, `rehearsal/demo/stress.json` |
+| 9% vs 43% Harbor Ridge resistance | `rehearsal/priors.py` `HARBOR_RESIST` (Qwen) |
+| 356/400, 0/355, 25/30, 0/30 | `priors.py`, `docs/RERUN.md` |
+| 6% and 1 of 30; 32% → 18% vs 19 → 21 of 30 | `priors.py`, `docs/RERUN.md` |
+| 27 of 30 CEO reserve | `docs/RERUN.md` |
+| 98% grounding | `docs/RERUN.md` (97.7-98.1%), README |
+| 137 checks | `py -3 rehearsal/test_world.py` |
+| Backtest 3/3 | `docs/BACKTEST.md` |
+| 7 of 20 vs 17-19, 4 of 4 | `docs/BASELINE.md` (Qwen judge) |
+| 8 of 8 blind | `docs/BLIND_TEST.md` |
+| 61% / 33% effort range | home page, `breakplan.effort_range` |
+| Spend: about $10 of OpenRouter credit | HANDOFF |
+
+**Before saving:** decide whether the repo goes public (Abderahim's call), pick Atenos on the hub, and paste the Maritime note into the side-prize field if there is one.
+
+**Maritime side-prize note (draft):** The same stdlib Python app runs as a public Maritime web agent. Maritime's scheduler wakes it every 6 hours and posts "Run the signpost check" to `/chat`. The watcher then re-reads every instrument, records which rehearsed branch reality is on, and logs it to `/data/watcher_log.jsonl`. It costs about $1-2 a month of box time, and the AI calls are paid separately with our own key, only when the rehearsal runs live.

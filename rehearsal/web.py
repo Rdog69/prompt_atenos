@@ -319,6 +319,70 @@ realigning alone rescues SEA depends on which model plays the CEO.</p></div></di
     return page("Stress-test the decision", "", hero)
 
 
+API = {"/api": "this index", "/api/headline": "the four key numbers on / with their sources",
+       "/api/stress": "the stress test: recommendation, breaking sets, responses, tipping points, both-model table",
+       "/api/stress/challenge": "same query parameters as /stress (e.g. ?share_gain_pp_per_m_sea=0.3): verdict and table",
+       "/api/companies": "every company: profile, logo SVG, facts, how it makes money",
+       "/api/company/<slug>": "the board report as data (vireon, linden-quay)",
+       "/api/memo": "the decision memo as Markdown", "/api/decision-points": "dated decisions, owners and triggers",
+       "/api/models": "which conclusions hold on both AI models"}
+
+
+def headline() -> dict:
+    import breakplan as bp
+    import priors as PR
+    from world import assumption_conflicts
+    A0 = Assumptions()
+    ev = {e.eid: e for e in bp.build_events(W, A0)}
+    base = bp.value_with(W, "sea", "hold", A0, ())
+    drop = base - bp.value_with(W, "sea", "hold", A0, (ev["sales:sea_effort_cut"],))
+    eff = PR.COUNTS[("sales:sea_effort_cut", "misaligned")]
+    conf = assumption_conflicts(W)
+    return {
+        "proposal_breaks_on_one_reaction": {"drop_eur": drop, "base_eur": base, "reaction": ev["sales:sea_effort_cut"].label,
+                                            "effort_range": bp.effort_range(W),
+                                            "source": "structural search over every combination of reactions"},
+        "sales_director_cuts_sea_effort": {"qwen": {"hits": eff[0], "worlds": eff[1]},
+                                           "qwen_realigned": dict(zip(("hits", "worlds"), PR.COUNTS[("sales:sea_effort_cut", "aligned")])),
+                                           "haiku": dict(zip(("hits", "worlds"), PR.HAIKU_EFFORT_CUT["misaligned"])),
+                                           "haiku_realigned": dict(zip(("hits", "worlds"), PR.HAIKU_EFFORT_CUT["aligned"]))},
+        "falls_25pct_short_live": {"qwen_pct": {k: v[0] for k, v in PR.LIVE_BROKEN.items()},
+                                   "qwen_ci_pct": {k: [v[1], v[2]] for k, v in PR.LIVE_BROKEN.items()},
+                                   "haiku": {k: {"short": v[0], "worlds": v[1]} for k, v in PR.LIVE_BROKEN_HAIKU.items()}},
+        "register_bets_both_ways": conf[0] if conf else None,
+        "checks": "py -3 rehearsal/test_world.py",
+    }
+
+
+def api(path: str, q: dict):
+    import leadership as L
+    import memo
+    import stress as S
+    if path == "/api":
+        return API
+    if path == "/api/headline":
+        return headline()
+    if path == "/api/stress":
+        return {**S.load(), "models": S.models()}
+    if path == "/api/stress/challenge":
+        ch = S.challenge(q)
+        if ch is None:
+            return {"error": "pass at least one of " + ", ".join(list(S.CHALLENGE) + ["ceo=haiku"])}
+        return ch
+    if path == "/api/companies":
+        return [report.company_json(c) for c in registry.COMPANIES.values()]
+    if path.startswith("/api/company/"):
+        slug = path[len("/api/company/"):].strip("/")
+        return report.as_json(slug) if registry.get(slug) else None
+    if path == "/api/memo":
+        return {"markdown": memo.build(W)}
+    if path == "/api/decision-points":
+        return L.decision_points(W)
+    if path == "/api/models":
+        return S.models()
+    return None
+
+
 def companies_page() -> bytes:
     hero, body = report.companies_body()
     return page("Rehearse: companies", "", hero + body, "")
@@ -973,6 +1037,8 @@ class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: bytes, ctype: str = "text/html; charset=utf-8") -> None:
         self.send_response(code)
         self.send_header("Content-Type", ctype)
+        if ctype.startswith("application/json"):  # other frontends (Abdo's) read the data straight from the browser
+            self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
@@ -989,6 +1055,13 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
+            elif u.path in API or u.path.startswith("/api/company/"):
+                out = api(u.path, q)
+                if out is None:
+                    self._send(404, b'{"error": "not found"}', "application/json")
+                else:
+                    self._send(200, json.dumps(out, default=str, ensure_ascii=False).encode("utf-8"),
+                               "application/json; charset=utf-8")
             elif u.path == "/stress":
                 self._send(200, stress_page(q))
             elif u.path == "/companies":

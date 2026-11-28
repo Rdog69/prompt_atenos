@@ -4,7 +4,7 @@ Aaltoes Prompt Strategy Hackathon, Espoo, 28-29 Nov 2026 · Atenos challenge, "S
 
 > *"How might AI help a leadership team find out how others, outside and inside the company, will respond to a strategic move, before they commit to it?"*
 
-Live demo (runs 24/7 on Maritime): https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/
+Live site: https://rehearse-ochre.vercel.app ([stress test](https://rehearse-ochre.vercel.app/stress) · [board reports](https://rehearse-ochre.vercel.app/companies)). The same app runs 24/7 on Maritime: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/
 · [Replay a live AI run](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay)
 · [Signpost watcher, time leap](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15)
 · [Pre-reads](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/prereads)
@@ -21,7 +21,7 @@ AI plays the people. Code computes every euro, hour and deadline from Atenos's 3
 The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
 
 Why trust it:
-- 134 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency, terms locked at shipment).
+- 137 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency, terms locked at shipment).
 - 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
 - A backtest on the case's own (synthetic) 2025 surcharge gets the direction right 3 times out of 3.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
@@ -43,6 +43,8 @@ A pilot doesn't learn what happens when an engine fails by waiting for it to fai
 We built the simulator. You pick a move. AI characters, each knowing only what they'd really know, decide how to react. Our code works out what that does to money, factory hours and deliveries. Then the company responds, surprises happen, and we go again.
 
 At the end you see which plans break, how easily, and what to agree today so you're ready. After that, a watcher keeps checking the real data and tells you when reality starts following one of the paths you rehearsed.
+
+The full 5-10 minute demo script is [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), the hub write-up draft is [`docs/WRITEUP_DRAFT.md`](docs/WRITEUP_DRAFT.md), and every page's content is also JSON at [`/api`](https://rehearse-ochre.vercel.app/api).
 
 ## The 3-minute demo
 

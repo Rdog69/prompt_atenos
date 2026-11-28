@@ -16,6 +16,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import leadership as L  # noqa: E402
 import precompute  # noqa: E402
 import priors as PR  # noqa: E402
+import stress  # noqa: E402
 import watcher  # noqa: E402
 from assumptions import Assumptions  # noqa: E402
 from econ import required_effectiveness_ratio  # noqa: E402
@@ -49,6 +50,7 @@ def build(w: World) -> str:
     undated = [d for d in dps if d["date"] and d.get("date_label")]
     triggers = [d for d in dps if not d["date"]]
     reads = L.prereads(w)
+    ST = stress.load()
 
     lines = [
         "# Decision memo: the 2027 spearhead and the US tariff response",
@@ -72,6 +74,19 @@ def build(w: World) -> str:
         f"if each euro there wins at least {required_effectiveness_ratio(w, A, 0.0):.2f}× the market share a euro wins "
         f"in the US ({required_effectiveness_ratio(w, A, 0.27):.2f}× at today's 27% odds of tariffs ending). The "
         f"proposal doesn't state this; the team should.",
+        f"- **The US plan's one dependency is Harbor Ridge.** Every smallest set of reactions that breaks it involves the "
+        f"distributor; grant that Harbor Ridge cooperates and no combination of up to three reactions breaks it. Holding "
+        f"prices is what keeps it on side (it resisted in {ST['resist']['us_budget:no_surcharge']:.0%} of live worlds when "
+        f"prices were held, {ST['resist']['us_budget:surcharge']:.0%} when surcharged). The price: "
+        f"{eur(ST['price']['plans']['us:surcharge']['v0'] - ST['price']['plans']['us:hold']['v0'])} of surcharge revenue "
+        f"forgone if nobody reacts, against {eur(ST['price']['plans']['us:hold']['ev'] - ST['price']['plans']['us:surcharge']['ev'])} "
+        f"more on expectation across {ST['sim']['n']:,} sampled worlds.",
+        f"- **Don't hold €1M back for the US.** If SEA is chosen, the hedge costs {eur(ST['hedge_cost_no_deal'])} if tariffs "
+        f"stay and lets two common reactions break the realigned plan instead of three. Agree a trigger instead (below).",
+        f"- **What would flip this:** the recommendation survives 0% odds of a tariff deal. It flips only if the real US "
+        f"share gain per €1M is {1 - ST['tip_us'] / ST['share_us']:.0%} below our assumption, or SEA's "
+        f"{ST['tip_sea'] / ST['share_sea'] - 1:.0%} above it. Both rates are assumptions: that's the number to argue about "
+        f"([stress test](https://rehearse-ochre.vercel.app/stress)).",
         "",
         "## Decide by",
         "",
@@ -101,8 +116,9 @@ def build(w: World) -> str:
     lines += ["", "## Read with care", "",
               "- Euros come from the offline model and labelled assumptions (share gain per euro is assumed). Read the ranking, "
               "not the euros.",
-              "- Live break rates come from 800 recorded AI rehearsals on one model (Qwen); the recorded replay uses another "
-              "(Haiku). Samples are 50 worlds per plan.",
+              "- Live break rates come from 800 recorded AI rehearsals on Qwen (50 worlds per plan) and 150 on Claude Haiku "
+              "(30 per plan, current engine). The pay-plan effect and the US plan's robustness hold on both; whether "
+              "realigning alone rescues SEA depends on the model.",
               "- One AI CEO stands in for the leadership team."]
     return "\n".join(lines) + "\n"
 
