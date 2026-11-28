@@ -66,8 +66,13 @@ class State:
 
 
 # ---------------------------------------------------------------- tariff side
+def effective_ship_date(o, st: State) -> dt.date:
+    """Planned ship date plus any delay the customer asked for (delays are in weeks, as in schedule_brno)."""
+    return o.ship_date + dt.timedelta(weeks=max(0, st.delays.get(o.customer_id, 0)))
+
+
 def duty_rate(o, st: State, A: Assumptions) -> float:
-    if st.tariffs_ended() and o.ship_date >= dt.date(2027, 2, 1):
+    if st.tariffs_ended() and effective_ship_date(o, st) >= dt.date(2027, 2, 1):
         return A["tariff_deal_duty"]
     return 0.15
 

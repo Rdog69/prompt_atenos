@@ -22,9 +22,9 @@ python3 rehearsal/test_world.py        # must end with "ALL PASSED"; stdlib only
 
 **2. Serve the model**
 - Use the same Qwen model as for the 86-world run.
-- `baseline.py` sends prompts of about 87k tokens (75k with `--compact`). Serve with `--max-model-len 98304` or more.
-  - If the model's native context is 32k, enable YaRN rope scaling as the model card describes (e.g. factor 4).
-  - If neither works, report the maximum context you can get and stop before step 4.
+- `baseline.py` sends prompts of about **126k tokens** (measured with Claude's tokenizer; Qwen's may differ), or about 106k with `--compact`. Serve with `--max-model-len 131072` and keep thinking off.
+  - If the model's native context is shorter, enable YaRN rope scaling as the model card describes.
+  - If you can't reach 131072, report the maximum context you can get and stop before step 4.
 - `backtest.py` needs only about 2k tokens per call.
 - Our `llm.py` sends `response_format: json_object`, `seed` and a `usage` field. vLLM ignores fields it doesn't know.
 
@@ -44,9 +44,10 @@ python3 backtest.py --live --seeds 20
 
 **4. Baseline + held-out anomalies (check 5)**
 ```bash
-python3 baseline.py --offline --compact # must print "Planted issues unchanged by the injections: yes"
-python3 baseline.py --live --seeds 5 --compact
+python3 baseline.py --offline          # must print "Planted issues unchanged by the injections: yes"
+python3 baseline.py --live --seeds 5    # full data, same as Frank's Haiku run
 ```
+Only if the server can't fit 131072 tokens: add `--compact` (it drops the `source` column) and say so in the README.
 
 **5. Package the results** on my branch `abderahim-roihu-results`, in a folder `results/roihu-<YYYYMMDD>/`:
 - `rehearsal/runs/backtest-*.json` and `rehearsal/runs/baseline-heldout-*.json`: the raw logs, unedited.

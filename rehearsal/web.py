@@ -398,7 +398,10 @@ class Handler(BaseHTTPRequestHandler):
         except json.JSONDecodeError:
             msg = raw.decode("utf-8", "replace")
         m = re.search(r"(20\d\d-\d\d-\d\d)", msg or "")
-        as_of = dt.date.fromisoformat(m.group(1)) if m else None
+        try:
+            as_of = dt.date.fromisoformat(m.group(1)) if m else None
+        except ValueError:  # e.g. "2026-13-45" matches the pattern but is not a date
+            as_of = None
         feed = bool(re.search(r"scenario|feed|time.?leap", msg or "", re.I))
         res = watcher.check(W, as_of, feed)
         log_run(res, "chat")

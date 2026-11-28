@@ -14,7 +14,7 @@ The typical entry: LLM personas chat for a few rounds, then a summary. Ours diff
 | | Typical | Ours |
 |---|---|---|
 | Numbers | LLM writes them | Code computes every euro, hour and threshold from the 31 CSVs; tests reproduce all case figures |
-| Trust | "Looks plausible" | Grounding gate (≥95% of claimed numbers traceable), backtest on Vireon's 2025 surcharge episode, held-out anomaly test, baseline comparison |
+| Trust | "Looks plausible" | Grounding gate (98% of cited numbers traceable); **backtest** on Vireon's 2025 surcharge (direction 3/3, beats persistence 3/3); **baseline**: a plain LLM finds 7.7 of 18 planted issues, ours + a fresh-eyes pass 15–16, plus 4 of 4 held-out anomalies |
 | Scope | One decision | Decisions rehearsed jointly; cross-decision assumption conflicts detected |
 | Inside actors | Rarely | The company's own incentive plan, plant capacity and budget rules act as forces |
 | Output | Report | Branch map + signposts + pre-committed responses in Atenos's own format |
@@ -42,12 +42,19 @@ The typical entry: LLM personas chat for a few rounds, then a summary. Ours diff
 - Brno: 368 h/wk actual vs a 400 h tripwire; the register still says 410 h.
 - Market growth: SEA +€48M/yr vs US +€98M/yr.
 - Lost US deals in the last 12 months: 124 total, 53 on price, 25 on lead time.
-- June 2025 pump surcharge (8%): lost-on-price share 14% → 33–40%, then 50% at a 12% surcharge; rivals +1.5%.
+- June 2025 pump surcharge (8%): lost-on-price share 19% (Dec–May) → 38% (Jun–Aug); rivals +1.5 pts; win rate 56% → 44%; Harbor Ridge volume −5.6% yoy. (The later 50% came after the 15% duty and the 12% surcharge, so it isn't this move.)
 
 ## Measured results (live LLM actors; repeatable)
 
 - **The incentive trap emerges from the AI, not from our rules.** When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to **0.30-0.35** in 2 of 2 cases, saying openly that its pay favours the US. In **26 of 26 aligned rounds**, effort held at **0.85-0.90**.
 - **The AI CEO discovered the remedy on its own in 4 of 4 runs:** realign the incentive plan before or right after it is announced. The rehearsal surfaces the failure *and* the fix.
-- **Behaviour nobody coded:** after a tariff deal, customers delay orders so they ship after 1 Feb at 5% duty instead of 15%.
-- **Honest numbers:** 98%+ of the figures AI actors cite trace to the data or to a calculation shown in the same sentence; all money and capacity come from code (35/35 checks reproduce the case).
+- **Behaviour nobody coded:** after a tariff deal, customers delay orders so they ship after 1 Feb at 5% duty instead of 15%. (The P&L now credits that: a delayed order's duty follows its new ship date.)
+- **Honest numbers:** 98%+ of the figures AI actors cite trace to the data or to a calculation shown in the same sentence; all money and capacity come from code (55 checks, incl. every case figure, a mutation test, leakage and branch tests).
 - **Live on Maritime:** a judge can open the dashboard on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.
+- **At scale and across models:** Abdo's Roihu runs (Qwen3.8-27B, 148 worlds; see his `UPDATES.md`) found the same pattern: effort cut in 82% of misaligned worlds (59/72) and 0% of aligned (0/66). Haiku cuts to 0.30–0.35, Qwen to ~0.20. **The regulator disagrees across models** (Haiku imposed local content 0 of 39 times, Qwen in 98% of worlds), so we treat it as unmeasured: a decision point ("verify SEA local-content rules"), not a finding.
+- **Backtest against Vireon's own history** (`docs/BACKTEST.md`): frozen at 31 May 2025, the actors reproduce the direction and rough size of the 8% surcharge's effect (win rate −9 vs actual −12 pts; lost-on-price +16 vs +19; volume −5 vs −7). Honest misses: rivals (held vs +1.5), segment gap.
+- **Baseline** (`docs/BASELINE.md`): a plain LLM over all the CSVs never finds the cross-file issues (rebate drain, absolute growth, pumps-not-separators, December renewals). It is better at new text anomalies, so the product pairs our analysis with a fresh-eyes pass: 15–16 of 18 planted plus 4 of 4 held-out in every seed.
+
+## What to say when asked "why not just ChatGPT the CSVs?"
+"We tried exactly that, three times. A plain model finds the visible problems and misses the ones that need arithmetic across files: the rebate that drains the same budget, the pumps-not-separators price problem, the December renewal cliff. Our code finds those every time. The plain model is better at noticing new text in the data, so we run it as a fresh-eyes pass next to the code. Together they caught 15 to 16 of the 18 problems we planted, and all 4 we hid, in every run."
+

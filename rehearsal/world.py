@@ -402,6 +402,27 @@ def tariff_decision_timing(w: "World") -> dict:
             "days_from_case_date_to_first_ship": (first.ship_date - TODAY).days}
 
 
+def assumption_conflicts(w: "World") -> list[dict]:
+    """Register-wide scan: pairs of instruments, on different decisions, that watch the same quantity (the US duty
+    rate) but are 'holding' on disjoint ranges, so no value of that quantity keeps both decisions' assumptions intact.
+    Uses the register's own band text; 'same quantity' = the question names a duty/tariff rate (not a probability)."""
+    deci = {r["assumption_id"]: r["decision_id"] for r in w.raw["assumptions"]}
+    rate = [r for r in w.raw["instruments"] if re.search(r"duty|tariff", r["question"], re.I)
+            and "probab" not in (r["unit"] + r["question"]).lower()]
+    grid = [x / 2 for x in range(0, 201)]  # 0..100 in steps of 0.5
+    held = {r["instrument_id"]: {x for x in grid if _band(x, r["holding"], r["weakened"], r["not_holding"]) == "holding"}
+            for r in rate}
+    out = []
+    for i, a in enumerate(rate):
+        for b in rate[i + 1:]:
+            if deci[a["assumption_id"]] == deci[b["assumption_id"]]:
+                continue
+            if held[a["instrument_id"]] and held[b["instrument_id"]] and not (held[a["instrument_id"]] & held[b["instrument_id"]]):
+                out.append({"a": a["instrument_id"], "a_decision": deci[a["assumption_id"]], "a_holding": a["holding"],
+                            "b": b["instrument_id"], "b_decision": deci[b["assumption_id"]], "b_holding": b["holding"]})
+    return out
+
+
 def fx_since_order(w: "World") -> dict:
     """EUR/USD (real ECB data) at each open order's date vs the latest reading. The files give US list prices
     in euros but don't say which currency Vireon invoices in, so both readings are reported:

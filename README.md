@@ -144,3 +144,16 @@ Honest misses:
 - the AI water utilities turned price-driven, while the real ones didn't;
 - the lost-on-price level overshoots (50% vs 38%).
 
+## Baseline: plain prompt vs our tool ([docs/BASELINE.md](docs/BASELINE.md), $0.48)
+
+On a copy of the data with 4 anomalies hidden in it (the tool wasn't built for them), using Haiku 5.5 over 3 seeds:
+
+| | Plain prompt | With our analysis | Both together |
+|---|---|---|---|
+| Planted issues found (of 18) | 7.7 | 15.0 | 15–16 |
+| Hidden anomalies found (of 4) | 3.7 | 2.7 | 4 |
+
+- A plain LLM never found the issues that need arithmetic across files (the rebate drain, absolute growth, pumps-not-separators, the December renewals).
+- Handing the model our analysis made it anchor and miss new anomalies, so the product pairs the code's findings with a fresh-eyes pass.
+- The fresh-eyes pass also caught a trap we had missed (the €6M spearhead is labelled "reversible"), which is now computed. See [docs/AUDIT.md](docs/AUDIT.md) for everything the audit fixed.
+

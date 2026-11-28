@@ -173,6 +173,26 @@ def fx_cushion(w: World) -> None:
           all(-4.2 < r["usd_cost_change_pct"] < -1.5 for r in f["orders"]), f"avg {f['all_usd_cost_change_pct']:.2f}%")
 
 
+def audit_fixes(w: World) -> None:
+    from assumptions import Assumptions
+    from econ import State, duty_rate
+    from issues import build_issues
+    from world import assumption_conflicts
+    print("== Audit fixes (sat pm)")
+    A = Assumptions()
+    o = min(w.orders, key=lambda o: o.ship_date)
+    st = State(spearhead="sea", tariff="hold"); st.revealed.append("tariff-deal")
+    check("tariff deal: order shipping before 1 Feb still pays 15%", duty_rate(o, st, A) == 0.15)
+    st.delays[o.customer_id] = 10
+    check("tariff deal: same order delayed past 1 Feb pays 5% (delays now count)", duty_rate(o, st, A) == A["tariff_deal_duty"])
+    conf = assumption_conflicts(w)
+    check("register-wide scan finds the opposite tariff bets (tariff-rate <10 vs us-duty-rate >=12)",
+          any({c["a"], c["b"]} == {"tariff-rate", "us-duty-rate"} for c in conf), str(conf))
+    ids = {i.issue_id for i in build_issues(w)}
+    check("20 computed issues incl. register-bets-both-ways and spearhead-reversibility",
+          len(ids) == 20 and {"register-bets-both-ways", "spearhead-reversibility"} <= ids)
+
+
 def heldout_sanity() -> None:
     import csv, os
     import heldout
@@ -216,4 +236,5 @@ if __name__ == "__main__":
     fx_cushion(world)
     backtest_leakage()
     heldout_sanity()
+    audit_fixes(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

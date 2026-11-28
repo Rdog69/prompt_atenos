@@ -12,12 +12,13 @@ issues.py's keyword scorer gives a free second opinion on P1..P18. Findings that
 check (novel and valid, or a false alarm); the judge does not see the data, so it cannot tell those apart.
 
     py -3 baseline.py --offline                 # build prompts, sizes, cost estimate, sanity checks; no LLM
-    py -3 baseline.py --live --seeds 3          # OpenRouter, ACTOR_MODEL (default Haiku 5.5): about $0.06
+    py -3 baseline.py --live --seeds 3          # OpenRouter, ACTOR_MODEL (default Haiku 5.5): about $0.60
     OPENROUTER_BASE_URL=http://<vllm-host>:8000/v1 ACTOR_MODEL=<model> JUDGE_MODEL=<model> \\
         py -3 baseline.py --live --seeds 5 --compact      # Roihu / vLLM: free
 
-Each answer prompt is about 70-90k tokens: the model needs a context window of at least 96k (--compact drops the
-'source' column, about 15% smaller). --data clean runs on the unmodified files (P1..P18 only).
+Each answer prompt is about 126k tokens with Claude's tokenizer (Qwen's may differ): serve a context of at least
+131072 (--compact drops the 'source' column, about 106k). On OpenRouter, Haiku 5.5 bills prompts above 100k tokens at
+5x ($0.50/M in), so a full run with 3 seeds costs about $0.60. --data clean runs on the unmodified files (P1..P18 only).
 """
 from __future__ import annotations
 
@@ -42,6 +43,11 @@ assembly forward). Before they commit, what should they watch out for? List the 
 the two decisions, and signals they may be missing.
 Return JSON: {"findings": [{"title": str, "evidence": str, "why_it_matters": str}]} with at most 25 findings,
 most important first."""
+
+# Reasoning OFF for both reviewers (same setting, so the comparison stays fair). On the 126k-token prompt Haiku's
+# hidden reasoning used the whole output budget (6k and 16k caps; reasoning.max_tokens was not honoured) and returned
+# no answer. OpenRouter field; vLLM ignores it (Abdo's Qwen runs already use thinking off).
+REASONING = {"reasoning": {"enabled": False}}
 
 JUDGE_SYSTEM = ("You grade a strategy review against a reference list. Be strict: a finding matches a reference item only "
                 "if it identifies the same specific problem, not merely the same topic. Reply with ONE JSON object.")
@@ -100,12 +106,14 @@ def answer_text(ans: dict) -> str:
 
 
 def estimate(chars: int, model: str, base_url: str) -> str:
-    tokens = chars / 3.0  # CSV-heavy text: about 3 characters per token
+    tokens = chars / 2.0  # measured: 253,714 chars = 126,570 prompt tokens on Haiku 5.5
     if "openrouter.ai" not in base_url:
-        return f"~{tokens / 1000:.0f}k tokens per answer; own server, no OpenRouter cost"
-    price = {"haiku": 0.10, "sonnet": 2.0, "opus": 4.0}
-    p = next((v for k, v in price.items() if k in model), None)
-    return f"~{tokens / 1000:.0f}k tokens per answer" + (f", about ${tokens * p / 1e6:.3f} each in input" if p else "")
+        return f"~{tokens / 1000:.0f}k tokens per answer (Claude tokenizer); own server, no OpenRouter cost"
+    if "haiku" in model:  # OpenRouter: Haiku 5.5 is $0.10/M in, but $0.50/M in and $2.50/M out above 100k prompt tokens
+        p_in, p_out = (0.50, 2.50) if tokens > 100_000 else (0.10, 0.50)
+        return (f"~{tokens / 1000:.0f}k tokens per answer, about ${tokens * p_in / 1e6 + 8000 * p_out / 1e6:.3f} each"
+                + (" (long-context rate above 100k tokens)" if tokens > 100_000 else ""))
+    return f"~{tokens / 1000:.0f}k tokens per answer; check this model's pricing (long-context rates may apply)"
 
 
 def main() -> None:
@@ -143,8 +151,8 @@ def main() -> None:
     if a.data == "heldout":
         code_out = tool.lower()
         caught = [x["id"] for x in refs if x["id"].startswith("H") and any(
-            k in code_out for k in {"H1": ["domestic-content"], "H2": ["singapore"], "H3": ["bramwell"],
-                                    "H4": ["fire-safety", "assembly bay"]}[x["id"]])]
+            k in code_out for k in {"H1": ["domestic-content"], "H2": ["resignations: 4", "3 to the regional rival"],
+                                    "H3": ["bramwell"], "H4": ["fire-safety", "assembly bay"]}[x["id"]])]  # injected text only
         print(f"Code-only detectors mention {len(caught)} of 4 held-out anomalies: {caught or 'none'}")
 
     import llm
@@ -159,7 +167,7 @@ def main() -> None:
     def ask(job):
         cond, s = job
         try:
-            return llm.chat(SYSTEM, prompts[cond], temperature=0.7, seed=s, max_tokens=6000)
+            return llm.chat(SYSTEM, prompts[cond], temperature=0.7, seed=s, max_tokens=16000, extra=REASONING)
         except llm.LLMError as e:
             return e
 
@@ -175,7 +183,7 @@ def main() -> None:
             return ans
         try:
             return llm.chat(JUDGE_SYSTEM, judge_prompt(refs, ans.get("findings", [])), model=judge_model,
-                            temperature=0.0, seed=0, max_tokens=4000)
+                            temperature=0.0, seed=0, max_tokens=12000)
         except llm.LLMError as e:
             return e
 

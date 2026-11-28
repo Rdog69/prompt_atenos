@@ -140,7 +140,8 @@ def ask_phase(actors: list[Actor], w: World, st: State, A: Assumptions, bases: d
         replies = chat_many(jobs, seed=seed, temperature=0.8)
         for (a, ctx, prompt), r in zip(keys, replies):
             if isinstance(r, LLMError) or not isinstance(r, dict):
-                print(f"  ! {a.name}: {r} -> offline policy", file=sys.stderr)
+                print(f"  ! WARNING: {a.name}: {r} -> RULE-BASED offline policy used for this reply "
+                      f"(logged as source=offline-fallback; don't report it as AI behaviour)", file=sys.stderr)
                 out[a.actor_id] = {"reply": a.offline(ctx), "source": "offline-fallback", "grounding": None}
             else:
                 out[a.actor_id] = {"reply": r, "source": "llm", "grounding": grounding.check(r, prompt)}
@@ -242,7 +243,8 @@ def ceo_choose(options: list[dict], st: State, rec: dict, seed: int, can_switch:
             said[k] = str(msg)[:300]
     situation = {"date": rec["date"], "round": rec["round"], "current_moves": {"spearhead": SPEARHEAD_MOVES[st.spearhead],
                  "tariff": TARIFF_MOVES[st.tariff]}, "what_happened_this_round": rec["chain"] or ["no notable changes"],
-                 "what_actors_said": said, "new_developments": [SURPRISES[s]["text"] for s in st.revealed],
+                 "what_actors_said": said, "new_developments": [SURPRISES[s]["text_if_aligned"] if st.incentives_aligned and SURPRISES[s].get("text_if_aligned")
+                                      else SURPRISES[s]["text"] for s in st.revealed],
                  "previous_rounds": [r["summary"] for r in st.log], "options": menu}
     user = "SITUATION:\n" + dumps(situation)
     rs = chat_many([(CEO_SYSTEM, user)], seed=seed, temperature=0.4)

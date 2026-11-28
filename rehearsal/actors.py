@@ -9,6 +9,8 @@ Each actor has:
 """
 from __future__ import annotations
 
+import datetime as dt
+
 import json
 from dataclasses import dataclass
 from typing import Callable
@@ -93,7 +95,9 @@ def customer_actor(o) -> Actor:
 
     def brief(w, st, A):
         return (f"You are {o.customer} ({o.segment}, {o.customer_id}), a US customer of Vireon via its distributor Harbor Ridge. "
-                f"Your open order {o.order_id}: {eur(o.list_value)} list value, planned ship date {o.ship_date}, status "
+                f"Your open order {o.order_id}: {eur(o.list_value)} list value, planned ship date {o.ship_date}"
+                + (f" (you have delayed it {st.delays[cid]} weeks: it now ships {o.ship_date + dt.timedelta(weeks=st.delays[cid])})"
+                   if st.delays.get(cid) else "") + ", status "
                 f"'{o.status}' (us_separator_orders_open.csv). You {'asked Harbor Ridge for price protection' if o.protection else 'did not ask for price protection'}. "
                 + (f"You hold a Vireon US lifecycle service contract worth {eur(o.service_contract_value)} a year"
                    + (f", up for renewal on {o.service_renewal_date} (us_service_contract_renewals.csv). " if o.service_renewal_date else ". ")

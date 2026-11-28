@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 
-from world import World, brno_feasibility, brno_other_orders, check_instruments, eur, incentive_alignment, \
+from world import World, assumption_conflicts, brno_feasibility, brno_other_orders, check_instruments, eur, incentive_alignment, \
     lost_on_price_reading, market_growth, overdue_follow_ups, price_losses_by_line, rebate_exposure, \
     tariff_decision_timing, unmonitored_assumptions, us_service_capacity
 
@@ -56,7 +56,7 @@ def build_issues(w: World) -> list[Issue]:
     from econ import required_effectiveness_ratio
     ratio = [required_effectiveness_ratio(w, Assumptions(), p) for p in (0.0, 0.27)]
 
-    return [
+    out = [
         Issue("brno-tripwire", "Brno tripwire has fired but the register still says 'armed'",
               f"Register: {brno.recorded_value:.0f} h on {brno.recorded_at} ({brno.recorded_outcome}). Raw data: "
               f"{brno.latest_value:.0f} h week of {brno.latest_at}; decision tripwire is 'below 400 hours a week'.",
@@ -134,6 +134,24 @@ def build_issues(w: World) -> list[Issue]:
               f"scripts a tariff deal (Jan 2027) and tariffs ending (Feb 2027).",
               [[r"tariff"], [r"end", r"deal", r"lifted", r"removed"], [r"southeast asia", r"\bSEA\b", r"spearhead"]]),
     ]
+    conf = assumption_conflicts(w)
+    if conf:
+        c = conf[0]
+        out.append(Issue("register-bets-both-ways",
+              "The register bets the US tariff stays low AND stays high: no duty level keeps both decisions safe",
+              f"{c['a']} ({c['a_decision']}) holds only at {c['a_holding']}; {c['b']} ({c['b_decision']}) holds only at "
+              f"{c['b_holding']} (instruments.csv). Whatever the tariff does, one decision's load-bearing assumption breaks.",
+              [[r"tariff", r"duty"], [r"both", r"contradict", r"conflict", r"opposite", r"inconsistent", r"stays? (low|high)"]]))
+    sp = next((r for r in w.raw["decisions"] if r["decision_id"].startswith("spearhead")), None)
+    if sp and sp["impact"] == "high" and sp["reversibility"] == "reversible":
+        out.append(Issue("spearhead-reversibility",
+              "The €6M spearhead is labelled 'reversible' although most of it buys hard-to-undo commitments",
+              f"decisions.csv: impact '{sp['impact']}', reversibility '{sp['reversibility']}'; spearhead_budget.csv: "
+              f"€2.5M team expansion (hires in Singapore, Jakarta, Ho Chi Minh City), €1.5M partner and service network, "
+              f"€0.8M application engineering. (Found by the plain-prompt baseline, not by our first issue list.)",
+              [[r"reversib", r"hard to (undo|reverse)", r"sunk"], [r"spearhead", r"6 ?m", r"budget", r"southeast asia", r"SEA"]],
+              "medium"))
+    return out
     # Dropped after checking: "stale probability reading" (31% -> 27% stays in the 'holding' band) and
     # "price share weakening" (the 30% reading is 3 of 10 deals; trailing 43% - replaced by price-reading-noise).
 

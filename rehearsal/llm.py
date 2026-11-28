@@ -74,9 +74,12 @@ def _post(payload: dict) -> dict:
 
 
 def chat(system: str, user: str, model: str | None = None, temperature: float = 0.7, seed: int = 0,
-         max_tokens: int = 2000, as_json: bool = True, retries: int = 3):
+         max_tokens: int = 2000, as_json: bool = True, retries: int = 3, extra: dict | None = None):
+    """extra: provider-specific payload fields (e.g. {"reasoning": {"max_tokens": 4000}} on OpenRouter);
+    servers that don't know a field ignore it."""
     model = model or ACTOR_MODEL
-    key = hashlib.sha256(json.dumps([model, system, user, temperature, seed, as_json]).encode()).hexdigest()[:24]
+    key = hashlib.sha256(json.dumps([model, system, user, temperature, seed, as_json]
+                                    + ([extra] if extra else [])).encode()).hexdigest()[:24]
     path = os.path.join(CACHE_DIR, key + ".json")
     if os.path.exists(path):
         with _lock:
@@ -91,15 +94,32 @@ def chat(system: str, user: str, model: str | None = None, temperature: float = 
                "usage": {"include": True}}
     if as_json:
         payload["response_format"] = {"type": "json_object"}
+    if extra:
+        payload.update(extra)
     last = None
     for attempt in range(retries + 1):
         try:
             data = _post(payload)
-            content = data["choices"][0]["message"]["content"]
-            out = _extract_json(content) if as_json else content
-            with _lock:
+            with _lock:  # count the cost of every reply, including ones we can't use
                 SPEND["usd"] += float((data.get("usage") or {}).get("cost") or 0)
                 SPEND["calls"] += 1
+            choice = data["choices"][0]
+            content = choice["message"]["content"]
+            if not content:
+                last = f"empty reply (finish_reason={choice.get('finish_reason')})"
+                if choice.get("finish_reason") == "length":
+                    # Hidden reasoning used the whole output budget. Retry ONCE with reasoning off and a bigger
+                    # budget (an identical retry would hit the same limit and pay again). Counted in SPEND.
+                    if (payload.get("reasoning") or {}).get("enabled") is False:
+                        break
+                    payload["reasoning"] = {"enabled": False}
+                    payload["max_tokens"] = max(2 * payload["max_tokens"], 4000)
+                    with _lock:
+                        SPEND["reasoning_off_retries"] = SPEND.get("reasoning_off_retries", 0) + 1
+                    continue
+                time.sleep(1.5 * (attempt + 1))
+                continue
+            out = _extract_json(content) if as_json else content
             os.makedirs(CACHE_DIR, exist_ok=True)
             json.dump({"model": model, "content": content}, open(path, "w", encoding="utf-8"))
             return out
@@ -129,4 +149,5 @@ def chat_many(jobs: list[tuple[str, str]], workers: int = 8, **kw) -> list:
 
 
 def spend_line() -> str:
-    return f"LLM: {SPEND['calls']} calls (${SPEND['usd']:.4f}), {SPEND['cached']} cached"
+    extra = f", {SPEND['reasoning_off_retries']} retried with reasoning off" if SPEND.get("reasoning_off_retries") else ""
+    return f"LLM: {SPEND['calls']} calls (${SPEND['usd']:.4f}), {SPEND['cached']} cached{extra}"
