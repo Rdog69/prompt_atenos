@@ -34,9 +34,9 @@ def key_numbers(w: World, drop: float, base: float) -> str:
     conf = assumption_conflicts(w)
     tiles = [
         ("1 reaction", f"breaks the proposal as drafted: the sales director answering the 2027 pay plan "
-                       f"costs {eur(drop)} of {eur(base)}.", "Structural search over every combination of reactions"),
+                       f"costs {eur(drop)} of {eur(base)}.", "Quick check over every combination of reactions"),
         (f"{eff[0] / eff[1]:.0%}", f"of {eff[1]} live worlds: the AI sales director cuts Southeast Asia effort while the "
-                                  f"pay plan stays as drafted. Once it's realigned: 0%.", "Abdo's live runs, Qwen on CSC"),
+                                  f"pay plan stays as drafted. Once it's realigned: 0%.", "400 recorded live worlds"),
         (f"{d[0]}% → {r[0]}%", f"of live runs end broken: the proposal as drafted, then with the pay plan realigned "
                               f"before signing. The US with prices held: {u[0]}%.", "50 live worlds per plan"),
         ("0", ("tariff levels keep both decisions safe: the register bets the tariff stays "
@@ -183,7 +183,8 @@ def timeline_svg(w: World) -> tuple[str, list[dict]]:
              "Brno overtime / re-sequencing before the Christmas dip": "Brno overtime and order sequence"}
     for k, d in enumerate(sorted(dated, key=lambda d: d["date"])):
         day = dt.date.fromisoformat(d["date"])
-        lab = short.get(d["decide"], d["decide"].replace("Renewal terms for ", "Renewal: "))
+        dec = d["decide"]
+        lab = short.get(dec, ("Renewal: " + dec[len("Renewal terms for "):].split()[0]) if dec.startswith("Renewal terms for ") else dec)
         lab = lab if len(lab) <= 34 else lab[:33] + "…"
         up = k % 2 == 0
         ty = ay - 58 if up else ay + 52
@@ -202,7 +203,7 @@ def timeline_svg(w: World) -> tuple[str, list[dict]]:
 def trust_row() -> str:
     tiles = [("3 of 3", "outcome directions right when the actors rehearsed the case's (synthetic) 2025 surcharge, using only data "
                         "from before it. Better than \"nothing changes\" on all three.", "/static-backtest"),
-             ("7.7 → 15-16", "of 18 problems planted in the data: a plain AI reading every file, then our analysis "
+             ("7.7 → 15-16", "of 18 problems hidden in the case data: a plain AI reading every file, then our analysis "
                             "plus a fresh-eyes pass.", ""),
              ("4 of 4", "new problems we hid in a copy of the data were found, in every run.", ""),
              ("98%", "of the numbers the AI actors cite match the data or a shown calculation (a numeric check: it doesn't verify the number is about the right customer or period).", "")]

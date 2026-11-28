@@ -36,6 +36,10 @@ UNIT = {"tariff-rate": "%", "us-duty-rate": "%", "tariffs-end-probability": "%",
 
 
 def _wrap(text: str, width: int) -> list[str]:
+    return _wrap_all(text, width)[:3]
+
+
+def _wrap_all(text: str, width: int) -> list[str]:
     words, lines, cur = text.split(), [], ""
     for wd in words:
         if len(cur) + len(wd) + (1 if cur else 0) > width:
@@ -44,7 +48,7 @@ def _wrap(text: str, width: int) -> list[str]:
         else:
             cur = f"{cur} {wd}".strip()
     lines.append(cur)
-    return lines[:3]
+    return lines
 
 
 def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str | None = None, sub: str | None = None,
@@ -52,11 +56,19 @@ def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str 
     x, w = COLS[col]
     y = TOP + row * PITCH
     chars = int((w - (30 if dot else 20)) / 6.4)
-    lines = _wrap(text, chars) + ([sub] if sub else [])
-    lh = 15
+    full = _wrap_all(text, chars)
+    fs, lh = 12.5, 15
+    if len(full) > 3 and not sub:  # long text: four smaller lines instead of cutting it mid-sentence
+        full, fs, lh = _wrap_all(text, int((w - (30 if dot else 20)) / 5.7)), 11, 12
+    cap = 4 if fs == 11 else 3
+    lines = full[:cap]
+    if len(full) > cap:
+        lines[-1] = lines[-1].rstrip(".,;:") + "…"
+    lines += [sub] if sub else []
     ty = y + NH / 2 - (len(lines) - 1) * lh / 2 + 4
     stroke = f'stroke="{RED}" stroke-dasharray="4 4" fill="#fff"' if ghost else f'stroke="#d2d2d7" fill="#fff"'
-    out = [f'<rect x="{x}" y="{y}" width="{w}" height="{NH}" rx="12" {stroke} stroke-width="1"/>']
+    out = [f'<title>{html.escape(text)}</title>',
+           f'<rect x="{x}" y="{y}" width="{w}" height="{NH}" rx="12" {stroke} stroke-width="1"/>']
     tx = x + (26 if dot else 12)
     if dot:
         out.append(f'<circle cx="{x + 14}" cy="{y + NH / 2}" r="4.5" fill="{dot}"/>')
@@ -64,9 +76,9 @@ def _node(col: str, row: float, text: str, *, bold=False, ghost=False, dot: str 
         is_sub = sub is not None and i == len(lines) - 1
         weight = "600" if bold and not is_sub else "400"
         color = GREY if is_sub else (RED if ghost else tone)
-        out.append(f'<text x="{tx}" y="{ty + i * lh:.1f}" font-size="{12 if is_sub else 12.5}" font-weight="{weight}" '
+        out.append(f'<text x="{tx}" y="{ty + i * lh:.1f}" font-size="{12 if is_sub else fs}" font-weight="{weight}" '
                    f'fill="{color}">{html.escape(ln)}</text>')
-    return "".join(out), (x, y, w, NH)
+    return "<g>" + "".join(out) + "</g>", (x, y, w, NH)
 
 
 def _edge(a, b, color=LINE, width=1.2, dash: str | None = None) -> str:

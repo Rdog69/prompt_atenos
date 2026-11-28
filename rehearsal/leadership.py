@@ -27,7 +27,7 @@ def _people(w: World) -> dict[str, dict]:
 
 def _label(p: dict) -> str:
     role = p["role"].split(" (")[0]
-    return role if p["name"] == "Demo presenter" else f"{p['name']} ({role})"
+    return f"{role} (demo presenter)" if p["name"] == "Demo presenter" else f"{p['name']} ({role})"
 
 
 def local_content_threshold(w: World, spearhead: str = "sea_aligned", tariff: str = "targeted", loss: float = 0.25) -> float | None:
