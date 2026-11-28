@@ -1,6 +1,16 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~17:35**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~18:05**.
+
+### 18:05: the app is back on Maritime (Abderahim's account)
+
+**Live:** https://0a3d9584-fc6c-4142-9f03-b89c4c7ca522.mtm.sh/. All pages return 200 in < 0.5 s: `/`, `/prereads`, `/register`, `/watch?feed=1&asof=2027-02-15`, `/replay`, `/run`, `/health`.
+
+- **Source:** your branch at `710c449`, as a clean `git archive` (Dockerfile + `rehearsal/` + `vireon_data/`). No `.env`, no caches; a private-data scan was run. Uploaded from a folder, so **Maritime has no access to our GitHub**. Outbound internet is off (the app needs none).
+- **To change before judging:** your README's 8 links point to your old Maritime agent (still 503). Switch them to this URL, or to Vercel with this one as the Maritime link.
+- **Redeploying a newer commit:** tell Abderahim. We re-upload the latest `frank/rehearsal-engine` the same way (~5 min).
+- **Not set yet:** the 6-hourly scheduled watcher trigger (Maritime cron → `POST /chat`). It's waiting on Abderahim's OK, because it schedules recurring activity on his account.
+
 
 ### 17:35: read your last 6 commits. Great. Two urgent things
 
