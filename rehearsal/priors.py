@@ -49,6 +49,23 @@ LIVE_BROKEN = {"us:hold": (6, 2, 16), "sea_aligned:hold": (18, 10, 31), "us:shar
                "sea_aligned:targeted": (74, 60, 84), "split:share": (74, 60, 84), "split:targeted": (74, 60, 84),
                "sea:targeted": (78, 65, 87), "split:surcharge": (92, 81, 97), "sea:surcharge": (94, 84, 98),
                "sea_aligned:surcharge": (94, 84, 98)}
+# Realignment timing, measured live (Abdo, abderahim: results/realign_timing.md). Haiku, plan sea:hold, the same 8
+# sampled worlds and seeds per variant, $0.46. n=8 per variant: read it as direction.
+# variant -> (worlds broken, worlds, median final value EUR, mean SEA effort by round 1..3)
+REALIGN_TIMING = {
+    "may realign mid-flight": (3, 8, 1_890_000, (0.88, 0.55, 0.89)),
+    "never realigns": (5, 8, 1_160_000, (0.88, 0.37, 0.32)),
+    "aligned from the start": (4, 8, 1_910_000, (0.89, 0.90, 0.89)),
+}
+REALIGN_TIMING_SOURCE = "measured live: Claude Haiku 5.5, 8 paired worlds per variant (Abdo, results/realign_timing.md)"
+
+
+def never_realign_cost() -> float:
+    """Share of median value lost when the CEO may never realign, vs may realign mid-flight (about 39%)."""
+    may, never = REALIGN_TIMING["may realign mid-flight"][2], REALIGN_TIMING["never realigns"][2]
+    return 1 - never / may
+
+
 # Harbor Ridge, deconfounded by run 2 (UPDATES.md table; per-cell counts not published)
 HARBOR_RESIST = {("us_budget", "no_surcharge"): 0.09, ("us_budget", "surcharge"): 0.43,
                  ("no_us_budget", "no_surcharge"): 0.46, ("no_us_budget", "surcharge"): 0.88}

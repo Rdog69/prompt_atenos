@@ -177,8 +177,10 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
     ev.append(Event("sea_regulator:local_content",
                     f"An SEA procurement regulator adopts a local-content rule (blocks {A['local_content_block']:.0%} of growth)",
                     "SEA procurement regulator", "reaction", sea_active, local_content, lambda w, st, A: 0.15,
-                    "assumption: the AI regulator's frequency differs by model (Haiku 0/39 replies, Qwen 592/600 worlds), so "
-                    "it is not measured; the effect is the registry's local_content_block. See leadership.local_content_threshold",
+                    "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a "
+                    "calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, "
+                    "results/regulator_calibration.md). The effect is the registry's local_content_block. "
+                    "See leadership.local_content_threshold",
                     {"question": "Do SEA public water tenders require local content?",
                      "look_at": "Procurement bulletins (ID, VN, TH, MY, PH)", "unit": "rule status", "cadence": "monthly",
                      "holding": "no requirement", "weakened": "consultation announced", "not_holding": "rule adopted",
@@ -374,6 +376,71 @@ def analyse_plan(w: World, A: Assumptions, events: list[Event], spearhead: str, 
             "priors": {e.eid: {"p": p[e.eid], "source": e.prior_source} for e in live}}
 
 
+# ---------------------------------------------------------------- Step 6: strengthen each plan
+# Ported from Abdo's breakplan.py --harden (branch abderahim, commit 7c961c5), adapted to our priors registry.
+def _live_p(w: World, A: Assumptions, events: list[Event], spearhead: str, tariff: str,
+            levers: tuple[str, ...]) -> dict:
+    """Events in play and their probabilities for this plan WITH these pre-agreed responses in place."""
+    st = base_state(w, spearhead, tariff, A, levers)
+    p = {e.eid: e.prior(w, st, A) for e in events if e.applies(w, st, A)}
+    return {k: v for k, v in p.items() if v > 0}
+
+
+def harden(w: World, A: Assumptions, events: list[Event], spearhead: str, tariff: str, loss: float,
+           max_k: int, samples: int = 3000, seed: int = 11) -> dict:
+    """Try every combination of pre-agreeable responses (CONTINGENCY) on the same sampled worlds (common random
+    numbers) and against the ORIGINAL plan's promise (its no-reaction value minus `loss`). Returns each combination's
+    distance to failure, share of worlds broken and cost if nothing goes wrong, plus the recommended one."""
+    import random
+    by_id = {e.eid: e for e in events}
+    v0 = value_with(w, spearhead, tariff, A, ())
+    floor = v0 - loss * abs(v0)
+    rng = random.Random(seed)
+    draws = [{e.eid: rng.random() for e in events} for _ in range(samples)]  # same worlds for every combination
+    rows = []
+    for r in range(len(CONTINGENCY) + 1):
+        for combo in itertools.combinations(CONTINGENCY, r):
+            p = _live_p(w, A, events, spearhead, tariff, combo)
+            live = [by_id[k] for k in p]
+            v_nothing = value_with(w, spearhead, tariff, A, (), combo)
+            broken = sum(1 for u in draws
+                         if value_with(w, spearhead, tariff, A, tuple(e for e in live if u[e.eid] < p[e.eid]), combo) < floor)
+            dist = None
+            for k in range(1, max_k + 1):
+                if any(value_with(w, spearhead, tariff, A, c, combo) < floor for c in itertools.combinations(live, k)):
+                    dist = k
+                    break
+            rows.append({"levers": list(combo), "distance": dist, "broken": broken / samples,
+                         "cost_if_nothing_happens": v0 - v_nothing})
+    base = next(x for x in rows if not x["levers"])
+    # recommended: fewest broken worlds; ties -> cheaper, then fewer levers
+    best = min(rows, key=lambda x: (round(x["broken"], 3), x["cost_if_nothing_happens"], len(x["levers"])))
+    # marginal value of each response on its own
+    single = {x["levers"][0]: base["broken"] - x["broken"] for x in rows if len(x["levers"]) == 1}
+    return {"plan": f"{spearhead}:{tariff}", "promise": floor, "as_drafted": base, "strengthened": best,
+            "each_response_alone": single, "all": rows}
+
+
+def harden_md(hs: list[dict], max_k: int) -> str:
+    dist = lambda d: f"> {max_k}" if d is None else str(d)
+    L = ["", "## Step 6: the strongest version of each plan", "",
+         "Every combination of responses that can be agreed in advance (realign the pay plan, hold €1M as a US "
+         "option, pre-approve Brno overtime) was tried on the same sampled worlds. 'Broken' = below the *original* "
+         "plan's promise (no-reaction value minus the loss threshold). Cost = value given up if nothing goes wrong "
+         "(negative = it gains value anyway).", "",
+         "Percentages are structural (fast search): use them to rank responses, not as forecasts.", "",
+         "| Plan | As drafted: distance / broken | Strengthened with | Distance / broken | Cost if nothing happens |",
+         "|---|---|---|---|---|"]
+    for h in sorted(hs, key=lambda h: h["strengthened"]["broken"]):
+        a, b = h["as_drafted"], h["strengthened"]
+        names = " + ".join(LEVERS[l][0].split(" (")[0] for l in b["levers"]) or "nothing better found"
+        cost = b["cost_if_nothing_happens"]
+        cost_s = "none" if abs(cost) < 1_000 else (f"{eur(cost)}" if cost > 0 else f"gains {eur(-cost)}")
+        L.append(f"| `{h['plan']}` | {dist(a['distance'])} / {a['broken']:.0%} | {names} | "
+                 f"**{dist(b['distance'])} / {b['broken']:.0%}** | {cost_s} |")
+    return "\n".join(L) + "\n"
+
+
 # ---------------------------------------------------------------- outputs
 def instruments_rows(results: list[dict], events: list[Event]) -> tuple[list[dict], list[dict]]:
     """Signposts for every event that appears in a top breaking set, in Atenos's instruments.csv /
@@ -459,6 +526,7 @@ def main() -> None:
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--set", nargs="*", default=[], help="override assumptions key=value")
     ap.add_argument("--out", help="directory for report.md, breakplan.json, instruments/assumptions csv")
+    ap.add_argument("--harden", action="store_true", help="Step 6: find the strongest version of each plan (Abdo)")
     a = ap.parse_args()
 
     A = Assumptions.parse(a.set)
@@ -468,13 +536,17 @@ def main() -> None:
              [(s, t) for s in SPEARHEAD_MOVES for t in TARIFF_MOVES])
     results = [analyse_plan(w, A, events, s, t, a.loss, a.max_k, a.top) for s, t in plans]
     md = report_md(results, A, a.loss)
+    hardened = [harden(w, A, events, s_, t_, a.loss, a.max_k) for s_, t_ in plans] if a.harden else []
+    if hardened:
+        md += harden_md(hardened, a.max_k)
     print(md)
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, "report.md"), "w", encoding="utf-8") as f:
             f.write(md)
         with open(os.path.join(a.out, "breakplan.json"), "w", encoding="utf-8") as f:
-            json.dump({"loss": a.loss, "assumptions_changed": A.changed(), "results": results}, f, indent=1, default=str)
+            json.dump({"loss": a.loss, "assumptions_changed": A.changed(), "results": results,
+                       "strengthened": hardened}, f, indent=1, default=str)
         inst, assm = instruments_rows(results, events)
         write_csv(os.path.join(a.out, "instruments_generated.csv"), inst)
         write_csv(os.path.join(a.out, "assumptions_generated.csv"), assm)

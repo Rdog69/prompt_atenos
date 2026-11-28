@@ -324,6 +324,47 @@ def distance_sensitivity(w: World) -> None:
         check(f"proposal distance {want} when effort falls to {eff:.0%}", got == want, str(got))
 
 
+def abdo_ports(w: World) -> None:
+    """Ported from Abdo: precomputed Step 6, the TKDN consultation trigger, realign timing, --harden."""
+    import precompute, priors as PR
+    from assumptions import Assumptions
+    from econ import State
+    from engine import apply_shock, SURPRISES, SHOCK_LIBRARY
+    print("== Abdo ports: precomputed Step 6, TKDN trigger, realign timing, harden")
+    pre = precompute.load()
+    check("precomputed Step 6 file exists", pre is not None)
+    check("precomputed Step 6 rows match the model (rerun precompute.py if not)",
+          pre is not None and pre["options"] == precompute.options_rows(w))
+    st = State(spearhead="sea", tariff="hold")
+    apply_shock(st, "sea-local-content-consultation", Assumptions())
+    check("TKDN consultation shock opens a consultation", st.sea_consultation)
+    check("TKDN shock is public, in the library last", SURPRISES["sea-local-content-consultation"]["public"]
+          and list(SHOCK_LIBRARY)[-1] == "sea-local-content-consultation")
+    check("never realigning costs ~39% of median value (Abdo, live)", abs(PR.never_realign_cost() - 0.386) < 0.005)
+    h = {x["plan"]: x for x in pre["strengthened"]} if pre else {}
+    check("harden: realigning is what strengthens the proposal", h.get("sea:hold", {}).get("strengthened", {}).get("levers") == ["realign"])
+    check("harden: the US reserve and overtime are never part of the strongest version of a plan",
+          all(not set(x["strengthened"]["levers"]) - {"realign"} for x in h.values()))
+    check("harden: the US reserve makes every realigned SEA plan more fragile",
+          all(x["each_response_alone"]["us_reserve"] < 0 for p, x in h.items() if p.startswith("sea_aligned")))
+
+
+def duty_from_ship_date(w: World) -> None:
+    """Astra #3: duty follows the date an order can actually ship, including Brno's finish date."""
+    from assumptions import Assumptions
+    from econ import State, duty_rate, effective_ship_date, ship_finish
+    print("== Duty follows the feasible ship date")
+    A = Assumptions()
+    st = State(spearhead="sea", tariff="hold", brno_hours=120.0, revealed=["tariff-deal"])
+    fin = ship_finish(w, st, A)
+    slips = [o for o in w.orders if o.ship_date < dt.date(2027, 2, 1) <= fin.get(o.order_id, o.ship_date)]
+    check("at 120 h/week some orders due before 1 Feb finish after it", bool(slips), str(len(slips)))
+    o = slips[0] if slips else w.orders[0]
+    check("such an order ships when Brno finishes it", effective_ship_date(o, st, fin) == fin.get(o.order_id))
+    check("so it pays the post-deal duty", duty_rate(o, st, A, fin) == A["tariff_deal_duty"])
+    check("without the schedule it would pay 15%", duty_rate(o, st, A) == 0.15)
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
@@ -338,4 +379,6 @@ if __name__ == "__main__":
     us_assembly_option(world)
     time_and_previews(world)
     distance_sensitivity(world)
+    abdo_ports(world)
+    duty_from_ship_date(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

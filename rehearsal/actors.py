@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from assumptions import Assumptions
-from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, shipped_customers, surcharge_for
+from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, ship_finish, shipped_customers, surcharge_for
 from world import World, brno_feasibility, brno_other_orders, eur, price_losses_by_line, tariff_decision_timing, \
     us_service_capacity
 
@@ -111,7 +111,8 @@ def customer_actor(o) -> Actor:
 
     def context(w, st, A, base):
         peers = [m for m in st.public_moves if m["segment"] == o.segment or m["big_account"]]
-        return base | {"your_surcharge_share_of_list": round(surcharge_for(o, st, A), 3), "your_surcharge_eur": round(surcharge_for(o, st, A) * o.list_value),
+        sur = surcharge_for(o, st, A, ship_finish(w, st, A))  # the same ship date finance uses
+        return base | {"your_surcharge_share_of_list": round(sur, 3), "your_surcharge_eur": round(sur * o.list_value),
                        "your_order_status": "shipped (delivered; it can no longer be cancelled or delayed)"
                        if cid in shipped_customers(w, st, A) else o.status, "already_cancelled": cid in st.cancelled,
                        "harbor_ridge_this_round": st.log_harbor,

@@ -70,21 +70,25 @@ class State:
 
 
 # ---------------------------------------------------------------- tariff side
-def effective_ship_date(o, st: State) -> dt.date:
-    """Planned ship date plus any delay the customer asked for (delays are in weeks, as in schedule_brno)."""
-    return o.ship_date + dt.timedelta(weeks=max(0, st.delays.get(o.customer_id, 0)))
+def effective_ship_date(o, st: State, finish: dict | None = None) -> dt.date:
+    """When the order actually ships: the planned date plus any delay the customer asked for (weeks, as in
+    schedule_brno), or later if Brno can't finish it by then. `finish` maps order_id -> Brno finish date
+    (ship_finish()); without it only customer delays count."""
+    due = o.ship_date + dt.timedelta(weeks=max(0, st.delays.get(o.customer_id, 0)))
+    done = (finish or {}).get(o.order_id)
+    return max(due, done) if done else due
 
 
-def duty_rate(o, st: State, A: Assumptions) -> float:
-    if st.tariffs_ended() and effective_ship_date(o, st) >= dt.date(2027, 2, 1):
+def duty_rate(o, st: State, A: Assumptions, finish: dict | None = None) -> float:
+    if st.tariffs_ended() and effective_ship_date(o, st, finish) >= dt.date(2027, 2, 1):
         return A["tariff_deal_duty"]
     return 0.15
 
 
-def surcharge_for(o, st: State, A: Assumptions) -> float:
+def surcharge_for(o, st: State, A: Assumptions, finish: dict | None = None) -> float:
     base = {"hold": 0.0, "surcharge": A["surcharge_full"], "share": A["surcharge_share"],
             "targeted": 0.0 if o.protection else A["surcharge_full"], "us_assembly": 0.0}[st.tariff]
-    cap = max(0.0, duty_rate(o, st, A) - 0.05)  # a tariff surcharge only passes through duty above the old 5%
+    cap = max(0.0, duty_rate(o, st, A, finish) - 0.05)  # a tariff surcharge only passes through duty above the old 5%
     return min(base, cap) * (1 - st.concession.get(o.customer_id, 0.0))
 
 
@@ -100,18 +104,25 @@ def us_extra_cost(o, A: Assumptions) -> float:
     return o.hours * A["us_hours_factor"] * A["us_hour_premium_eur"] + o.cogs * A["kit_logistics_share"]
 
 
-def tariff_pnl(w: World, st: State, A: Assumptions) -> dict:
+def ship_finish(w: World, st: State, A: Assumptions) -> dict:
+    """order_id -> the date Brno finishes it, on the capacity timeline (orders moved to a US cell are not in it).
+    Past production is fixed by the timeline, so duty on orders already shipped doesn't change later."""
+    return {s["order"]: s["finish"] for s in capacity_check(w, st, A)["schedule"]}
+
+
+def tariff_pnl(w: World, st: State, A: Assumptions, finish: dict | None = None) -> dict:
     margin = 0.0
     moved = us_movable(w, st, A)
+    finish = ship_finish(w, st, A) if finish is None else finish
     for o in w.orders:
         if o.customer_id in st.cancelled:
             continue
         if o.order_id in moved:  # assembled in the US: duty only on the imported share, extra US cost
             margin += (o.net_revenue - o.cogs - us_extra_cost(o, A)
-                       - duty_rate(o, st, A) * (1 - A["us_value_add_share"]) * o.list_value)
+                       - duty_rate(o, st, A, finish) * (1 - A["us_value_add_share"]) * o.list_value)
             continue
-        paid = surcharge_for(o, st, A) * st.shares.get(o.customer_id, 1.0)
-        margin += o.margin(duty_rate(o, st, A), surcharge=paid * (1 - A["surcharge_commission"]))
+        paid = surcharge_for(o, st, A, finish) * st.shares.get(o.customer_id, 1.0)
+        margin += o.margin(duty_rate(o, st, A, finish), surcharge=paid * (1 - A["surcharge_commission"]))
     ot = st.overtime_hours * st.overtime_cost * 17.6
     lost_service = sum(o.service_contract_value for o in w.orders if o.customer_id in st.service_dropped)
     return {"equipment_margin": margin, "overtime_cost": ot,
@@ -210,7 +221,8 @@ def us_assembly_pnl(w: World, st: State, A: Assumptions) -> dict:
 
 
 def evaluate(w: World, st: State, A: Assumptions) -> dict:
-    t, s, c = tariff_pnl(w, st, A), spearhead_value(w, st, A), capacity_check(w, st, A)
+    c = capacity_check(w, st, A)
+    t, s = tariff_pnl(w, st, A, {x["order"]: x["finish"] for x in c["schedule"]}), spearhead_value(w, st, A)
     setup = A["us_assembly_setup_eur"] if st.tariff == "us_assembly" else 0.0  # moved orders are priced in tariff_pnl
     value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"] - setup
     return {"value": value, "tariff": t, "spearhead": s, "capacity": c,

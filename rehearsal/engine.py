@@ -14,7 +14,7 @@ import sys
 import grounding
 from actors import Actor, build_actors, common_context, dumps, system_prompt
 from assumptions import Assumptions
-from econ import ALLOC, SPEARHEAD_MOVES, TARIFF_MOVES, State, capacity_check, evaluate, surcharge_for
+from econ import ALLOC, SPEARHEAD_MOVES, TARIFF_MOVES, State, capacity_check, evaluate, ship_finish, surcharge_for
 from llm import LLMError, chat_many
 from world import TODAY, World, eur
 
@@ -44,6 +44,13 @@ SURPRISES = {
                          "text": "The regional SEA rival hires away two experienced Vireon sellers in Singapore."},
     "tallgrass-price-cut": {"public": True, "source": "scenario (assumption)",
                             "text": "Tallgrass Pump Works cuts US list prices by 5% on separators and dosing pumps."},
+    # trigger text from Abdo's regulator calibration (abderahim: rehearsal/experiments.py TRIGGER,
+    # results/regulator_calibration.md): with it both models act 10/10, without a trigger 0/10
+    "sea-local-content-consultation": {
+        "public": True, "source": "scenario (trigger from Abdo's regulator calibration; probability is an assumption)",
+        "text": "Indonesia's Ministry of Public Works opens a public consultation on raising TKDN domestic-content thresholds "
+                "for imported water-treatment pumps in utility tenders, after foreign suppliers won 6 of the last 10 large "
+                "utility tenders."},
 }
 DEFAULT_SCHEDULE = {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}
 
@@ -55,6 +62,7 @@ SHOCK_LIBRARY = {
     "harbor-rival-line": (3, 0.20, "assumption"),
     "sea-hire-poached": (3, 0.25, "assumption"),
     "tallgrass-price-cut": (2, 0.20, "assumption"),
+    "sea-local-content-consultation": (2, 0.15, "assumption (same 15% as breakplan's regulator event)"),  # last: keeps earlier draws
 }
 
 
@@ -76,6 +84,8 @@ def apply_shock(st: State, name: str, A: Assumptions) -> None:
         st.brno_hours = max(0.0, st.brno_hours - A["fitter_loss_hours"])
     elif name == "tallgrass-price-cut":
         st.us_rival = "price_cut"
+    elif name == "sea-local-content-consultation":
+        st.sea_consultation = True  # a ministry consultation is open, so a binding rule becomes possible next round
 
 
 def parse_schedule(s: str | None) -> dict[int, list[str]]:
@@ -99,13 +109,14 @@ def actor_ctx(a: Actor, w: World, st: State, A: Assumptions, base: dict) -> dict
         ctx |= {"vireon_promised_you_earlier_delivery": cid in st.promised,
                 "vireon_promise_broken": order.order_id in broken}
     elif a.actor_id == "harbor_ridge":
+        fin = ship_finish(w, st, A)  # the same ship dates finance prices duty on
         ctx |= {"open_orders": [{"customer_id": o.customer_id, "customer": o.customer, "ship_date": o.ship_date.isoformat(),
                                  "status": o.status, "price_protection_requested": o.protection,
-                                 "surcharge_share_of_list": round(surcharge_for(o, st, A), 3),
-                                 "surcharge_eur": round(surcharge_for(o, st, A) * o.list_value),
+                                 "surcharge_share_of_list": round(surcharge_for(o, st, A, fin), 3),
+                                 "surcharge_eur": round(surcharge_for(o, st, A, fin) * o.list_value),
                                  "list_value_eur": o.list_value,
                                  "cancelled": o.customer_id in st.cancelled} for o in w.orders],
-                "total_surcharge_eur_on_open_orders": round(sum(surcharge_for(o, st, A) * o.list_value for o in w.orders
+                "total_surcharge_eur_on_open_orders": round(sum(surcharge_for(o, st, A, fin) * o.list_value for o in w.orders
                                                                  if o.customer_id not in st.cancelled)),
                 "scheduled_protection_customers": [o.customer_id for o in w.orders if o.protection and o.status == "scheduled"
                                                    and o.customer_id not in st.cancelled],

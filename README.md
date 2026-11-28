@@ -39,7 +39,7 @@ At the end you see which plans break, how easily, and what to agree today so you
 ## The 3-minute demo
 
 1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the war-room brief.**
-   - The proposal as drafted breaks on 1 event; realigned, it needs 3.
+   - The proposal as drafted breaks on 1 event; realigned, it needs 3 (at the 25% break line: 1 at 15%, more than 4 at 35%).
    - Below that come the decision points by date. The first is the tariff response, due before the first order ships on 30 Nov.
    - Then the opportunities, and the tripwires already firing today.
 2. **0:45, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
@@ -249,6 +249,10 @@ The case's third tariff option, bringing US final assembly forward, is modelled 
 The targeted surcharge earns about €0.4M more if nothing goes wrong, but it breaks far more often. Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget), and a surcharge multiplies cancellations about nine times (1% of customers cancel when not surcharged, 9 to 11% when surcharged).
 
 Abdo's replay of his 800 recorded worlds with the regulator switched off gives the same order in the live engine, where customers react to each other and the AI CEO responds: the drafted SEA plan breaks in 32% of worlds even though the AI CEO usually realigns the pay plan mid-way, against 18% when it is realigned before signing, and 6% for the US with prices held. Realigning before the plan is signed beats fixing it after the effort has dropped.
+
+Abdo also measured what happens if nobody realigns (Haiku, the same 8 worlds per variant, $0.46, `results/realign_timing.md` on his branch). If the AI CEO may never realign, SEA effort falls to 0.32 by round 3, 5 of 8 worlds break, and the median value drops 39% (€1.89M to €1.16M). With n=8 per variant this is a direction, not a rate.
+
+Trying every combination of responses that can be agreed in advance (`breakplan.py --harden`, ported from Abdo) gives the same answer: realigning the pay plan takes the drafted SEA plan from 92% to 6% of sampled worlds broken, and it is the only response in the strongest version of any plan. Holding €1M as a US option helps the unaligned plan a little on its own (92% to 71%), but it makes every realigned SEA plan more fragile; Brno overtime never helps. These percentages are structural, so use them to rank responses.
 
 A local-content rule in SEA would have to block 46% of SEA growth or more to break the realigned plan on its own (40% with US prices held); the split never breaks on it. No data covers that share, so the dashboard asks leadership to check it before committing.
 

@@ -1,0 +1,1905 @@
+{
+ "loss": 0.25,
+ "max_k": 4,
+ "options": [
+  {
+   "label": "Proposal as drafted: €6M SEA + hold US prices",
+   "plan": "sea:hold",
+   "spearhead": "Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal).",
+   "tariff": "Hold US list prices and absorb the 15% duty in the margin.",
+   "expected_value": 2361994.9280000003,
+   "break_floor": 1771496.1960000002,
+   "events_in_play": 12,
+   "distance_to_failure": 1,
+   "minimal_breaking_sets": 6,
+   "share_of_sampled_worlds_broken": 0.9345,
+   "top_sets": [
+    {
+     "events": [
+      "sales:sea_effort_cut"
+     ],
+     "labels": [
+      "Sales director quietly prioritises US bookings (SEA effort 33%)"
+     ],
+     "value": 1355618.1262400001,
+     "drop": 1006376.8017600002,
+     "plausibility": 0.89,
+     "hedges": [
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 2361994.9280000003,
+       "loss_prevented": 1006376.8017600002,
+       "keeps_plan_intact": true,
+       "premium_if_nothing_happens": 0.0
+      },
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1273005.1052,
+       "loss_prevented": 167729.46695999987,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sales:sea_effort_cut"
+    },
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1695458.0537,
+     "drop": 666536.8743000003,
+     "plausibility": 0.41850000000000004,
+     "hedges": [
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 1798724.33,
+       "loss_prevented": 103266.27630000003,
+       "keeps_plan_intact": true,
+       "premium_if_nothing_happens": 0.0
+      },
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1556205.0447500001,
+       "loss_prevented": 111089.47904999997,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_team:hires_fail"
+    },
+    {
+     "events": [
+      "sea_rival:service_push",
+      "sea_team:hires_fail",
+      "shock:sea-hire-poached"
+     ],
+     "labels": [
+      "SEA rival expands service from its Ho Chi Minh City centre",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)",
+      "SEA rival poaches two Singapore sellers"
+     ],
+     "value": 1700464.9034600002,
+     "drop": 661530.0245400001,
+     "plausibility": 0.14802500000000002,
+     "hedges": [
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 1817500.0166000002,
+       "loss_prevented": 117035.11314000003,
+       "keeps_plan_intact": true,
+       "premium_if_nothing_happens": 0.0
+      },
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1560377.4195500002,
+       "loss_prevented": 110255.00408999994,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_team:hires_fail"
+    }
+   ],
+   "no_regret_levers": [
+    {
+     "lever": "realign",
+     "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+     "gain_if_nothing_happens": 0.0
+    }
+   ],
+   "dominated_by": [
+    {
+     "lever": "tariff_targeted",
+     "change": "Switch the tariff response to 'targeted' (honour the 4 protection requests)",
+     "gain_if_nothing_happens": 394900.0
+    }
+   ],
+   "priors": {
+    "harbor:resist": {
+     "p": 0.46,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.15,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.695,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "sea_rival:price_cut": {
+     "p": 0.45,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 270/600 = 45%"
+    },
+    "sea_rival:service_push": {
+     "p": 0.6366666666666667,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 382/600 = 64% (data: the rival opened a service centre in Ho Chi Minh City, events_log 2026-02)"
+    },
+    "sea_regulator:local_content": {
+     "p": 0.15,
+     "source": "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, results/regulator_calibration.md). The effect is the registry's local_content_block. See leadership.local_content_threshold"
+    },
+    "sales:sea_effort_cut": {
+     "p": 0.89,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 356/400 = 89%; aligned 0/355 = 0%; Haiku: 2 of 2 unaligned announcements. Severity from our Haiku runs (0.30-0.35; Qwen 0.20). 60% of its 2027 bonus is US bookings (incentive_plan_2027.csv)"
+    },
+    "sea_team:hires_fail": {
+     "p": 0.93,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 373/400 = 93%; aligned 106/355 = 30%. Severity: Haiku 0.38 as drafted (Qwen 0.30); Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:sea-hire-poached": {
+     "p": 0.25,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + hold US prices",
+   "plan": "sea_aligned:hold",
+   "spearhead": "Southeast Asia, and realign the 2027 incentive plan so SEA bookings count for bonuses and share awards.",
+   "tariff": "Hold US list prices and absorb the 15% duty in the margin.",
+   "expected_value": 2361994.9280000003,
+   "break_floor": 1771496.1960000002,
+   "events_in_play": 11,
+   "distance_to_failure": 3,
+   "minimal_breaking_sets": 4,
+   "share_of_sampled_worlds_broken": 0.05775,
+   "top_sets": [
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_team:hires_fail",
+      "shock:sea-hire-poached"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)",
+      "SEA rival poaches two Singapore sellers"
+     ],
+     "value": 1704845.8969999999,
+     "drop": 657149.0310000004,
+     "plausibility": 0.033591549295774646,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1564028.2475,
+       "loss_prevented": 109524.83850000007,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    },
+    {
+     "events": [
+      "sea_rival:service_push",
+      "sea_regulator:local_content",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA rival expands service from its Ho Chi Minh City centre",
+      "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1764302.2379000003,
+     "drop": 597692.6901,
+     "plausibility": 0.02851549295774648,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1613575.19825,
+       "loss_prevented": 99615.4483499995,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:service_push"
+    },
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_regulator:local_content",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1657906.6805000002,
+     "drop": 704088.2475,
+     "plausibility": 0.02015492957746479,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1524912.2337500001,
+       "loss_prevented": 117348.04124999978,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [
+    {
+     "lever": "tariff_targeted",
+     "change": "Switch the tariff response to 'targeted' (honour the 4 protection requests)",
+     "gain_if_nothing_happens": 394900.0
+    }
+   ],
+   "priors": {
+    "harbor:resist": {
+     "p": 0.46,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.15,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.695,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "sea_rival:price_cut": {
+     "p": 0.45,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 270/600 = 45%"
+    },
+    "sea_rival:service_push": {
+     "p": 0.6366666666666667,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 382/600 = 64% (data: the rival opened a service centre in Ho Chi Minh City, events_log 2026-02)"
+    },
+    "sea_regulator:local_content": {
+     "p": 0.15,
+     "source": "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, results/regulator_calibration.md). The effect is the registry's local_content_block. See leadership.local_content_threshold"
+    },
+    "sea_team:hires_fail": {
+     "p": 0.29859154929577464,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 373/400 = 93%; aligned 106/355 = 30%. Severity: Haiku 0.38 as drafted (Qwen 0.30); Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:sea-hire-poached": {
+     "p": 0.25,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + targeted surcharge (honour the 4 protection requests)",
+   "plan": "sea_aligned:targeted",
+   "spearhead": "Southeast Asia, and realign the 2027 incentive plan so SEA bookings count for bonuses and share awards.",
+   "tariff": "Honour the 4 price-protection requests; surcharge the other 7.",
+   "expected_value": 2756894.9280000003,
+   "break_floor": 2067671.1960000002,
+   "events_in_play": 21,
+   "distance_to_failure": 3,
+   "minimal_breaking_sets": 479,
+   "share_of_sampled_worlds_broken": 0.21525,
+   "top_sets": [
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_regulator:local_content",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 2052806.6805000002,
+     "drop": 704088.2475,
+     "plausibility": 0.02015492957746479,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1919812.2337500001,
+       "loss_prevented": 117348.04124999978,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    },
+    {
+     "events": [
+      "service:C0058",
+      "sea_rival:price_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "Jessamine Bend Municipal Water District lets its service contract lapse (€100k/yr)",
+      "SEA regional rival starts a price war",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 2057724.33,
+     "drop": 699170.5980000002,
+     "plausibility": 0.013820523138832997,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1901260.275,
+       "loss_prevented": 93878.43299999973,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    },
+    {
+     "events": [
+      "service:C0054",
+      "sea_rival:price_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "Hollinwick Produce Packers lets its service contract lapse (€144k/yr)",
+      "SEA regional rival starts a price war",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1997928.33,
+     "drop": 758966.5980000002,
+     "plausibility": 0.013820523138832997,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1841464.275,
+       "loss_prevented": 93878.43299999973,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [],
+   "priors": {
+    "cancel:C0058": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0058": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0054": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0054": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0014": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0014": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0099": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0102": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0082": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0083": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "harbor:resist": {
+     "p": 0.88,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.26666666666666666,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.9783333333333334,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "sea_rival:price_cut": {
+     "p": 0.45,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 270/600 = 45%"
+    },
+    "sea_rival:service_push": {
+     "p": 0.6366666666666667,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 382/600 = 64% (data: the rival opened a service centre in Ho Chi Minh City, events_log 2026-02)"
+    },
+    "sea_regulator:local_content": {
+     "p": 0.15,
+     "source": "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, results/regulator_calibration.md). The effect is the registry's local_content_block. See leadership.local_content_threshold"
+    },
+    "sea_team:hires_fail": {
+     "p": 0.29859154929577464,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 373/400 = 93%; aligned 106/355 = 30%. Severity: Haiku 0.38 as drafted (Qwen 0.30); Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:sea-hire-poached": {
+     "p": 0.25,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€3M SEA / €3M US + targeted surcharge",
+   "plan": "split:targeted",
+   "spearhead": "Split the budget €3M Southeast Asia / €3M US.",
+   "tariff": "Honour the 4 price-protection requests; surcharge the other 7.",
+   "expected_value": 2741841.8880000003,
+   "break_floor": 2056381.4160000002,
+   "events_in_play": 23,
+   "distance_to_failure": 2,
+   "minimal_breaking_sets": 164,
+   "share_of_sampled_worlds_broken": 0.964,
+   "top_sets": [
+    {
+     "events": [
+      "tallgrass:service_push",
+      "sales:us_effort_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "Tallgrass courts Vireon accounts on lead time and service",
+      "Split budget half-executed: the sales director runs the US half at 35% effort",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 2030804.4269400002,
+     "drop": 711037.4610600001,
+     "plausibility": 0.85980825,
+     "hedges": [
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 2099648.61114,
+       "loss_prevented": 68844.18420000002,
+       "keeps_plan_intact": true,
+       "premium_if_nothing_happens": 0.0
+      },
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1845133.74834,
+       "loss_prevented": 64671.80939999968,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "tallgrass:service_push"
+    },
+    {
+     "events": [
+      "sales:us_effort_cut",
+      "sales:sea_effort_cut"
+     ],
+     "labels": [
+      "Split budget half-executed: the sales director runs the US half at 35% effort",
+      "Sales director quietly prioritises US bookings (SEA effort 33%)"
+     ],
+     "value": 1760270.11152,
+     "drop": 981571.7764800002,
+     "plausibility": 0.84105,
+     "hedges": [
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 2263458.5124000004,
+       "loss_prevented": 503188.4008800003,
+       "keeps_plan_intact": true,
+       "premium_if_nothing_happens": 0.0
+      },
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1677657.09048,
+       "loss_prevented": 167729.46695999987,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      }
+     ],
+     "first_signal": "sales:us_effort_cut"
+    },
+    {
+     "events": [
+      "sea_rival:service_push",
+      "sales:us_effort_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA rival expands service from its Ho Chi Minh City centre",
+      "Split budget half-executed: the sales director runs the US half at 35% effort",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1985891.27883,
+     "drop": 755950.6091700003,
+     "plausibility": 0.5595345,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1828071.2020200002,
+       "loss_prevented": 92522.41119000013,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.4879999999
+      },
+      {
+       "lever": "realign",
+       "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+       "value_if_it_happens": 2044408.8354000002,
+       "loss_prevented": 58517.55657000025,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 0.0
+      }
+     ],
+     "first_signal": "sales:us_effort_cut"
+    }
+   ],
+   "no_regret_levers": [
+    {
+     "lever": "realign",
+     "response": "Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",
+     "gain_if_nothing_happens": 0.0
+    }
+   ],
+   "dominated_by": [],
+   "priors": {
+    "cancel:C0058": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0058": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0054": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0054": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0014": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0014": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0099": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0102": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0082": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0083": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "harbor:resist": {
+     "p": 0.43,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.26666666666666666,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.9783333333333334,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "sea_rival:price_cut": {
+     "p": 0.45,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 270/600 = 45%"
+    },
+    "sea_rival:service_push": {
+     "p": 0.6366666666666667,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 382/600 = 64% (data: the rival opened a service centre in Ho Chi Minh City, events_log 2026-02)"
+    },
+    "sea_regulator:local_content": {
+     "p": 0.15,
+     "source": "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, results/regulator_calibration.md). The effect is the registry's local_content_block. See leadership.local_content_threshold"
+    },
+    "sales:us_effort_cut": {
+     "p": 0.945,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): split 189/200 = 94% (Qwen; not checked on Haiku). The brief's 'sales teams' example"
+    },
+    "sales:sea_effort_cut": {
+     "p": 0.89,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 356/400 = 89%; aligned 0/355 = 0%; Haiku: 2 of 2 unaligned announcements. Severity from our Haiku runs (0.30-0.35; Qwen 0.20). 60% of its 2027 bonus is US bookings (incentive_plan_2027.csv)"
+    },
+    "sea_team:hires_fail": {
+     "p": 0.93,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 373/400 = 93%; aligned 106/355 = 30%. Severity: Haiku 0.38 as drafted (Qwen 0.30); Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:sea-hire-poached": {
+     "p": 0.25,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + bring US final assembly forward",
+   "plan": "sea_aligned:us_assembly",
+   "spearhead": "Southeast Asia, and realign the 2027 incentive plan so SEA bookings count for bonuses and share awards.",
+   "tariff": "Hold US list prices; open a US final-assembly cell (partner or 3PL site, ~10 weeks) and move the scheduled orders that ship late enough to it.",
+   "expected_value": 1940719.1480000005,
+   "break_floor": 1455539.3610000005,
+   "events_in_play": 11,
+   "distance_to_failure": 2,
+   "minimal_breaking_sets": 6,
+   "share_of_sampled_worlds_broken": 0.168,
+   "top_sets": [
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_team:hires_fail"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+     ],
+     "value": 1377448.5500000003,
+     "drop": 563270.5980000002,
+     "plausibility": 0.13436619718309858,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1220984.495,
+       "loss_prevented": 93878.4330000002,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.48800000036
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    },
+    {
+     "events": [
+      "sea_rival:price_cut",
+      "sea_regulator:local_content"
+     ],
+     "labels": [
+      "SEA regional rival starts a price war",
+      "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)"
+     ],
+     "value": 1396224.2366000004,
+     "drop": 544494.9114000001,
+     "plausibility": 0.0675,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1236630.9005000005,
+       "loss_prevented": 90749.1519000004,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.48800000036
+      }
+     ],
+     "first_signal": "sea_rival:price_cut"
+    },
+    {
+     "events": [
+      "sea_rival:service_push",
+      "sea_team:hires_fail",
+      "shock:sea-hire-poached"
+     ],
+     "labels": [
+      "SEA rival expands service from its Ho Chi Minh City centre",
+      "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)",
+      "SEA rival poaches two Singapore sellers"
+     ],
+     "value": 1396224.2366000002,
+     "drop": 544494.9114000003,
+     "plausibility": 0.04752582159624413,
+     "hedges": [
+      {
+       "lever": "us_reserve",
+       "response": "Hold €1M of the budget as a US option, released only if tariffs end",
+       "value_if_it_happens": 1236630.9005,
+       "loss_prevented": 90749.15190000017,
+       "keeps_plan_intact": false,
+       "premium_if_nothing_happens": 250342.48800000036
+      }
+     ],
+     "first_signal": "sea_rival:service_push"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [
+    {
+     "lever": "tariff_hold",
+     "change": "Switch the tariff response to 'hold'",
+     "gain_if_nothing_happens": 421275.7799999998
+    },
+    {
+     "lever": "tariff_targeted",
+     "change": "Switch the tariff response to 'targeted' (honour the 4 protection requests)",
+     "gain_if_nothing_happens": 816175.7799999998
+    }
+   ],
+   "priors": {
+    "harbor:resist": {
+     "p": 0.46,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.15,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.695,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "sea_rival:price_cut": {
+     "p": 0.45,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 270/600 = 45%"
+    },
+    "sea_rival:service_push": {
+     "p": 0.6366666666666667,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): sea budget 382/600 = 64% (data: the rival opened a service centre in Ho Chi Minh City, events_log 2026-02)"
+    },
+    "sea_regulator:local_content": {
+     "p": 0.15,
+     "source": "assumption: 15% is the chance of a trigger. The AI regulator acts on a trigger, not by default: with a calibrated brief both Qwen and Haiku acted 0/10 without one and 10/10 with a TKDN consultation (Abdo, results/regulator_calibration.md). The effect is the registry's local_content_block. See leadership.local_content_threshold"
+    },
+    "sea_team:hires_fail": {
+     "p": 0.29859154929577464,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): misaligned 373/400 = 93%; aligned 106/355 = 30%. Severity: Haiku 0.38 as drafted (Qwen 0.30); Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:sea-hire-poached": {
+     "p": 0.25,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M US + hold US prices",
+   "plan": "us:hold",
+   "spearhead": "Put the full €6M into the US instead.",
+   "tariff": "Hold US list prices and absorb the 15% duty in the margin.",
+   "expected_value": 2331888.848,
+   "break_floor": 1748916.6360000002,
+   "events_in_play": 6,
+   "distance_to_failure": 2,
+   "minimal_breaking_sets": 2,
+   "share_of_sampled_worlds_broken": 0.03375,
+   "top_sets": [
+    {
+     "events": [
+      "tallgrass:price_cut",
+      "shock:harbor-rival-line"
+     ],
+     "labels": [
+      "Tallgrass cuts US list prices ~5%",
+      "Harbor Ridge signs a competing US pump line"
+     ],
+     "value": 1743109.3088000002,
+     "drop": 588779.5392,
+     "plausibility": 0.03,
+     "hedges": [],
+     "first_signal": "shock:harbor-rival-line"
+    },
+    {
+     "events": [
+      "harbor:resist",
+      "tallgrass:price_cut"
+     ],
+     "labels": [
+      "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+      "Tallgrass cuts US list prices ~5%"
+     ],
+     "value": 1743109.3088000002,
+     "drop": 588779.5392,
+     "plausibility": 0.0135,
+     "hedges": [],
+     "first_signal": "tallgrass:price_cut"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [
+    {
+     "lever": "tariff_targeted",
+     "change": "Switch the tariff response to 'targeted' (honour the 4 protection requests)",
+     "gain_if_nothing_happens": 394900.0
+    },
+    {
+     "lever": "resplit",
+     "change": "Re-split the budget €3M SEA / €3M US",
+     "gain_if_nothing_happens": 15053.040000000037
+    }
+   ],
+   "priors": {
+    "harbor:resist": {
+     "p": 0.09,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.15,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.695,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M US + bring US final assembly forward",
+   "plan": "us:us_assembly",
+   "spearhead": "Put the full €6M into the US instead.",
+   "tariff": "Hold US list prices; open a US final-assembly cell (partner or 3PL site, ~10 weeks) and move the scheduled orders that ship late enough to it.",
+   "expected_value": 1910613.068,
+   "break_floor": 1432959.801,
+   "events_in_play": 6,
+   "distance_to_failure": 2,
+   "minimal_breaking_sets": 2,
+   "share_of_sampled_worlds_broken": 0.03375,
+   "top_sets": [
+    {
+     "events": [
+      "tallgrass:price_cut",
+      "shock:harbor-rival-line"
+     ],
+     "labels": [
+      "Tallgrass cuts US list prices ~5%",
+      "Harbor Ridge signs a competing US pump line"
+     ],
+     "value": 1321833.5288000004,
+     "drop": 588779.5391999995,
+     "plausibility": 0.03,
+     "hedges": [],
+     "first_signal": "shock:harbor-rival-line"
+    },
+    {
+     "events": [
+      "harbor:resist",
+      "tallgrass:price_cut"
+     ],
+     "labels": [
+      "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+      "Tallgrass cuts US list prices ~5%"
+     ],
+     "value": 1321833.5288000004,
+     "drop": 588779.5391999995,
+     "plausibility": 0.0135,
+     "hedges": [],
+     "first_signal": "tallgrass:price_cut"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [
+    {
+     "lever": "tariff_hold",
+     "change": "Switch the tariff response to 'hold'",
+     "gain_if_nothing_happens": 421275.78000000026
+    },
+    {
+     "lever": "tariff_targeted",
+     "change": "Switch the tariff response to 'targeted' (honour the 4 protection requests)",
+     "gain_if_nothing_happens": 816175.7800000003
+    },
+    {
+     "lever": "resplit",
+     "change": "Re-split the budget €3M SEA / €3M US",
+     "gain_if_nothing_happens": 15053.040000000503
+    }
+   ],
+   "priors": {
+    "harbor:resist": {
+     "p": 0.09,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.15,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.695,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  },
+  {
+   "label": "€6M US + targeted surcharge",
+   "plan": "us:targeted",
+   "spearhead": "Put the full €6M into the US instead.",
+   "tariff": "Honour the 4 price-protection requests; surcharge the other 7.",
+   "expected_value": 2726788.848,
+   "break_floor": 2045091.6360000002,
+   "events_in_play": 16,
+   "distance_to_failure": 3,
+   "minimal_breaking_sets": 311,
+   "share_of_sampled_worlds_broken": 0.22475,
+   "top_sets": [
+    {
+     "events": [
+      "service:C0054",
+      "harbor:resist",
+      "tallgrass:service_push"
+     ],
+     "labels": [
+      "Hollinwick Produce Packers lets its service contract lapse (€144k/yr)",
+      "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+      "Tallgrass courts Vireon accounts on lead time and service"
+     ],
+     "value": 1997511.3906,
+     "drop": 729277.4574000002,
+     "plausibility": 0.04327028571428572,
+     "hedges": [],
+     "first_signal": "tallgrass:service_push"
+    },
+    {
+     "events": [
+      "service:C0014",
+      "harbor:resist",
+      "tallgrass:service_push"
+     ],
+     "labels": [
+      "Sedgewick Reach Produce Packers lets its service contract lapse (€184k/yr)",
+      "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+      "Tallgrass courts Vireon accounts on lead time and service"
+     ],
+     "value": 1943151.3906,
+     "drop": 783637.4574000002,
+     "plausibility": 0.04327028571428572,
+     "hedges": [],
+     "first_signal": "tallgrass:service_push"
+    },
+    {
+     "events": [
+      "cancel:C0099",
+      "harbor:resist",
+      "tallgrass:service_push"
+     ],
+     "labels": [
+      "Hazelwick Municipal Water District cancels order US-SEP-2608 (€674k) over the surcharge",
+      "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+      "Tallgrass courts Vireon accounts on lead time and service"
+     ],
+     "value": 2029282.3906,
+     "drop": 697506.4574000002,
+     "plausibility": 0.0377613373015873,
+     "hedges": [],
+     "first_signal": "tallgrass:service_push"
+    }
+   ],
+   "no_regret_levers": [],
+   "dominated_by": [
+    {
+     "lever": "resplit",
+     "change": "Re-split the budget €3M SEA / €3M US",
+     "gain_if_nothing_happens": 15053.040000000037
+    }
+   ],
+   "priors": {
+    "cancel:C0058": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0058": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0054": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0054": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0014": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "service:C0014": {
+     "p": 0.10285714285714286,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 428/1600 = 27%; no protection 432/4200 = 10% (surcharged customers; data: 3 of 19 US contracts lapsed after a discount request in Q3 2026)"
+    },
+    "cancel:C0099": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0102": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0082": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "cancel:C0083": {
+     "p": 0.08976190476190476,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): protection 170/1600 = 11%; no protection 377/4200 = 9% (surcharged customers)"
+    },
+    "harbor:resist": {
+     "p": 0.43,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US budget, 88% with both (UPDATES.md)"
+    },
+    "tallgrass:price_cut": {
+     "p": 0.26666666666666666,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 160/600 = 27%; no surcharge 30/200 = 15%"
+    },
+    "tallgrass:service_push": {
+     "p": 0.9783333333333334,
+     "source": "measured: Qwen3.8-27B, 800 live worlds on CSC Roihu (Abdo, results/roihu-20261128): surcharged 587/600 = 98%; no surcharge 139/200 = 70% (data: Tallgrass opened a 2nd US plant with 8-week lead times, events_log 2026-05-14)"
+    },
+    "shock:fitter-3": {
+     "p": 0.3,
+     "source": "assumption (engine shock library)"
+    },
+    "shock:tariff-deal": {
+     "p": 0.27,
+     "source": "data: prediction market 27% on 2026-11-23 (us_tariffs_end_probability_daily.csv)"
+    },
+    "shock:harbor-rival-line": {
+     "p": 0.2,
+     "source": "assumption (engine shock library)"
+    }
+   }
+  }
+ ],
+ "strengthened": [
+  {
+   "plan": "sea:hold",
+   "promise": 1771496.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 1,
+    "broken": 0.9223333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [
+     "realign"
+    ],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.867,
+    "us_reserve": 0.20666666666666667,
+    "overtime": -0.02633333333333332
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 1,
+     "broken": 0.9223333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.7156666666666667,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.9486666666666667,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.7323333333333333,
+     "cost_if_nothing_happens": 292582.4880000001
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:hold",
+   "promise": 1771496.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.235,
+    "overtime": -0.064
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:targeted",
+   "promise": 2067671.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.223,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.223,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.1633333333333333,
+    "overtime": -0.06933333333333333
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.223,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.223,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.3863333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 3,
+     "broken": 0.29233333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.3863333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 3,
+     "broken": 0.29233333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.44266666666666665,
+     "cost_if_nothing_happens": 292582.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.44266666666666665,
+     "cost_if_nothing_happens": 292582.4879999999
+    }
+   ]
+  },
+  {
+   "plan": "split:targeted",
+   "promise": 2056381.4160000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.969,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [
+     "realign"
+    ],
+    "distance": 2,
+    "broken": 0.699,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.27,
+    "us_reserve": 0.02966666666666662,
+    "overtime": -0.006000000000000005
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.969,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.699,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.9393333333333334,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.975,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.8043333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.7583333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.9493333333333334,
+     "cost_if_nothing_happens": 292582.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.828,
+     "cost_if_nothing_happens": 292582.4879999999
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:us_assembly",
+   "promise": 1455539.3610000005,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.168,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.168,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.31366666666666665,
+    "overtime": -0.04533333333333334
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.168,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.168,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.4816666666666667,
+     "cost_if_nothing_happens": 250342.48800000036
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.21333333333333335,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.4816666666666667,
+     "cost_if_nothing_happens": 250342.48800000036
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.21333333333333335,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.5083333333333333,
+     "cost_if_nothing_happens": 292582.48800000036
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.5083333333333333,
+     "cost_if_nothing_happens": 292582.48800000036
+    }
+   ]
+  },
+  {
+   "plan": "us:hold",
+   "promise": 1748916.6360000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": 0.0
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  },
+  {
+   "plan": "us:us_assembly",
+   "promise": 1432959.801,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": -0.12533333333333332
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  },
+  {
+   "plan": "us:targeted",
+   "promise": 2045091.6360000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.245,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.245,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": -0.07333333333333336
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  }
+ ]
+}
