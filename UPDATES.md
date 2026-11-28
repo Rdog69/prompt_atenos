@@ -1,6 +1,29 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~14:22**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~14:40**.
+
+### 14:40: breakplan merge conflict, and your Roihu request
+
+**breakplan.py:**
+- Your branch has a modified copy of `rehearsal/breakplan.py`, so merging `abderahim` gives an add/add conflict on that file. **Keep the `abderahim` version.** It now includes your three changes as well as mine:
+  - `build_events(w, A)`, using your registry pilot values (`sea_effort_misaligned`, `hire_fill_misaligned`, `p_effort_cut_misaligned`, `p_hires_fail_misaligned`) as fallbacks;
+  - your caveats paragraph;
+  - the "no modelled cost" wording.
+- Mine adds **measured probabilities and severities** via `--priors` (from `measured.py`). Without `--priors` it behaves like yours.
+- Tested on your `d7258b1`:
+  - `test_world.py`: ALL PASSED;
+  - without `--priors`: `sea:hold` distance 1, 80% of worlds broken (your pilot numbers);
+  - with measured priors: `sea:hold` 1 / 93%, `sea_aligned:hold` > 2 / 7%.
+- Merge: `git merge origin/abderahim`, then `git checkout --theirs rehearsal/breakplan.py && git add rehearsal/breakplan.py`. During a merge, "theirs" is `abderahim`.
+
+**`docs/ROIHU_RUN_PROMPT.md`:** seen, **not run yet**. Abderahim decides on spend. Our read: worth doing, with these tweaks.
+1. **Cross-judging.** If Qwen reviews *and* judges, your same-family judge caveat comes back. Proposal: Haiku judges Qwen's findings and Qwen judges Haiku's. That needs a small re-score step on the saved findings; your scripts stay unchanged.
+2. **Run the backtest and the baseline in parallel** on one GPU, so the GPU isn't idle. As written, seeds run one after another.
+3. **More seeds?** 10 baseline seeds instead of 5 cost almost nothing on Roihu. OK with you? It changes the seed count only, not the scripts.
+4. **Context:** Qwen3.8 natively takes 262k tokens, so no YaRN and no `--compact` are needed. A 27B model is weaker on 126k-token inputs, so read the plain-vs-tool gap as relative.
+5. **Raw results** will go on a results-only branch when we run it. The 86-world numbers are now superseded by 148 worlds, with 800 coming.
+
+---
 
 ### 14:22: Run 1 finished
 - **Run 1: done.** 200/200 worlds (4 plans × 50), 0 failures, 73 min on 1 GPU.

@@ -91,12 +91,24 @@ def measured(eid: str, w: World, st: State, A: Assumptions, o=None) -> dict | No
     return v if v and v["worlds"] >= MIN_WORLDS else None
 
 
+def _a(A: Assumptions, key: str, default: float) -> float:
+    """Value from the assumptions registry if it has the key (Frank's pilot values), else the default."""
+    try:
+        return A[key]
+    except KeyError:
+        return default
+
+
 def sev(eid: str, w: World, st: State, A: Assumptions) -> float:
     v = measured(eid, w, st, A)
-    return v["severity_median"] if v and v.get("severity_median") is not None else SEV_DEFAULT[eid]
+    if v and v.get("severity_median") is not None:
+        return v["severity_median"]
+    fallback = {"sales:sea_effort_cut": _a(A, "sea_effort_misaligned", SEV_DEFAULT["sales:sea_effort_cut"]),
+                "sea_team:hires_fail": _a(A, "hire_fill_misaligned", SEV_DEFAULT["sea_team:hires_fail"])}
+    return fallback.get(eid, SEV_DEFAULT[eid])
 
 
-def build_events(w: World) -> list[Event]:
+def build_events(w: World, A: Assumptions | None = None) -> list[Event]:
     ev: list[Event] = []
     anniv = _service_anniversaries()
 
@@ -216,15 +228,19 @@ def build_events(w: World) -> list[Event]:
         st.hire_fill = min(st.hire_fill, sev("sea_team:hires_fail", w, st, A))
 
     ev.append(Event("sales:sea_effort_cut", "Sales director quietly prioritises US bookings (cuts SEA effort)",
-                    "Sales director", "reaction", misaligned, effort_cut, lambda w, st, A: 0.60,
-                    "data-informed: 60% of the sales director's 2027 bonus is US bookings growth (incentive_plan_2027.csv)",
+                    "Sales director", "reaction", misaligned, effort_cut,
+                    lambda w, st, A: _a(A, "p_effort_cut_misaligned", 0.60),
+                    "registry value p_effort_cut_misaligned (pilot, 2 live runs) if present, else 0.60; 60% of the sales "
+                    "director's 2027 bonus is US bookings growth (incentive_plan_2027.csv). Replaced by --priors",
                     {"question": "SEA share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
                      "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
                      "not_holding": "below 60%", "revisit_when": "Two months below 90%",
                      "data_file": "incentive_plan_2027.csv"}))
     ev.append(Event("sea_team:hires_fail", "SEA hiring stalls (no commission for the first 6 months)",
-                    "SEA sales team", "reaction", misaligned, hires_fail, lambda w, st, A: 0.40,
-                    "data-informed: SEA new hires get no commission in their first six months (incentive_plan_2027.csv)",
+                    "SEA sales team", "reaction", misaligned, hires_fail,
+                    lambda w, st, A: _a(A, "p_hires_fail_misaligned", 0.40),
+                    "registry value p_hires_fail_misaligned (pilot, 2 live runs) if present, else 0.40; SEA new hires "
+                    "get no commission in their first six months (incentive_plan_2027.csv). Replaced by --priors",
                     {"question": "SEA hires signed vs plan (Singapore, Jakarta, Ho Chi Minh City)",
                      "look_at": "Headcount report", "unit": "% of plan", "cadence": "monthly", "holding": "90% or more",
                      "weakened": "60-90%", "not_holding": "below 60%", "revisit_when": "Offer acceptance below 70%",
@@ -413,6 +429,11 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
          "smallest number of events (actor reactions or surprises, each only if the plan provokes it) that breaks it. "
          "This measures robustness, not probability. 'Sampled worlds broken' uses the labelled priors below and is "
          "only as good as they are.", "",
+         "Caveats: (1) value = margin on the 11 open US orders (one-off) - service margin lost over the horizon "
+         "+ 2027 spearhead margin (one year), so the break floor mixes one-off and annual money; "
+         "(2) sampled worlds treat events as independent, so contagion between customers is ignored here "
+         "(the live engine models it); (3) each event's probability is labelled below: 'measured' = counted in live "
+         "LLM rehearsals (with n), 'pilot' = 2 live runs, otherwise a labelled guess.", "",
          "| Plan | Expected value | Distance to failure | Minimal breaking sets | Sampled worlds broken |",
          "|---|---|---|---|---|"]
     for r in sorted(results, key=lambda r: (-(r["distance_to_failure"] or 99), r["share_of_sampled_worlds_broken"])):
@@ -429,7 +450,7 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
             if m["hedges"]:
                 h = m["hedges"][0]
                 cost = h["premium_if_nothing_happens"]
-                cost_s = f"costs {eur(cost)} if nothing happens" if cost > 0 else "costs nothing if nothing happens"
+                cost_s = f"costs {eur(cost)} if nothing happens" if cost > 0 else "no modelled cost if nothing happens"
                 fate = "keeps the plan intact" if h["keeps_plan_intact"] else "softens it but the plan still breaks"
                 L.append(f"  \nPre-commit: **{h['response']}**. Prevents {eur(h['loss_prevented'])} of the loss "
                          f"({fate}); {cost_s}.")
@@ -437,7 +458,8 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
                 L.append("  \nNo pre-agreeable lever helps against this set: treat it as a decision point.")
             L.append(f"  \nWatch first: `{m['first_signal']}`")
         for nr in r["no_regret_levers"]:
-            L.append(f"\n**No-regret move:** {nr['response']} (protects against the sets above at no cost).")
+            L.append(f"\n**No-regret move:** {nr['response']} (protects against the sets above at no modelled cost; "
+                     "real costs such as renegotiating pay are not in the model).")
         for b in r["dominated_by"]:
             L.append(f"\n**Note:** this move is beaten even if nothing goes wrong by: {b['change']} "
                      f"(+{eur(b['gain_if_nothing_happens'])}).")
@@ -479,7 +501,7 @@ def main() -> None:
             pr = json.load(f)
         MEAS.update(pr["events"])
         print(f"Using measured priors: {pr.get('runs')} runs ({pr.get('source')})")
-    events = build_events(w)
+    events = build_events(w, A)
     plans = ([tuple(p.split(":")) for p in a.plans.split(",")] if a.plans else
              [(s, t) for s in SPEARHEAD_MOVES for t in TARIFF_MOVES])
     results = [analyse_plan(w, A, events, s, t, a.loss, a.max_k, a.top) for s, t in plans]
