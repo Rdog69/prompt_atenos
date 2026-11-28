@@ -135,6 +135,7 @@ This measures robustness, not a forecast, which matches "not to predict".
 | A surcharged **price-protection** customer drops its service contract | **27%** | 25–29% |
 | A surcharged customer without protection drops service / cancels | 10% / 9% | |
 | Harbor Ridge resists: US budget + no surcharge → no US budget + surcharge | **9% → 88%** | |
+| Sales director runs the **US half of a split budget** at ~35% effort | **94%** of split worlds | 189/200 |
 
 **Harbor Ridge, both causes separated:**
 
@@ -171,6 +172,7 @@ This measures robustness, not a forecast, which matches "not to predict".
     - The gap is smaller than the fast search suggests because the AI CEO realigns on its own mid-run.
     - **US + hold prices is the most robust plan (6%).**
     - Next: calibrate the regulator's brief and rerun the SEA plans for a clean measurement.
+- **The fast search's percentages are structural, not measurements.** Without a mid-course company response it can differ from the live engine by ~20 points either way, so headline percentages come from the live rehearsals. The fast search shows *which* combinations break a plan and *which* response counters them; on those, both agree.
 - **Share-gain rates per € are invented** (and labelled). That's why we show ratios ("what would have to be true") and robustness rather than absolute euros.
 - **Known actor biases from the backtest:** AI rivals under-react on price, and AI segments are too alike.
 - **Small validation samples:** 5 backtest seeds, 3 baseline seeds, 4 hidden anomalies. Read them as direction.

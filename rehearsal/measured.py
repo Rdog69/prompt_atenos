@@ -62,6 +62,12 @@ def measure(rows: list[dict], protection: set[str]) -> dict:
             fill = [_f(rec["replies"].get("sea_team", {}).get("reply", {}).get("hire_fill_rate"), 1.0) for rec in rounds]
             count(("sales:sea_effort_cut", aligned_cond), min(eff) < 0.7, min(eff))
             count(("sea_team:hires_fail", aligned_cond), min(fill) < 0.7, min(fill))
+        # --- the sales director under-executing the US budget (split: both markets compete for attention)
+        us_rounds = [rec for rec in log if rec["spearhead"] in ("us", "split")]
+        if us_rounds:
+            ue = [_f(rec["replies"].get("sales_director", {}).get("reply", {}).get("us_effort"), 1.0) for rec in us_rounds]
+            cond = "split" if us_rounds[0]["spearhead"] == "split" else "us_only"
+            count(("sales:us_effort_cut", cond), min(ue) < 0.7, min(ue))
         # --- SEA outside actors (only where the plan spends in SEA)
         if any(rec["spearhead"] in SEA_PLANS for rec in log):
             reg = [rec["replies"].get("sea_regulator", {}).get("reply", {}) for rec in log]

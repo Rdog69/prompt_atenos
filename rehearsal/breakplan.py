@@ -68,13 +68,16 @@ def _sea_budget(st: State) -> float:
 # ---------------------------------------------------------------- measured priors (measured.py)
 MEAS: dict = {}          # filled by --priors: {event: {condition: {p, hits, worlds, severity_median}}}
 MIN_WORLDS = 10          # below this, keep the labelled guess
-SEV_DEFAULT = {"sales:sea_effort_cut": 0.6, "sea_team:hires_fail": 0.6, "sea_regulator:local_content": 0.15}
+SEV_DEFAULT = {"sales:sea_effort_cut": 0.6, "sea_team:hires_fail": 0.6, "sea_regulator:local_content": 0.15,
+               "sales:us_effort_cut": 0.6}
 
 
 def _cond(eid: str, w: World, st: State, A: Assumptions, o=None) -> tuple[str, str]:
     """The measured condition that applies to this event in this plan."""
     if eid in ("sales:sea_effort_cut", "sea_team:hires_fail"):
         return eid, "aligned" if st.incentives_aligned else "misaligned"
+    if eid == "sales:us_effort_cut":
+        return eid, "split" if ALLOC[st.spearhead][0] > 0 else "us_only"
     if eid.startswith(("sea_regulator", "sea_rival")):
         return eid, "sea_budget"
     if eid.startswith("tallgrass"):
@@ -235,6 +238,18 @@ def build_events(w: World, A: Assumptions | None = None) -> list[Event]:
                     {"question": "SEA share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
                      "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
                      "not_holding": "below 60%", "revisit_when": "Two months below 90%",
+                     "data_file": "incentive_plan_2027.csv"}))
+    def us_effort_cut(w, st, A):
+        st.us_effort = min(st.us_effort, sev("sales:us_effort_cut", w, st, A))
+
+    ev.append(Event("sales:us_effort_cut", "Sales director under-executes the US budget (cuts US effort)",
+                    "Sales director", "reaction", lambda w, st, A: ALLOC[st.spearhead][1] > 0, us_effort_cut,
+                    lambda w, st, A: 0.0,
+                    "measured only (no guess): the live AI sales director ran the US half of a split at ~40% effort. "
+                    "Needs --priors",
+                    {"question": "US share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
+                     "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
+                     "not_holding": "below 60%", "revisit_when": "Two months below 90% while the US budget is spent",
                      "data_file": "incentive_plan_2027.csv"}))
     ev.append(Event("sea_team:hires_fail", "SEA hiring stalls (no commission for the first 6 months)",
                     "SEA sales team", "reaction", misaligned, hires_fail,
@@ -400,6 +415,76 @@ def analyse_plan(w: World, A: Assumptions, events: list[Event], spearhead: str, 
             "severities": {k: sev(k, w, st0, A) for k in SEV_DEFAULT}}
 
 
+# ---------------------------------------------------------------- Step 6: strengthen each plan
+def _live_p(w: World, A: Assumptions, events: list[Event], spearhead: str, tariff: str,
+            levers: tuple[str, ...]) -> dict:
+    """Events in play and their probabilities for this plan WITH these pre-agreed responses in place."""
+    st = base_state(w, spearhead, tariff, A, levers)
+    orders = {o.customer_id: o for o in w.orders}
+    p = {}
+    for e in events:
+        if not e.applies(w, st, A):
+            continue
+        m = measured(e.eid, w, st, A, orders.get(e.eid.split(":")[-1]))
+        p[e.eid] = m["p"] if m else e.prior(w, st, A)
+    return {k: v for k, v in p.items() if v > 0}
+
+
+def harden(w: World, A: Assumptions, events: list[Event], spearhead: str, tariff: str, loss: float,
+           max_k: int, samples: int = 3000, seed: int = 11) -> dict:
+    """Try every combination of pre-agreeable responses (CONTINGENCY) on the same sampled worlds (common random
+    numbers) and against the ORIGINAL plan's promise (its no-reaction value minus `loss`). Returns each combination's
+    distance to failure, share of worlds broken and cost if nothing goes wrong, plus the recommended one."""
+    import random
+    by_id = {e.eid: e for e in events}
+    v0 = value_with(w, spearhead, tariff, A, ())
+    floor = v0 - loss * abs(v0)
+    rng = random.Random(seed)
+    draws = [{e.eid: rng.random() for e in events} for _ in range(samples)]  # same worlds for every combination
+    rows = []
+    for r in range(len(CONTINGENCY) + 1):
+        for combo in itertools.combinations(CONTINGENCY, r):
+            p = _live_p(w, A, events, spearhead, tariff, combo)
+            live = [by_id[k] for k in p]
+            v_nothing = value_with(w, spearhead, tariff, A, (), combo)
+            broken = sum(1 for u in draws
+                         if value_with(w, spearhead, tariff, A, tuple(e for e in live if u[e.eid] < p[e.eid]), combo) < floor)
+            dist = None
+            for k in range(1, max_k + 1):
+                if any(value_with(w, spearhead, tariff, A, c, combo) < floor for c in itertools.combinations(live, k)):
+                    dist = k
+                    break
+            rows.append({"levers": list(combo), "distance": dist, "broken": broken / samples,
+                         "cost_if_nothing_happens": v0 - v_nothing})
+    base = next(x for x in rows if not x["levers"])
+    # recommended: fewest broken worlds; ties -> cheaper, then fewer levers
+    best = min(rows, key=lambda x: (round(x["broken"], 3), x["cost_if_nothing_happens"], len(x["levers"])))
+    # marginal value of each response on its own
+    single = {x["levers"][0]: base["broken"] - x["broken"] for x in rows if len(x["levers"]) == 1}
+    return {"plan": f"{spearhead}:{tariff}", "promise": floor, "as_drafted": base, "strengthened": best,
+            "each_response_alone": single, "all": rows}
+
+
+def harden_md(hs: list[dict], max_k: int) -> str:
+    dist = lambda d: f"> {max_k}" if d is None else str(d)
+    L = ["", "## Step 6: the strongest version of each plan", "",
+         "Every combination of responses that can be agreed in advance (realign the pay plan, hold €1M as a US "
+         "option, pre-approve Brno overtime) was tried on the same sampled worlds. 'Broken' = below the *original* "
+         "plan's promise (no-reaction value minus the loss threshold). Cost = value given up if nothing goes wrong "
+         "(negative = it gains value anyway).", "",
+         "Percentages are structural (fast search): use them to rank responses, not as forecasts.", "",
+         "| Plan | As drafted: distance / broken | Strengthened with | Distance / broken | Cost if nothing happens |",
+         "|---|---|---|---|---|"]
+    for h in sorted(hs, key=lambda h: h["strengthened"]["broken"]):
+        a, b = h["as_drafted"], h["strengthened"]
+        names = " + ".join(LEVERS[l][0].split(" (")[0] for l in b["levers"]) or "nothing better found"
+        cost = b["cost_if_nothing_happens"]
+        cost_s = "none" if abs(cost) < 1_000 else (f"{eur(cost)}" if cost > 0 else f"gains {eur(-cost)}")
+        L.append(f"| `{h['plan']}` | {dist(a['distance'])} / {a['broken']:.0%} | {names} | "
+                 f"**{dist(b['distance'])} / {b['broken']:.0%}** | {cost_s} |")
+    return "\n".join(L) + "\n"
+
+
 # ---------------------------------------------------------------- outputs
 def instruments_rows(results: list[dict], events: list[Event]) -> tuple[list[dict], list[dict]]:
     """Signposts for every event that appears in a top breaking set, in Atenos's instruments.csv /
@@ -423,6 +508,9 @@ def instruments_rows(results: list[dict], events: list[Event]) -> tuple[list[dic
     return inst, assm
 
 
+LIVE: dict = {}  # filled by --live: {plan: {"broken": share, "worlds": n, "p50": value}} from analyze_runs.py
+
+
 def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
     L = ["# Break the plan: distance to failure", "",
          f"A plan **breaks** when it loses at least {loss:.0%} of its expected value. **Distance to failure** is the "
@@ -434,12 +522,19 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
          "(2) sampled worlds treat events as independent, so contagion between customers is ignored here "
          "(the live engine models it); (3) each event's probability is labelled below: 'measured' = counted in live "
          "LLM rehearsals (with n), 'pilot' = 2 live runs, otherwise a labelled guess.", "",
-         "| Plan | Expected value | Distance to failure | Minimal breaking sets | Sampled worlds broken |",
-         "|---|---|---|---|---|"]
+         "**Read the percentages with care.** The fast search has no mid-course company response, so its "
+         "'sampled worlds broken' is a structural indicator, not a measurement. When live rehearsals are loaded "
+         "(--live), the live-engine column is the number to use; the fast search shows *which* combinations break a "
+         "plan and *which* response counters them.", "",
+         "| Plan | Expected value | Distance to failure | Minimal breaking sets | Sampled worlds broken (structural) |"
+         + (" Broken in live rehearsals |" if LIVE else ""),
+         "|---|---|---|---|---|" + ("---|" if LIVE else "")]
     for r in sorted(results, key=lambda r: (-(r["distance_to_failure"] or 99), r["share_of_sampled_worlds_broken"])):
         d = r["distance_to_failure"]
+        lv = LIVE.get(r["plan"])
+        live_s = (f" **{lv['broken']:.0%}** (n={lv['worlds']}) |" if lv else " n/a |") if LIVE else ""
         L.append(f"| `{r['plan']}` | {eur(r['expected_value'])} | {d if d is not None else '> max k'} | "
-                 f"{r['minimal_breaking_sets']} | {r['share_of_sampled_worlds_broken']:.0%} |")
+                 f"{r['minimal_breaking_sets']} | {r['share_of_sampled_worlds_broken']:.0%} |" + live_s)
     for r in results:
         L += ["", f"## `{r['plan']}`", f"*{r['spearhead']}* + *{r['tariff']}*", "",
               f"Expected value {eur(r['expected_value'])}; breaks below {eur(r['break_floor'])}. "
@@ -491,6 +586,8 @@ def main() -> None:
     ap.add_argument("--top", type=int, default=3)
     ap.add_argument("--set", nargs="*", default=[], help="override assumptions key=value")
     ap.add_argument("--out", help="directory for report.md, breakplan.json, instruments/assumptions csv")
+    ap.add_argument("--harden", action="store_true", help="Step 6: find the strongest version of each plan")
+    ap.add_argument("--live", help="analysis.json from analyze_runs.py: show live-engine broken %% per plan")
     ap.add_argument("--priors", help="measured priors JSON from measured.py (replaces labelled guesses where n>=10)")
     a = ap.parse_args()
 
@@ -501,18 +598,27 @@ def main() -> None:
             pr = json.load(f)
         MEAS.update(pr["events"])
         print(f"Using measured priors: {pr.get('runs')} runs ({pr.get('source')})")
+    if a.live:
+        with open(a.live, encoding="utf-8") as f:
+            for p_ in json.load(f)["plans"]:
+                LIVE[p_["plan"]] = {"broken": p_["live_broken"], "worlds": p_["worlds"], "p50": p_["p50"]}
     events = build_events(w, A)
     plans = ([tuple(p.split(":")) for p in a.plans.split(",")] if a.plans else
              [(s, t) for s in SPEARHEAD_MOVES for t in TARIFF_MOVES])
     results = [analyse_plan(w, A, events, s, t, a.loss, a.max_k, a.top) for s, t in plans]
     md = report_md(results, A, a.loss)
+    hardened = []
+    if a.harden:
+        hardened = [harden(w, A, events, s_, t_, a.loss, a.max_k) for s_, t_ in plans]
+        md += harden_md(hardened, a.max_k)
     print(md)
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, "report.md"), "w", encoding="utf-8") as f:
             f.write(md)
         with open(os.path.join(a.out, "breakplan.json"), "w", encoding="utf-8") as f:
-            json.dump({"loss": a.loss, "assumptions_changed": A.changed(), "results": results}, f, indent=1, default=str)
+            json.dump({"loss": a.loss, "assumptions_changed": A.changed(), "results": results,
+                       "strengthened": hardened}, f, indent=1, default=str)
         inst, assm = instruments_rows(results, events)
         write_csv(os.path.join(a.out, "instruments_generated.csv"), inst)
         write_csv(os.path.join(a.out, "assumptions_generated.csv"), assm)

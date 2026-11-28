@@ -1,0 +1,154 @@
+{
+ "source": "live LLM rehearsals",
+ "runs": 800,
+ "events": {
+  "cancel": {
+   "no_protection": {
+    "p": 0.08976190476190476,
+    "hits": 377,
+    "worlds": 4200,
+    "severity_median": null
+   },
+   "not_surcharged": {
+    "p": 0.010666666666666666,
+    "hits": 32,
+    "worlds": 3000,
+    "severity_median": null
+   },
+   "protection": {
+    "p": 0.10625,
+    "hits": 170,
+    "worlds": 1600,
+    "severity_median": null
+   }
+  },
+  "harbor:resist": {
+   "no_us_budget": {
+    "p": 0.7725,
+    "hits": 309,
+    "worlds": 400,
+    "severity_median": null
+   },
+   "us_budget": {
+    "p": 0.3475,
+    "hits": 139,
+    "worlds": 400,
+    "severity_median": null
+   }
+  },
+  "sales:sea_effort_cut": {
+   "aligned": {
+    "p": 0.0,
+    "hits": 0,
+    "worlds": 355,
+    "severity_median": null
+   },
+   "misaligned": {
+    "p": 0.89,
+    "hits": 356,
+    "worlds": 400,
+    "severity_median": 0.2
+   }
+  },
+  "sales:us_effort_cut": {
+   "split": {
+    "p": 0.945,
+    "hits": 189,
+    "worlds": 200,
+    "severity_median": 0.35
+   },
+   "us_only": {
+    "p": 0.035,
+    "hits": 7,
+    "worlds": 200,
+    "severity_median": 0.4
+   }
+  },
+  "sea_regulator:local_content": {
+   "sea_budget": {
+    "p": 0.0,
+    "hits": 0,
+    "worlds": 600,
+    "severity_median": null
+   }
+  },
+  "sea_rival:price_cut": {
+   "sea_budget": {
+    "p": 0.45,
+    "hits": 270,
+    "worlds": 600,
+    "severity_median": null
+   }
+  },
+  "sea_rival:service_push": {
+   "sea_budget": {
+    "p": 0.6366666666666667,
+    "hits": 382,
+    "worlds": 600,
+    "severity_median": null
+   }
+  },
+  "sea_team:hires_fail": {
+   "aligned": {
+    "p": 0.29859154929577464,
+    "hits": 106,
+    "worlds": 355,
+    "severity_median": 0.6
+   },
+   "misaligned": {
+    "p": 0.9325,
+    "hits": 373,
+    "worlds": 400,
+    "severity_median": 0.3
+   }
+  },
+  "service": {
+   "no_protection": {
+    "p": 0.10285714285714286,
+    "hits": 432,
+    "worlds": 4200,
+    "severity_median": null
+   },
+   "not_surcharged": {
+    "p": 0.04633333333333333,
+    "hits": 139,
+    "worlds": 3000,
+    "severity_median": null
+   },
+   "protection": {
+    "p": 0.2675,
+    "hits": 428,
+    "worlds": 1600,
+    "severity_median": null
+   }
+  },
+  "tallgrass:price_cut": {
+   "no_surcharge": {
+    "p": 0.15,
+    "hits": 30,
+    "worlds": 200,
+    "severity_median": null
+   },
+   "surcharged": {
+    "p": 0.26666666666666666,
+    "hits": 160,
+    "worlds": 600,
+    "severity_median": null
+   }
+  },
+  "tallgrass:service_push": {
+   "no_surcharge": {
+    "p": 0.695,
+    "hits": 139,
+    "worlds": 200,
+    "severity_median": null
+   },
+   "surcharged": {
+    "p": 0.9783333333333334,
+    "hits": 587,
+    "worlds": 600,
+    "severity_median": null
+   }
+  }
+ }
+}

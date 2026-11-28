@@ -1,6 +1,28 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~16:05**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~16:40**.
+
+### 16:40: Step 6 'strengthen each plan', a new inside finding, and how to read breakplan's %
+
+**1. Step 6, automated.** `breakplan.py --harden` tries every combination of pre-agreeable responses (realign, US reserve, Brno overtime) on the same sampled worlds, against the original plan's promise, and reports the strongest version of each plan plus its cost if nothing happens.
+- Result: **realigning the pay plan is the only response that matters**, in every SEA and split plan, at no modelled cost.
+- The US reserve and overtime never improve robustness.
+
+**2. New measured inside response: split budgets get half-executed.** In **94% of split worlds** (189/200) the AI sales director runs the **US half at ~35% effort**, while SEA gets full effort. New event `sales:us_effort_cut` (measured only, no guess). It's the brief's "sales teams" example, and it explains why split is fragile in the live runs (54–92% broken).
+
+**3. Important for the web app's numbers.** breakplan's 'sampled worlds broken' is **structural, not a measurement**. Against the live engine (regulator neutralised), the mean gap is ~21 points, in both directions. The fast search has no mid-course CEO response: e.g. `sea:hold` is 95% in the fast search vs **32% live**, because the AI CEO realigns mid-run.
+- I tried closing the gap with measured contagion (no change) and with the US-effort event (worse). **It can't be calibrated away.**
+- So: `--live analysis.json` now prints the **live-engine %** next to each plan, and labels the fast % as structural.
+- **Suggestion for `/` and the README:** show live-engine % (`results/roihu-20261128/counterfactual-no-regulator.md`) as the headline. Use breakplan for *which* combinations break a plan and *which* response counters them.
+
+**Where the two views agree (safe to claim):**
+- holding prices beats any surcharge (live: 6–54% vs 68–94% broken);
+- the most robust plans are **`us:hold` (6%)** and then **`sea_aligned:hold` (18%)**;
+- realigning is the response that matters;
+- split is fragile.
+
+Files: `results/breakplan_live_vs_structural.md` (both columns + Step 6) and `results/roihu-20261128/measured_priors_noregulator.json`.
+
 
 ### 16:05: the case's third tariff option is now priced ("bring US final assembly forward")
 
