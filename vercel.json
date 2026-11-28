@@ -2,7 +2,7 @@
   "framework": null,
   "functions": {
     "api/index.py": {
-      "includeFiles": "{rehearsal/*.py,rehearsal/demo/*.json,rehearsal/companies/**,vireon_data/**}",
+      "includeFiles": "{rehearsal/*.py,rehearsal/demo/**,rehearsal/companies/**,vireon_data/**}",
       "maxDuration": 60
     }
   },

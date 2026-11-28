@@ -115,7 +115,7 @@ section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32
 """
 
 
-NAV = {"vireon": [("/", "Overview"), ("/stress", "Stress test"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
+NAV = {"vireon": [("/story", "Story"), ("/", "Overview"), ("/stress", "Stress test"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
                   ("/memo", "Memo"), ("/prereads", "Pre-reads"), ("/register", "Register rows"), ("/run", "Try a move")],
        "linden-quay": [("/c/linden-quay", "Board report")] + [(f"/c/linden-quay#{a}", t) for a, t in
                                                                report.SECTIONS if a != "method"],
@@ -325,7 +325,32 @@ API = {"/api": "this index", "/api/headline": "the four key numbers on / with th
        "/api/companies": "every company: profile, logo SVG, facts, how it makes money",
        "/api/company/<slug>": "the board report as data (vireon, linden-quay)",
        "/api/memo": "the decision memo as Markdown", "/api/decision-points": "dated decisions, owners and triggers",
-       "/api/models": "which conclusions hold on both AI models"}
+       "/api/models": "which conclusions hold on both AI models",
+       "/api/branches": "the game's round-2 choice: per move, every response and where it ends (pre-recorded live AI)",
+       "/api/branches/<move>": "one move in full, e.g. /api/branches/sea:hold: rounds 1-2, then round 3 for each choice"}
+
+
+def _branches(move: str | None = None):
+    import branches as BR
+    folder = BR.OUT
+    def load(m):
+        p = os.path.join(folder, m.replace(":", "_") + ".json")
+        if not os.path.exists(p):
+            return None
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    if move is not None:
+        return load(move) if move in BR.MOVES else None
+    out = []
+    for m in BR.MOVES:
+        d = load(m)
+        if d:
+            out.append({"move": m, "budget": d["budget"], "tariff": d["tariff"], "model": d["model"],
+                        "value_if_nobody_reacts": d["value_if_nobody_reacts"], "floor": d["floor"],
+                        "after_round2": d["round2"]["value"], "ai_ceo_round2_choice": d["ai_ceo_round2_choice"],
+                        "choices": [{"choice": b["choice"], "final_value": b["final_value"], "falls_short": b["falls_short"],
+                                     "ai_ceo_choice": b["ai_ceo_choice"]} for b in d["branches"]]})
+    return {"world": "tariffs stay (pay plan announced and a third Brno fitter leaves in round 2)", "moves": out}
 
 
 def headline() -> dict:
@@ -380,6 +405,10 @@ def api(path: str, q: dict):
         return L.decision_points(W)
     if path == "/api/models":
         return S.models()
+    if path == "/api/branches":
+        return _branches()
+    if path.startswith("/api/branches/"):
+        return _branches(path[len("/api/branches/"):].strip("/"))
     return None
 
 
@@ -1055,13 +1084,16 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
-            elif u.path in API or u.path.startswith("/api/company/"):
+            elif u.path in API or u.path.startswith(("/api/company/", "/api/branches/")):
                 out = api(u.path, q)
                 if out is None:
                     self._send(404, b'{"error": "not found"}', "application/json")
                 else:
                     self._send(200, json.dumps(out, default=str, ensure_ascii=False).encode("utf-8"),
                                "application/json; charset=utf-8")
+            elif u.path == "/story":
+                import storypage
+                self._send(200, storypage.build(W, headline(), _quotes()))
             elif u.path == "/stress":
                 self._send(200, stress_page(q))
             elif u.path == "/companies":

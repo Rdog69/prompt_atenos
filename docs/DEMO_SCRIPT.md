@@ -49,7 +49,7 @@ This is the centre of the demo.
 
 - **"Is this a prediction?"** No. The brief says not to predict. We show what breaks each plan, how easily, and where each assumption would flip the choice.
 - **"Where do the share-gain numbers come from?"** We invented them, and the page says so. That's why step 4 shows the flip point: 58% higher for SEA or 37% lower for the US.
-- **"Isn't it just prompts?"** The AI chooses reactions. Code turns them into euros, and 137 checks guard that code. 98% of the numbers the actors cite match their data.
+- **"Isn't it just prompts?"** The AI chooses reactions. Code turns them into euros, and 144 checks guard that code. 98% of the numbers the actors cite match their data.
 - **"What would Atenos ship?"** The signpost generator and the register checks: they read and write Atenos's own register format.
 
 ## If something breaks

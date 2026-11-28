@@ -196,7 +196,7 @@ def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
             ot = st.offered_overtime
             opts.append({"label": f"Accept Harbor Ridge and buy {ot:.0f} h/wk Brno overtime",
                          "apply": lambda s: promise(s, ot)})
-    if d.get("type") == "cost_share" and ids:
+    if d.get("type") == "cost_share" and ids and st.tariff not in ("hold", "us_assembly"):  # nothing to waive otherwise
         v = max(0.0, min(1.0, float(d.get("vireon_share_of_concession", 0.5) or 0.5)))
 
         def waive(s):
@@ -326,7 +326,10 @@ def state_events(b: dict, a: dict, w: World) -> list[str]:
 
 
 # ---------------------------------------------------------------- round + run
-def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=(), ceo_can_switch=False) -> dict:
+def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=(), ceo_can_switch=False,
+               forced: str | None = None) -> dict:
+    """One round. `forced` names the response to take (a label from response_options), as when a player chooses it in
+    the game; otherwise `company` decides (auto, manual or the LLM CEO)."""
     if st.round > 0:  # lock in the capacity the previous round ran at, from its date until this round's
         st.capacity_log.append((st.date, st.brno_hours + st.overtime_hours))
     before = snapshot(st)
@@ -347,7 +350,11 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
             rec["effects"] += a.apply(st, ans["reply"], A, w)
     rec["chain"] += [f"R{rec['round']}: {e}" for e in state_events(before, snapshot(st), w)]
     opts = response_options(w, st, A)
-    if company == "llm" and mode != "offline":
+    if forced is not None:
+        pick = next((o for o in opts if o["label"] == forced), None)
+        if pick is None:
+            raise ValueError(f"no option {forced!r} this round; options: {[o['label'] for o in opts]}")
+    elif company == "llm" and mode != "offline":
         pick, ceo = ceo_choose(opts, st, rec, seed, ceo_can_switch)
         if ceo:
             rec["replies"]["ceo"] = {"reply": ceo["reply"], "source": "llm", "grounding": ceo["grounding"]}

@@ -518,6 +518,43 @@ def stress_test() -> None:
           and "release the €1m us reserve" not in out["/api/memo"]["markdown"].lower())
 
 
+def game_branches() -> None:
+    """The game's round-2 choice (branches.py): every option can be forced, files are complete and consistent."""
+    import json
+    import os
+    import branches as BR
+    from econ import State
+    from engine import response_options
+    from assumptions import Assumptions
+    print("== Game branches: the player's round-2 choice")
+    w, A = World.load(), Assumptions()
+    st = State(spearhead="sea", tariff="hold", brno_hours=w.brno_capacity()["latest_actual"])
+    st.harbor_demand = {"type": "cost_share", "customer_ids": [o.customer_id for o in w.orders if o.protection]}
+    check("no 'waive the surcharge' option when prices are held (nothing to waive)",
+          not any("waive" in o["label"] for o in response_options(w, st, A)))
+    st.tariff = "surcharge"
+    check("... and it is offered when there is a surcharge", any("waive" in o["label"] for o in response_options(w, st, A)))
+    d = BR.record("sea:hold", "offline")
+    labels = [o["label"] for o in d["round2"]["options"]]
+    check("offline: every round-2 option can be forced and played to the end",
+          [b["choice"] for b in d["branches"]] == labels and len(labels) >= 5)
+    check("offline: exactly one branch is the AI CEO's own choice", sum(b["ai_ceo_choice"] for b in d["branches"]) == 1)
+    files = [m for m in BR.MOVES if os.path.exists(os.path.join(BR.OUT, m.replace(":", "_") + ".json"))]
+    check(f"recorded live branches exist for all {len(BR.MOVES)} moves", len(files) == len(BR.MOVES), f"{len(files)} found")
+    ok = True
+    for m in files:
+        x = json.load(open(os.path.join(BR.OUT, m.replace(":", "_") + ".json"), encoding="utf-8"))
+        ok &= (x["mode"] == "live" and sum(b["ai_ceo_choice"] for b in x["branches"]) == 1
+               and [b["choice"] for b in x["branches"]] == [o["label"] for o in x["round2"]["options"]]
+               and all(b["falls_short"] == (b["final_value"] < x["floor"]) for b in x["branches"]))
+    check("every recorded move: live, one AI CEO choice, a branch per option, 'falls short' matches the floor", ok)
+    import storypage
+    import web
+    html = storypage.build(w, web.headline(), web._quotes()).decode("utf-8")
+    check("the story has its 10 chapters, the playable round-2 call and the challenge form",
+          all(f"id='s{i}'" in html for i in range(1, 11)) and "class='choice'" in html and 'id="try"' in html)
+
+
 def company_reports() -> None:
     """Every company in the registry gets the same board report from generic code, with no LLM call."""
     import json
@@ -591,4 +628,5 @@ if __name__ == "__main__":
     timing_locks(world)
     company_reports()
     stress_test()
+    game_branches()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

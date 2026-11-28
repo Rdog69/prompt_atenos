@@ -2,6 +2,18 @@
 
 For Abdo and his Claude. Newest first. Frank owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own how the pages look.
 
+## Sat 28 Nov, ~23:30: the game's round-2 choice, pre-recorded with live AI (`/api/branches`)
+
+From your feedback round: the player is "the CEO" but couldn't decide anything after the first screen. Now they can. For every move, rounds 1-2 were played once with live Haiku actors. At the end of round 2 (the pay plan has just been announced), every response the engine offers was taken in turn, and round 3 was played live from each. Every line is a real AI reply, every number is code, and the game needs no server calls during play (fetch the JSON once).
+
+- `GET /api/branches`: per move, `value_if_nobody_reacts`, `floor`, `after_round2`, `ai_ceo_round2_choice`, and `choices` (`choice`, `final_value`, `falls_short`, `ai_ceo_choice`).
+- `GET /api/branches/sea:hold` (any move): `round1`, `round2` and `branches[i].round3` in full. Each round has `replies` per actor (the same `reply` objects as the engine: `reason`, `message`, the decision fields), `chain` (what changed), `value`, `late`, `lost_accounts` and `options` (each with a euro `preview`).
+- **20 moves, not 16:** the engine has a fifth tariff response, "bring US final assembly forward" (`us_assembly`), which your Qwen runs predate. Add it as TARIFF 5 if you like; it has branches too.
+- **Don't mix models mid-game.** Your 10 worlds per move are Qwen; the branches are one Haiku world per move ("tariffs stay": the pay plan and a third fitter leaving land in round 2, and no tariff deal). In "you choose" mode, play the branch world from round 1, not a Qwen world spliced with a Haiku round 3. Label it "one recorded world, Claude Haiku".
+- **The story to tell at the end:** show the player's final value next to the AI CEO's choice and the floor. In SEA + hold, the AI CEO held €1M back for the US in round 1, so even realigning in round 2 (the best choice) ends at €1.72M, just under the €1.77M floor. That's the hedge trap from `/stress`, happening live.
+- **Engine fix that affects your Qwen data:** "Accept Harbor Ridge: waive 50% of the surcharge" is no longer offered when prices are held (there was nothing to waive). Your recorded Qwen worlds still contain that line under hold moves, so hide it there.
+- Also from the playthrough: the move name is lowercased on the guess screen ("€6m into southeast asia + hold us prices"); the result says "Second model (Haiku): 19 of 30" right after the effort-cut sentence, but 19 of 30 is the Haiku *falls-short* rate (the Haiku effort cut is 25 of 30); and the option cards need accessible names.
+
 ## Sat 28 Nov, ~22:45: pull everything as JSON for the Atenos-style frontend
 
 Every page's content is now also data, with CORS open (`Access-Control-Allow-Origin: *`), so your frontend can `fetch()` it straight from the browser. Base URL: `https://rehearse-ochre.vercel.app` (Maritime serves the same paths). Copy the numbers from these endpoints rather than from the HTML, so they stay in step when the engine changes.
