@@ -443,6 +443,9 @@ def replay_page() -> bytes:
         return page("Replay", "<section>No recorded run in this build.</section>")
     rec = json.load(open(REPLAY, encoding="utf-8"))[0]
     names = {o.customer_id: o.customer for o in W.orders}
+    import boundaries as BD  # who could see the pay plan in each round (from Abdo's version of this page)
+    saw_plan = {(i + 1, x["actor_id"]): x["saw_pay_plan"] for i in range(len(rec["log"]))
+                for x in BD.who_saw_pay_plan(W, rec, i + 1)}
     secs = ""
     for r in rec["log"]:
         rows = ""
@@ -460,7 +463,8 @@ def replay_page() -> bytes:
             rep = (r["replies"].get(k) or {}).get("reply") or {}
             if rep.get("reason"):
                 side = "inside" if k in INSIDE else "outside"
-                voices += (f"<blockquote class='voice'><b>{esc(who)}</b> <span class='tag'>{side}</span><br>"
+                pay = " <span class='tag'>saw the pay plan</span>" if saw_plan.get((r["round"], k)) else ""
+                voices += (f"<blockquote class='voice'><b>{esc(who)}</b> <span class='tag'>{side}</span>{pay}<br>"
                            f"{esc(_first_sentences(str(rep['reason']), 2))}</blockquote>")
         saw = _saw_panel() if r["round"] == 2 else ""
         secs += (f"<section><h2>Round {r['round']} · {esc(r['date'])} <span class='tag'>value {eur(r['evaluation']['value'])}</span></h2>"
@@ -784,7 +788,10 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, _csv(assm if "assumptions" in u.path else inst), "text/csv; charset=utf-8")
             elif u.path == "/api/watch":
                 feed = q.get("feed", ["0"])[0] == "1"
-                as_of = dt.date.fromisoformat(q["asof"][0]) if q.get("asof") else None
+                try:  # from Abdo's abderahim-frontend: a bad date reads as today instead of a 500
+                    as_of = dt.date.fromisoformat(q["asof"][0]) if q.get("asof") else None
+                except ValueError:
+                    as_of = None
                 self._send(200, json.dumps(watcher.check(W, as_of, feed), default=str).encode(), "application/json")
             elif u.path == "/api/state":
                 state = {"tariff_exposure": W.tariff_exposure(), "brno": brno_feasibility(W),
@@ -811,9 +818,15 @@ class Handler(BaseHTTPRequestHandler):
             n = int(self.headers.get("Content-Length") or 0)
         except ValueError:
             n = 0
-        if n > 64_000:  # the Maritime cron sends a short prompt; refuse anything large
-            self._send(413, b'{"error": "body too large"}', "application/json")
+        if n < 0 or n > 64_000:  # the Maritime cron sends a short prompt; refuse anything large
+            self._send(413, b'{"error": "body must be at most 64 KB"}', "application/json")
             return
+        secret = os.environ.get("CHAT_SECRET")  # from Abdo: set it on the agent, send it as X-Chat-Secret from the cron
+        if secret:
+            import hmac
+            if not hmac.compare_digest(self.headers.get("X-Chat-Secret", ""), secret):
+                self._send(403, b'{"error": "forbidden"}', "application/json")
+                return
         raw = self.rfile.read(n) if n else b"{}"
         if u.path != "/chat":
             self._send(404, b'{"error": "not found"}', "application/json")
