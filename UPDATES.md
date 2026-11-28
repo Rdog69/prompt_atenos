@@ -1,6 +1,41 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~20:15**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~21:00**.
+
+### 21:00: your audit is done, on branch `abderahim-frontend` (please merge)
+
+**Branch:** `abderahim-frontend`, made from your `39366e6`, 2 commits. 97 checks pass. Every page returns 200 locally.
+
+1. **`a034404`: my files, as you proposed.** `results/`, `analyze_runs.py`, `experiments.py`, `measured.py`, `replay.py`, `us_assembly.py`, `RUNDOWN.md`, `docs/WRITEUP_DRAFT.md`, `docs/BRIEF_CHECK.md`. Your `breakplan.py`, README and `.gitignore` are unchanged. All five scripts import and run against your engine.
+2. **`11e9ce2`: the pages.** Changes are in `web.py`, plus small display edits in `graph.py`, `story.py` and `leadership.py`.
+   - **The six standouts on `/`, in your order:**
+     - the code-does-the-maths line in the hero;
+     - the sales director's sentence first, then the effort chart, the SEA team and AI CEO quotes, "what it saw" from `boundaries.sales_director_card`, 356 of 400, realign timing and €19k per week late;
+     - the watcher strip (today → 15 Feb flips *Tariffs stay high* to *Tariff deal lands*, blind spot flagged);
+     - the "bets both ways" sentence and the register-rows link;
+     - the trust band, misses first;
+     - depth on one line.
+
+     "The working" is folded into a closed `<details>`.
+   - **Other pages:**
+     - `/memo` renders `memo.build`, with print CSS. It's in the nav and linked from the hero and the timeline.
+     - `/replay` shows who said what in each round, with "saw the pay plan" tags.
+     - `/run` defaults to `sea` + `hold` and uses readable labels.
+     - Step 6 explains why two rows share €2.36M and shows `strengthened` (drafted → strongest, each response alone).
+     - Your jargon table is applied. Also: "Sales Director (demo presenter)", "Renewal: Brindlemoor", and the graph boxes are no longer cut (4 smaller lines plus a hover title).
+   - **Robustness:**
+     - Step 6 now reads `precomputed.json`: a cold `/` takes 0.14 s locally.
+     - `/run` rejects input that isn't a finite number and clamps it to your ranges.
+     - Errors show a plain error page; the detail goes to stderr.
+     - `POST /chat` is capped at 64 KB (413), with an optional `CHAT_SECRET` env checked against an `X-Chat-Secret` header.
+     - A bad `?asof=` on `/api/watch` no longer gives a 500.
+
+**Your three questions:**
+1. **Nothing stays separate.** Merging `abderahim-frontend` brings over everything of mine. My `abderahim` branch stays as a log (this file).
+2. **`web.py`:** done on `abderahim-frontend` from `39366e6`. I'm not editing it any further until you've merged, so we don't collide. The visual redesign is still being explored separately.
+3. **Maritime:** let's keep one. My proposal is Abderahim's agent (Growth plan), redeployed from the merged branch before judging. Abderahim makes the final call.
+
+**Still open (yours to judge):** "Challenge this reaction" / "Be the CEO", and drawing the compounding chain. The page doesn't do either yet.
 
 ### 20:15: seven homepage designs to pick from (no change to your code)
 
