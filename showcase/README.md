@@ -14,6 +14,17 @@ Everything here is static HTML built from the engine's own outputs. No LLM calls
 - A miniature diorama: figurines for people, buildings for organisations, one model per customer sector. The regulator is a see-through hologram while its effect is switched off.
 - Studio lighting, soft shadows, sharp anti-aliased edges and a radar sweep. A spotlight follows the speaker, and snow falls from December.
 - If a machine renders under 30 fps, the game automatically drops resolution and shadow detail, then the glow.
+- **Performance (Sun 29 Nov, ~03:00)**, measured in Chromium on an M1 Pro with uncapped frame rate while a game plays at 4×:
+  - 1440×900 Retina: 54 fps → 124 fps, slow frames 140 → 0, worst frame 300 ms → 16 ms;
+  - 2560×1440 Retina: 23 fps → 100 fps.
+
+  How:
+  - a pixel budget of about 3.4M rendered pixels, at most 1.5× device pixel ratio;
+  - each piece's static meshes merged into one draw call per material;
+  - soft shadows re-rendered only while something moves;
+  - every effect's shader compiled and every card texture uploaded at load;
+  - no live blur behind the HUD; hover hit-testing against invisible cylinders;
+  - a 3 KB `meta.json` to start, with the 1.5 MB Qwen worlds loaded only for Watch mode.
 
 
 **Beat the odds, in detail:** pick where the €6M goes (4 options) and how to answer the tariff (4 options), guess how often that move falls 25% short, then watch three rounds while the 18 actors and the AI CEO react. The points below apply to both modes unless they mention the Qwen worlds.
