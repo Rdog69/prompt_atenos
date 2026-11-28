@@ -1,0 +1,279 @@
+"""Strategic Response Simulation engine (Atenos framework), coupled Vireon case.
+
+Round:  surprises -> phase 1 (partners, rivals, regulator, inside actors) -> phase 2 (each customer,
+        seeing peers' visible moves) -> phase 3 (Brno, seeing partner demands) -> code applies replies
+        -> company responds (options previewed in euros) -> evaluate -> log + failure chain.
+"""
+from __future__ import annotations
+
+import copy
+import datetime as dt
+import json
+import sys
+
+import grounding
+from actors import Actor, build_actors, common_context, dumps, system_prompt
+from assumptions import Assumptions
+from econ import ALLOC, SPEARHEAD_MOVES, TARIFF_MOVES, State, capacity_check, evaluate, surcharge_for
+from llm import LLMError, chat_many
+from world import TODAY, World, eur
+
+ROUND_DATES = [TODAY, dt.date(2026, 12, 15), dt.date(2027, 1, 20), dt.date(2027, 3, 1)]
+SURPRISES = {
+    "incentive-plan": {"source": "data: incentive_plan_2027.csv (dated December 2026)",
+                       "text": "The 2027 incentive plan is announced: sales director bonus 60% on US bookings growth through "
+                               "Harbor Ridge and 40% on group bookings; one-time bonus for opening a US sales office; 1.5x "
+                               "commission only for North America; SEA teams on flat quotas with no accelerator; SEA new hires "
+                               "get no commission for six months; executive share awards vest only if the Americas reach 25% "
+                               "of group revenue by 2028, SEA revenue does not count; Harbor Ridge's 3% growth rebate is paid "
+                               "from the international growth budget."},
+    "fitter-3": {"source": "scenario (assumption: one more Brno fitter leaves)",
+                 "text": "A third Brno separator fitter resigns, effective immediately."},
+    "tariff-deal": {"source": "scenario (README: the demo env scripts a January 2027 tariff deal)",
+                    "text": "A US-EU deal is announced: the US tariff on EU process equipment returns to 5% for shipments "
+                            "from 1 February 2027, and tariffs on EU pumps are expected to end."},
+}
+DEFAULT_SCHEDULE = {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}
+
+
+def parse_schedule(s: str | None) -> dict[int, list[str]]:
+    if not s:
+        return dict(DEFAULT_SCHEDULE)
+    out = {}
+    for part in s.split(";"):
+        if part.strip():
+            r, names = part.split(":")
+            out[int(r)] = [n.strip() for n in names.split(",") if n.strip()]
+    return out
+
+
+# ---------------------------------------------------------------- asking actors
+def actor_ctx(a: Actor, w: World, st: State, A: Assumptions, base: dict) -> dict:
+    ctx = a.context(w, st, A, base) if a.context else dict(base)
+    if a.actor_id.startswith("customer:"):
+        cid = a.actor_id.split(":")[1]
+        broken = {s["order"] for s in capacity_check(w, st, A)["broken_promises"]}
+        order = next(o for o in w.orders if o.customer_id == cid)
+        ctx |= {"vireon_promised_you_earlier_delivery": cid in st.promised,
+                "vireon_promise_broken": order.order_id in broken}
+    elif a.actor_id == "harbor_ridge":
+        ctx |= {"open_orders": [{"customer_id": o.customer_id, "customer": o.customer, "ship_date": o.ship_date.isoformat(),
+                                 "status": o.status, "price_protection_requested": o.protection,
+                                 "surcharge_share_of_list": round(surcharge_for(o, st, A), 3),
+                                 "cancelled": o.customer_id in st.cancelled} for o in w.orders],
+                "scheduled_protection_customers": [o.customer_id for o in w.orders if o.protection and o.status == "scheduled"
+                                                   and o.customer_id not in st.cancelled],
+                "broken_delivery_promises": [s["customer"] for s in capacity_check(w, st, A)["broken_promises"]]}
+    elif a.actor_id == "tallgrass":
+        ctx |= {"unhappy_customers": sorted({w_o.customer_id for w_o in w.orders
+                                             for m in st.public_moves if m["customer"] == w_o.customer}),
+                "protection_customers": [o.customer_id for o in w.orders if o.protection]}
+    elif a.actor_id == "brno":
+        ctx |= {"brno_hours_now": st.brno_hours, "expedite_requested": st.harbor_demand.get("type") == "expedite",
+                "harbor_ridge_demand": st.harbor_demand}
+    return ctx
+
+
+def ask_phase(actors: list[Actor], w: World, st: State, A: Assumptions, base: dict, mode: str,
+              judge: str | None, seed: int) -> dict[str, dict]:
+    out, jobs, keys = {}, [], []
+    for a in actors:
+        ctx = actor_ctx(a, w, st, A, base)
+        if judge and a.actor_id == judge:
+            out[a.actor_id] = {"reply": ask_judge(a, ctx), "source": "judge", "grounding": None}
+        elif mode == "offline":
+            out[a.actor_id] = {"reply": a.offline(ctx), "source": "offline", "grounding": None}
+        else:
+            sysmsg, user = system_prompt(a, w, st, A), "SITUATION:\n" + dumps(ctx)
+            jobs.append((sysmsg, user)); keys.append((a, ctx, sysmsg + user))
+    if jobs:
+        replies = chat_many(jobs, seed=seed, temperature=0.8)
+        for (a, ctx, prompt), r in zip(keys, replies):
+            if isinstance(r, LLMError) or not isinstance(r, dict):
+                print(f"  ! {a.name}: {r} -> offline policy", file=sys.stderr)
+                out[a.actor_id] = {"reply": a.offline(ctx), "source": "offline-fallback", "grounding": None}
+            else:
+                out[a.actor_id] = {"reply": r, "source": "llm", "grounding": grounding.check(r, prompt)}
+    return out
+
+
+def ask_judge(a: Actor, ctx: dict) -> dict:
+    print(f"\n>>> YOU ARE {a.name.upper()}\n{dumps({k: v for k, v in ctx.items() if k not in ('recent_public_events',)})}")
+    if a.actor_id == "harbor_ridge":
+        stance = input("stance [support/conditional/resist]: ").strip() or "conditional"
+        demand = {"type": "none"}
+        if stance == "conditional":
+            t = input("demand [expedite/cost_share]: ").strip() or "expedite"
+            ids = [x.strip() for x in input("customer ids (blank = scheduled protection customers): ").split(",") if x.strip()]
+            demand = {"type": t, "customer_ids": ids or ctx["scheduled_protection_customers"]}
+            if t == "expedite":
+                demand["weeks_earlier"] = int(input("weeks earlier [3]: ") or 3)
+            else:
+                demand["vireon_share_of_concession"] = float(input("share Vireon waives [0.5]: ") or 0.5)
+        return {"stance": stance, "demand": demand, "message_to_vireon": input("message to Vireon: "), "reason": "judge"}
+    return json.loads(input(f"JSON reply ({a.schema}):\n"))
+
+
+# ---------------------------------------------------------------- company responses
+def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
+    opts = [{"label": "Continue as planned", "apply": lambda s: None}]
+    d = st.harbor_demand or {}
+    ids = [c for c in (d.get("customer_ids") or []) if c not in st.cancelled and c in {o.customer_id for o in w.orders}]
+    if d.get("type") == "expedite" and ids:
+        wk = int(max(1, min(8, d.get("weeks_earlier", 3) or 3)))
+
+        def promise(s, ot):
+            for c in ids:
+                s.delays[c] = s.delays.get(c, 0) - wk
+                s.promised.add(c)
+            s.overtime_hours = ot
+            s.harbor_stance = "support"
+        opts.append({"label": f"Accept Harbor Ridge: promise {len(ids)} accounts delivery {wk} weeks earlier",
+                     "apply": lambda s: promise(s, 0.0)})
+        if st.offered_overtime:
+            ot = st.offered_overtime
+            opts.append({"label": f"Accept Harbor Ridge and buy {ot:.0f} h/wk Brno overtime",
+                         "apply": lambda s: promise(s, ot)})
+    if d.get("type") == "cost_share" and ids:
+        v = max(0.0, min(1.0, float(d.get("vireon_share_of_concession", 0.5) or 0.5)))
+
+        def waive(s):
+            s.concession.update({c: v for c in ids}); s.harbor_stance = "support"
+        opts.append({"label": f"Accept Harbor Ridge: waive {v:.0%} of the surcharge for {len(ids)} accounts", "apply": waive})
+    for m in TARIFF_MOVES:
+        if m != st.tariff:
+            opts.append({"label": f"Switch tariff response to '{m}'", "apply": lambda s, m=m: setattr(s, "tariff", m)})
+    if st.spearhead in ("sea", "split") and not st.incentives_aligned:
+        def realign(s):
+            s.incentives_aligned = True
+            if s.spearhead == "sea":
+                s.spearhead = "sea_aligned"
+        opts.append({"label": "Realign the 2027 incentive plan with the spearhead market", "apply": realign})
+    if st.spearhead in ("sea", "sea_aligned") and st.reserve_m == 0:
+        opts.append({"label": f"Hold €{A['us_reserve_m']:.0f}M of the budget as a US option (deploy only if tariffs end)",
+                     "apply": lambda s: setattr(s, "reserve_m", A["us_reserve_m"])})
+    if st.spearhead != "split":
+        opts.append({"label": "Re-split the spearhead budget €3M SEA / €3M US", "apply": lambda s: setattr(s, "spearhead", "split")})
+    declined_conditional = st.harbor_stance == "conditional"
+    for o in opts:
+        trial = copy.deepcopy(st)
+        o["apply"](trial)
+        if declined_conditional and trial.harbor_stance == "conditional":
+            trial.harbor_stance = "resist"  # assumption: a declined condition reads as resistance
+        e = evaluate(w, trial, A)
+        o["value"], o["broken"] = e["value"], len(e["capacity"]["broken_promises"])
+        o["preview"] = f"value {eur(e['value'])}, broken promises {o['broken']}"
+    return opts
+
+
+def choose(options: list[dict], company: str) -> dict:
+    if company == "manual":
+        print("\n>>> VIREON LEADERSHIP: choose a response")
+        for i, o in enumerate(options):
+            print(f"  [{i}] {o['label']}  ->  {o['preview']}")
+        return options[max(0, min(len(options) - 1, int(input("choice: ") or 0)))]
+    # auto: keep the move under test; only take contingency actions (switching moves is for manual/judge play)
+    options = [o for o in options if not o["label"].startswith(("Switch", "Re-split"))]
+    safe = [o for o in options if o["broken"] == 0] or options
+    best = max(o["value"] for o in safe)
+    # prefer the least disruptive option among those within €1k of the best
+    return next(o for o in safe if o["value"] >= best - 1_000)
+
+
+# ---------------------------------------------------------------- failure chains from state changes
+def snapshot(st: State) -> dict:
+    return {"cancelled": set(st.cancelled), "service": set(st.service_dropped), "sea_effort": st.sea_effort,
+            "hire_fill": st.hire_fill, "block": st.sea_local_content_block, "harbor": st.harbor_stance,
+            "sea_rival": st.sea_rival, "us_rival": st.us_rival, "brno": st.brno_hours, "revealed": list(st.revealed)}
+
+
+def state_events(b: dict, a: dict, w: World) -> list[str]:
+    name = {o.customer_id: o.customer for o in w.orders}
+    ev = [f"surprise: {s}" for s in a["revealed"] if s not in b["revealed"]]
+    ev += [f"{name[c]} cancels" for c in sorted(a["cancelled"] - b["cancelled"])]
+    ev += [f"{name[c]} drops service contract" for c in sorted(a["service"] - b["service"])]
+    if a["sea_effort"] < b["sea_effort"] - 0.05:
+        ev.append(f"sales director cuts SEA effort to {a['sea_effort']:.0%}")
+    if a["hire_fill"] < b["hire_fill"] - 0.05:
+        ev.append(f"SEA hiring falls to {a['hire_fill']:.0%} of plan")
+    if a["block"] > b["block"] + 0.01:
+        ev.append(f"SEA local-content rule blocks {a['block']:.0%} of SEA growth")
+    if a["harbor"] != b["harbor"] and a["harbor"] in ("conditional", "resist"):
+        ev.append(f"Harbor Ridge turns {a['harbor']}")
+    if a["sea_rival"] != b["sea_rival"] and a["sea_rival"] != "hold":
+        ev.append(f"SEA rival: {a['sea_rival']}")
+    if a["us_rival"] != b["us_rival"] and a["us_rival"] != "hold":
+        ev.append(f"Tallgrass: {a['us_rival']}")
+    if a["brno"] < b["brno"] - 1:
+        ev.append(f"Brno capacity falls to {a['brno']:.0f} h/wk")
+    return ev
+
+
+# ---------------------------------------------------------------- round + run
+def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=()) -> dict:
+    before = snapshot(st)
+    for s in new_surprises:
+        st.revealed.append(s)
+        if s == "fitter-3":
+            st.brno_hours = max(0.0, st.brno_hours - A["fitter_loss_hours"])
+    st.date = ROUND_DATES[min(st.round, len(ROUND_DATES) - 1)]
+    base = common_context(w, st, A, SURPRISES)
+    rec = {"round": st.round + 1, "date": st.date.isoformat(), "spearhead": st.spearhead, "tariff": st.tariff,
+           "revealed": list(st.revealed), "replies": {}, "effects": [], "chain": []}
+    for phase in (1, 2, 3):
+        group = [a for a in actors.values() if a.phase == phase]
+        answers = ask_phase(group, w, st, A, base, mode, judge, seed)
+        for a in group:
+            ans = answers[a.actor_id]
+            rec["replies"][a.actor_id] = ans
+            rec["effects"] += a.apply(st, ans["reply"], A, w)
+    rec["chain"] += [f"R{rec['round']}: {e}" for e in state_events(before, snapshot(st), w)]
+    opts = response_options(w, st, A)
+    pick = choose(opts, company)
+    pick["apply"](st)
+    rec["options"] = [{"label": o["label"], "preview": o["preview"]} for o in opts]
+    rec["response"] = pick["label"]
+    if pick["label"] != "Continue as planned":
+        rec["chain"].append(f"R{rec['round']}: Vireon: {pick['label']}")
+    ev = evaluate(w, st, A)
+    rec["evaluation"] = {"value": ev["value"], "tariff": ev["tariff"], "spearhead": ev["spearhead"],
+                         "late": [s["order"] for s in ev["capacity"]["late"]],
+                         "broken_promises": [s["customer"] for s in ev["capacity"]["broken_promises"]],
+                         "lost_accounts": ev["lost_accounts"]}
+    for b in rec["evaluation"]["broken_promises"]:
+        rec["chain"].append(f"R{rec['round']}: promise broken: {b}")
+    acts = {}
+    for k, v in rec["replies"].items():
+        if k.startswith("customer:"):
+            a = v["reply"].get("action", "accept")
+            acts[a] = acts.get(a, 0) + 1
+    rec["summary"] = (f"R{rec['round']} {rec['date']} [{st.spearhead} | {st.tariff}] customers {acts}; "
+                      f"Harbor Ridge {st.harbor_stance}; response: {pick['label']}; value {eur(ev['value'])}; "
+                      f"lost accounts {len(ev['lost_accounts'])}; broken promises {len(ev['capacity']['broken_promises'])}")
+    st.log.append(rec)
+    st.round += 1
+    return rec
+
+
+def run(spearhead: str, tariff: str, A: Assumptions, rounds: int = 3, schedule: dict | None = None,
+        mode: str = "offline", judge: str | None = None, company: str = "auto", seed: int = 0,
+        verbose: bool = True) -> State:
+    w = World.load()
+    actors = build_actors(w)
+    st = State(spearhead=spearhead, tariff=tariff, brno_hours=w.brno_capacity()["latest_actual"],
+               overtime_cost=A["overtime_cost_per_hour"], incentives_aligned=(spearhead == "sea_aligned"))
+    schedule = DEFAULT_SCHEDULE if schedule is None else schedule
+    for r in range(1, rounds + 1):
+        rec = play_round(w, st, A, actors, mode, judge, company, seed, schedule.get(r, []))
+        if verbose:
+            print(rec["summary"])
+            for c in rec["chain"]:
+                print("    " + c)
+    return st
+
+
+def grounding_report(states: list[State]) -> dict:
+    res = [v["grounding"] for st in states for rec in st.log for v in rec["replies"].values() if v["grounding"]]
+    g, c, r = grounding.rate(res)
+    bad = [u for x in res for u in x["ungrounded"]]
+    return {"grounded": g, "claimed": c, "rate": r, "examples_ungrounded": bad[:10], "replies_checked": len(res)}

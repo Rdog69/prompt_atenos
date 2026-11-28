@@ -39,6 +39,13 @@ DEFAULTS: dict[str, A] = {
     "us_gross_margin_no_tariff": A(0.33, "share", "US margin if tariffs end (assume SEA-like)", "assumption"),
     "us_volume_rebound_pct": A(15.0, "%", "US volume growth if tariffs end (drives Harbor Ridge rebate)", "scenario"),
     "new_hire_fill_rate_default": A(1.0, "share", "Share of planned SEA hires filled if nobody pushes back", "assumption"),
+    "sea_team_share_of_budget": A(2.5 / 6.0, "share", "Share of the SEA budget that is sales-team expansion (needs hires)", "data"),
+    # --- coupling and actor-effect mapping (how a reaction moves the numbers)
+    "us_relationship_loss_per_lost_account": A(0.05, "share of US gain", "US spearhead gain lost per US account cancelled or service lost", "assumption"),
+    "harbor_resist_penalty": A(0.20, "share of US gain", "US spearhead gain lost if Harbor Ridge resists", "assumption"),
+    "rival_price_cut_factor": A(0.75, "x gain", "Share gain kept in a market where the rival cuts price", "assumption"),
+    "rival_service_push_factor": A(0.85, "x gain", "Share gain kept where the rival pushes service/lead time", "assumption"),
+    "us_reserve_m": A(1.0, "€M", "Reserve held back for the US in the 'SEA + US option' response", "assumption"),
 }
 
 

@@ -1,9 +1,11 @@
-"""Actors for the Vireon tariff rehearsal.
+"""Actors for the coupled Vireon rehearsal (spearhead + US tariff response).
 
-Each actor gets a brief grounded in the data (with file citations), sees only
-information revealed so far, and must answer with structured JSON. Code then
-validates and applies the answer. Every actor also has an offline policy so
-the loop runs without an API key.
+Each actor has:
+  brief(w, st, A)  -> its role and interests, grounded in the data (with file citations)
+  context(...)     -> what it can see this round (only revealed information)
+  schema           -> the JSON it must return
+  offline(ctx)     -> a rule-based fallback (tests, demo safety net)
+  apply(...)       -> how code turns its reply into state changes (validated and clamped)
 """
 from __future__ import annotations
 
@@ -11,170 +13,309 @@ import json
 from dataclasses import dataclass
 from typing import Callable
 
+from assumptions import Assumptions
+from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, surcharge_for
 from world import World, eur
 
-COMMON_RULES = """You are one actor in a strategy rehearsal for Vireon, a fictional Finnish maker of pumps and separators.
+COMMON_RULES = """You are one actor in a strategy rehearsal for Vireon, a fictional Finnish maker of pumps, dosing equipment and separators (about €520M revenue).
 Rules:
-- Act in your OWN interest as described. You are not here to help Vireon.
-- Use only facts given to you. If you assume something, say so in "assumptions".
-- Cite the data behind your choice in "evidence" (file names / figures given to you).
+- Act in your OWN interest as described. You are not here to help Vireon, and you may do nothing.
+- Use only facts in YOUR ROLE and the SITUATION. Put anything you assume in "assumptions" (that field may contain guesses).
+- In "evidence", cite the facts behind your choice (file names / figures given to you). Do not invent figures in "reason" or "evidence".
 - Reply with ONE JSON object matching the schema. No prose outside JSON."""
+
+
+def clamp(x, lo, hi, default):
+    try:
+        return max(lo, min(hi, float(x)))
+    except (TypeError, ValueError):
+        return default
 
 
 @dataclass
 class Actor:
     actor_id: str
     name: str
-    side: str  # outside | inside
-    brief: Callable[[World], str]
+    side: str
+    phase: int
+    brief: Callable
     schema: str
-    offline: Callable[[dict], dict]
+    offline: Callable
+    apply: Callable
+    context: Callable | None = None  # (w, st, A, base) -> dict; default: base
 
 
-# ---------------------------------------------------------------- customers
-def _customers_brief(w: World) -> str:
-    lines = []
-    for o in w.orders:
-        lines.append(f"- {o.customer_id} {o.customer} ({o.segment}): order {o.order_id} {eur(o.list_value)} list, "
-                     f"ships {o.ship_date}, status '{o.status}', asked for price protection: {'yes' if o.protection else 'no'}, "
-                     f"US service contract {eur(o.service_contract_value)}/yr" if o.service_contract_value else
-                     f"- {o.customer_id} {o.customer} ({o.segment}): order {o.order_id} {eur(o.list_value)} list, "
-                     f"ships {o.ship_date}, status '{o.status}', asked for price protection: {'yes' if o.protection else 'no'}, no service contract")
-    return ("You play the 11 US customers with open Vireon separator orders (us_separator_orders_open.csv). "
-            "Each decides independently. Water utilities have fixed budgets and procurement rules; food processors care "
-            "about uptime and delivery dates. Switching is harder once an order is in assembly. "
-            "A local rival, Tallgrass Pump Works, offers 8-week lead times since May 2026 (events_log.csv).\n" + "\n".join(lines))
+def common_context(w: World, st: State, A: Assumptions, surprises: dict) -> dict:
+    recent = [e for e in w.raw["events_log"] if e["date"] >= "2026-08-01"]
+    return {
+        "date": st.date.isoformat(), "round": st.round + 1,
+        "vireon_spearhead_move": SPEARHEAD_MOVES[st.spearhead],
+        "vireon_tariff_move": TARIFF_MOVES[st.tariff],
+        "incentives_realigned_by_vireon": st.incentives_aligned,
+        "recent_public_events": [f"{e['date']} [{e['category']}/{e['market'] or 'group'}] {e['event']}" for e in recent],
+        "new_developments": [surprises[s]["text"] for s in st.revealed],
+        "previous_rounds": [r["summary"] for r in st.log],
+    }
 
 
-CUSTOMERS_SCHEMA = """{"reactions": [{"customer_id": "C0045", "action": "accept|share|delay|cancel",
-  "share_of_surcharge_paid": 0.0-1.0 (only for share), "delay_weeks": int (only for delay),
-  "drop_service_contract": bool, "reason": "...", "evidence": "..."}], "assumptions": "..."}"""
+# ======================================================================== customers (one agent each)
+def customer_actor(o) -> Actor:
+    cid = o.customer_id
+
+    def brief(w, st, A):
+        return (f"You are {o.customer} ({o.segment}, {o.customer_id}), a US customer of Vireon via its distributor Harbor Ridge. "
+                f"Your open order {o.order_id}: {eur(o.list_value)} list value, planned ship date {o.ship_date}, status "
+                f"'{o.status}' (us_separator_orders_open.csv). You {'asked Harbor Ridge for price protection' if o.protection else 'did not ask for price protection'}. "
+                + (f"You hold a Vireon US lifecycle service contract worth {eur(o.service_contract_value)} a year. " if o.service_contract_value else "You have no Vireon service contract. ")
+                + ("Water utilities run fixed budgets and formal procurement; changing supplier mid-order is slow. " if "Water" in o.segment
+                   else "Food and beverage processors care most about uptime and delivery dates. ")
+                + "A local US rival, Tallgrass Pump Works, offers 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv).")
+
+    def context(w, st, A, base):
+        peers = [m for m in st.public_moves if m["segment"] == o.segment or m["big_account"]]
+        return base | {"your_surcharge_share_of_list": round(surcharge_for(o, st, A), 3),
+                       "your_order_status": o.status, "already_cancelled": cid in st.cancelled,
+                       "harbor_ridge_this_round": st.log_harbor,
+                       "tallgrass_is_courting_you": cid in st.rival_targets,
+                       "what_peer_customers_did": peers[-6:]}
+
+    def offline(ctx):
+        s = ctx["your_surcharge_share_of_list"]
+        if ctx["already_cancelled"]:
+            return {"action": "accept", "reason": "already gone", "evidence": "", "drop_service_contract": False}
+        peer_cancels = [p for p in ctx["what_peer_customers_did"] if p["action"] == "cancel"]
+        if s > 0 and o.protection and ctx["tallgrass_is_courting_you"] and o.status == "scheduled":
+            return {"action": "cancel", "drop_service_contract": True, "reason": "asked for protection, got a surcharge; rival offers 8 weeks",
+                    "evidence": "price_protection_requested=yes; Tallgrass 8-week lead times"}
+        if s > 0 and peer_cancels and ctx["tallgrass_is_courting_you"] and o.status == "scheduled":
+            return {"action": "cancel", "drop_service_contract": False, "reason": "peers switched to Tallgrass",
+                    "evidence": "peer cancellations"}
+        if s > 0 and o.protection:
+            return {"action": "share", "share_of_surcharge_paid": 0.5, "drop_service_contract": False,
+                    "reason": "asked for protection; order already moving", "evidence": "price_protection_requested=yes"}
+        if s > 0 and ctx["tallgrass_is_courting_you"]:
+            return {"action": "delay", "delay_weeks": 4, "drop_service_contract": False, "reason": "comparing rival quote",
+                    "evidence": "Tallgrass courting"}
+        return {"action": "accept", "drop_service_contract": False, "reason": "surcharge tolerable or none", "evidence": ""}
+
+    def apply(st, r, A, w):
+        a = r.get("action", "accept")
+        fx = []
+        if cid in st.cancelled:
+            return fx
+        if a == "cancel":
+            st.cancelled.add(cid); fx.append(f"{o.customer} cancels {eur(o.list_value)}")
+        elif a == "share":
+            st.shares[cid] = clamp(r.get("share_of_surcharge_paid"), 0, 1, 0.5); fx.append(f"{o.customer} pays {st.shares[cid]:.0%} of surcharge")
+        elif a == "delay":
+            wk = int(clamp(r.get("delay_weeks"), 0, 12, 2)); st.delays[cid] = st.delays.get(cid, 0) + wk
+            fx.append(f"{o.customer} delays {wk} weeks")
+        if r.get("drop_service_contract") and o.service_contract_value and cid not in st.service_dropped:
+            st.service_dropped.add(cid); fx.append(f"{o.customer} drops service contract {eur(o.service_contract_value)}/yr")
+        if a in ("cancel", "delay", "share") or r.get("drop_service_contract"):
+            st.public_moves.append({"round": st.round + 1, "customer": o.customer, "segment": o.segment, "action": a,
+                                    "big_account": o.list_value >= 600_000, "reason": str(r.get("reason", ""))[:160]})
+        return fx
+
+    return Actor(f"customer:{cid}", o.customer, "outside", 2, brief,
+                 '{"action": "accept|share|delay|cancel", "share_of_surcharge_paid": 0-1, "delay_weeks": int, '
+                 '"drop_service_contract": bool, "reason": "...", "evidence": "...", "assumptions": "..."}',
+                 offline, apply, context)
 
 
-def _customers_offline(ctx: dict) -> dict:
-    out = []
-    targets = set(ctx.get("rival_targets", []))
-    for o in ctx["orders"]:
-        s = ctx["surcharges"][o["customer_id"]]
-        if s == 0:
-            a = {"action": "accept", "reason": "no surcharge"}
-        elif o["protection"] and o["status"] == "scheduled" and o["customer_id"] in targets:
-            a = {"action": "cancel", "drop_service_contract": True, "reason": "asked for protection, rival offered 8 weeks"}
-        elif o["protection"]:
-            a = {"action": "share", "share_of_surcharge_paid": 0.5, "reason": "asked for protection; order already in assembly"}
-        elif o["customer_id"] in targets:
-            a = {"action": "delay", "delay_weeks": 4, "reason": "comparing with rival quote"}
-        else:
-            a = {"action": "accept", "reason": "surcharge within budget tolerance"}
-        out.append({"customer_id": o["customer_id"], **a, "evidence": "offline policy"})
-    return {"reactions": out, "assumptions": "offline rule-based policy"}
+# ======================================================================== Harbor Ridge
+def _harbor_brief(w, st, A):
+    return ("You are Harbor Ridge, Vireon's US distributor. You earn a 23% commission on list value (company_profile.csv) "
+            "and a 3% rebate on year-on-year US volume growth, paid from Vireon's international growth budget "
+            "(incentive_plan_2027.csv / harbor_ridge_monthly.csv). US volume has fallen since the tariffs, so your rebate "
+            "has mostly been zero. A surcharge earns you no commission and strains your customer relationships. Four of the "
+            "eleven open separator customers asked YOU for price protection (events_log.csv, 2026-10-22). You care whether "
+            "Vireon invests in the US or elsewhere. You may support, make your support conditional, or resist.")
 
 
-# ---------------------------------------------------------------- Harbor Ridge
-def _harbor_brief(w: World) -> str:
-    return ("You play Harbor Ridge, Vireon's US distributor. You earn a 23% commission on list value "
-            "(company_profile.csv) and a 3% rebate on year-on-year US volume growth, paid quarterly "
-            "(harbor_ridge_monthly.csv); US volume has fallen since the tariffs, so the rebate has mostly been zero. "
-            "A tariff surcharge does not earn you commission, but it risks your customer relationships and volume. "
-            "Four of the eleven open separator customers asked YOU for price protection (events_log.csv, 2026-10-22). "
-            "You may support Vireon's move, resist it, or make it conditional on something you want, "
-            "for example earlier delivery for your key accounts, Vireon sharing the cost, or marketing support.")
+def _harbor_offline(ctx):
+    if ctx["vireon_tariff_move"].startswith("Hold"):
+        return {"stance": "support", "demand": {"type": "none"}, "message_to_vireon": "Holding prices keeps my accounts.",
+                "reason": "volume", "evidence": "23% commission on list"}
+    return {"stance": "conditional",
+            "demand": {"type": "expedite", "customer_ids": ctx["scheduled_protection_customers"], "weeks_earlier": 3,
+                       "text": "Ship my price-protection accounts 3 weeks earlier and I'll sell the surcharge."},
+            "message_to_vireon": "I can carry the surcharge if delivery beats Tallgrass.",
+            "reason": "protect volume and rebate", "evidence": "four customers asked for price protection"}
 
 
-HARBOR_SCHEMA = """{"stance": "support|conditional|resist",
- "demand": {"type": "none|expedite|cost_share|other", "customer_ids": ["C0045"], "weeks_earlier": int,
-            "vireon_share_of_concession": 0.0-1.0, "text": "..."},
- "message_to_vireon": "...", "reason": "...", "evidence": "...", "assumptions": "..."}"""
+def _harbor_apply(st, r, A, w):
+    st.harbor_stance = r.get("stance", "support") if r.get("stance") in ("support", "conditional", "resist") else "support"
+    st.harbor_demand = r.get("demand") or {"type": "none"}
+    st.log_harbor = {"stance": st.harbor_stance, "message": str(r.get("message_to_vireon", ""))[:200]}
+    return [f"Harbor Ridge: {st.harbor_stance} ({st.harbor_demand.get('type', 'none')})"]
 
 
-def _harbor_offline(ctx: dict) -> dict:
-    prot = [o["customer_id"] for o in ctx["orders"] if o["protection"] and o["status"] == "scheduled"]
-    if ctx["move"] in ("surcharge", "targeted", "share"):
-        return {"stance": "conditional",
-                "demand": {"type": "expedite", "customer_ids": prot + [o["customer_id"] for o in ctx["orders"]
-                                                                       if o["status"] == "scheduled"][:2],
-                           "weeks_earlier": 3, "text": "Ship my key accounts 3 weeks earlier and I'll sell the surcharge."},
-                "message_to_vireon": "I can carry the surcharge if delivery beats Tallgrass.",
-                "reason": "protect volume and rebate", "evidence": "offline policy", "assumptions": ""}
-    return {"stance": "support", "demand": {"type": "none"}, "message_to_vireon": "Holding prices protects volume.",
-            "reason": "volume", "evidence": "offline policy", "assumptions": ""}
+# ======================================================================== Tallgrass (US rival)
+def _tallgrass_brief(w, st, A):
+    return ("You are Tallgrass Pump Works, a US manufacturer competing with Vireon. You opened a second US plant in May 2026 and "
+            "offer 8-week lead times; you pay no EU import tariff (events_log.csv). Local US makers raised list prices about "
+            "1.5% (Jul 2025) and 2% (Mar 2026). You hear which Vireon customers are unhappy. Choose where to attack, or hold. "
+            "Customer ids you may target: " + ", ".join(f"{o.customer_id} {o.customer}" for o in w.orders))
 
 
-# ---------------------------------------------------------------- Tallgrass
-def _rival_brief(w: World) -> str:
-    return ("You play Tallgrass Pump Works, a US manufacturer competing with Vireon. You opened a second US plant in "
-            "May 2026 and offer 8-week lead times (events_log.csv). You pay no EU import tariff. Local US makers raised "
-            "list prices about 1.5% (Jul 2025) and 2% (Mar 2026). You hear through the market which Vireon customers are "
-            "unhappy. Choose where to attack, or hold.")
+def _tallgrass_offline(ctx):
+    if ctx["vireon_tariff_move"].startswith("Hold"):
+        return {"action": "hold", "customer_ids": [], "offer": "", "reason": "Vireon absorbed the tariff", "evidence": ""}
+    return {"action": "target_customers", "customer_ids": ctx["unhappy_customers"] or ctx["protection_customers"],
+            "offer": "8-week delivery, no tariff", "reason": "customers resisting the surcharge", "evidence": "8-week lead times"}
 
 
-RIVAL_SCHEMA = """{"action": "hold|target_customers|price_cut|lead_time_push", "customer_ids": ["C0045"],
- "offer": "...", "reason": "...", "evidence": "...", "assumptions": "..."}"""
+def _tallgrass_apply(st, r, A, w):
+    act = r.get("action", "hold")
+    ids = {o.customer_id for o in w.orders}
+    if act in ("target_customers", "price_cut", "lead_time_push"):
+        st.rival_targets |= {c for c in (r.get("customer_ids") or []) if c in ids}
+        st.us_rival = "price_cut" if act == "price_cut" else "service_push"
+    return [f"Tallgrass: {act} {sorted(st.rival_targets)}"]
 
 
-def _rival_offline(ctx: dict) -> dict:
-    if ctx["move"] == "hold":
-        return {"action": "hold", "customer_ids": [], "offer": "", "reason": "Vireon absorbed the tariff",
-                "evidence": "offline policy", "assumptions": ""}
-    unhappy = [r["customer_id"] for r in ctx.get("last_reactions", []) if r["action"] in ("share", "delay", "cancel")]
-    unhappy = unhappy or [o["customer_id"] for o in ctx["orders"] if o["protection"]]
-    return {"action": "target_customers", "customer_ids": unhappy, "offer": "8-week delivery at list, no tariff",
-            "reason": "customers resisting the surcharge", "evidence": "offline policy", "assumptions": ""}
+# ======================================================================== SEA regional rival
+def _sea_rival_brief(w, st, A):
+    return ("You are a regional Southeast Asian pump maker. You opened a service centre in Ho Chi Minh City in February 2026 "
+            "(events_log.csv). Vireon sells in SEA at par with local competitors (spearhead_market_comparison.csv). If Vireon "
+            "pours money into your region you can cut price, push service and lead time, or hold.")
 
 
-# ---------------------------------------------------------------- Brno (operations, inside)
-def _brno_brief(w: World) -> str:
+def _sea_rival_offline(ctx):
+    if "Southeast Asia" in ctx["vireon_spearhead_move"] and ctx["round"] >= 2:
+        return {"action": "price_cut", "reason": "defend home market against a €6M push", "evidence": "HCMC service centre"}
+    return {"action": "hold", "reason": "no threat yet", "evidence": ""}
+
+
+def _sea_rival_apply(st, r, A, w):
+    act = r.get("action", "hold")
+    st.sea_rival = act if act in ("hold", "price_cut", "service_push") else "hold"
+    return [f"SEA rival: {st.sea_rival}"]
+
+
+# ======================================================================== SEA procurement regulator
+def _regulator_brief(w, st, A):
+    return ("You represent public procurement authorities for water utilities in Vireon's SEA growth markets (Singapore, "
+            "Indonesia, Vietnam). Many water customers are public utilities buying through public procurement. Indonesia "
+            "applies domestic-content (TKDN) requirements in government procurement. You respond to a foreign supplier "
+            "scaling up sales: you may do nothing, tighten local-content or local-service requirements, or welcome it. "
+            "Report the share of Vireon's planned SEA growth your action would block (0-1) and state that as an assumption.")
+
+
+def _regulator_offline(ctx):
+    if "Southeast Asia" in ctx["vireon_spearhead_move"] and ctx["round"] >= 2:
+        return {"action": "local_content", "blocked_share_of_sea_growth": 0.15,
+                "reason": "public water tenders in Indonesia favour domestic content", "evidence": "TKDN",
+                "assumptions": "15% of planned SEA growth is Indonesian public utility tenders (offline scenario)"}
+    return {"action": "none", "blocked_share_of_sea_growth": 0.0, "reason": "", "evidence": ""}
+
+
+def _regulator_apply(st, r, A, w):
+    st.sea_local_content_block = max(st.sea_local_content_block, clamp(r.get("blocked_share_of_sea_growth"), 0, 0.6, 0.0))
+    return [f"SEA regulator: {r.get('action', 'none')} (blocks {st.sea_local_content_block:.0%} of SEA growth)"]
+
+
+# ======================================================================== sales director (inside)
+def _sales_brief(w, st, A):
+    return ("You are Vireon's sales director. You wrote the November proposal to make Southeast Asia the 2027 spearhead market "
+            "with the €6M budget (spearhead_budget.csv). Your pay follows whatever incentive plan is in force; if a new plan is "
+            "announced in NEW DEVELOPMENTS, it applies to you from 2027, unless Vireon has realigned incentives. Decide how hard "
+            "you will actually push each market (effort 0-1), and say what you will tell the leadership team.")
+
+
+def _sales_offline(ctx):
+    revealed = any("incentive plan" in d.lower() for d in ctx["new_developments"])
+    if revealed and not ctx["incentives_realigned_by_vireon"]:
+        return {"sea_effort": 0.6, "us_effort": 1.0, "recommendation": "Keep SEA on paper; my bonus is US bookings.",
+                "reason": "60% of bonus on US bookings growth", "evidence": "incentive_plan_2027.csv"}
+    return {"sea_effort": 1.0, "us_effort": 1.0, "recommendation": "Execute the plan as approved.", "reason": "", "evidence": ""}
+
+
+def _sales_apply(st, r, A, w):
+    st.sea_effort = clamp(r.get("sea_effort"), 0, 1, 1.0)
+    st.us_effort = clamp(r.get("us_effort"), 0, 1, 1.0)
+    return [f"Sales director effort: SEA {st.sea_effort:.0%}, US {st.us_effort:.0%}"]
+
+
+# ======================================================================== SEA sales team (inside)
+def _sea_team_brief(w, st, A):
+    return ("You speak for Vireon's Singapore sales and service team (27 people, headcount_monthly.csv) and the candidates it "
+            "must hire in Jakarta and Ho Chi Minh City (€2.5M of the plan is team expansion, spearhead_budget.csv). Under the "
+            "2027 plan, if announced, SEA has flat quotas with no new-market accelerator and new hires earn no commission for "
+            "six months. Estimate what share of planned hires you can actually fill (0-1) and whether anyone leaves.")
+
+
+def _sea_team_offline(ctx):
+    revealed = any("incentive plan" in d.lower() for d in ctx["new_developments"])
+    if revealed and not ctx["incentives_realigned_by_vireon"]:
+        return {"hire_fill_rate": 0.6, "reason": "no commission for six months deters good sellers",
+                "evidence": "incentive_plan_2027.csv"}
+    return {"hire_fill_rate": 1.0, "reason": "", "evidence": ""}
+
+
+def _sea_team_apply(st, r, A, w):
+    st.hire_fill = clamp(r.get("hire_fill_rate"), 0, 1, 1.0)
+    return [f"SEA team fills {st.hire_fill:.0%} of planned hires"]
+
+
+# ======================================================================== Brno (inside)
+def _brno_brief(w, st, A):
     cap = w.brno_capacity()
-    return (f"You play Aino Niemi, COO, speaking for the Brno plant. Brno assembles all US separator orders. "
-            f"Latest actual: {cap['latest_actual']:.0f} assembly hours a week for US orders (week {cap['latest_actual_week']}), "
-            f"plan {cap['current_plan']:.0f}, after two fitters left in November (brno_assembly_hours_weekly.csv). "
-            f"The decision 'Assemble US separator orders in Brno' has a tripwire at 400 hours a week (decisions.csv). "
-            f"You can offer overtime, but every overtime hour tires a smaller team and Europe orders also need Brno. "
-            f"Say what capacity you can commit and whether requested delivery promises are realistic.")
+    return (f"You are Aino Niemi, COO, speaking for the Brno plant, which assembles all US separator orders. Latest actual: "
+            f"{cap['latest_actual']:.0f} assembly hours a week for US orders (week {cap['latest_actual_week']}), plan "
+            f"{cap['current_plan']:.0f}, after two fitters left in November (brno_assembly_hours_weekly.csv). The decision "
+            f"'Assemble US separator orders in Brno' has a tripwire at 400 hours a week (decisions.csv). Say what weekly US "
+            f"capacity you can sustain until March, how much overtime you would offer, and at what cost per hour.")
 
 
-BRNO_SCHEMA = """{"hours_per_week": int (US orders, sustained until March), "overtime_hours_per_week": int,
- "overtime_cost_per_hour_eur": number, "position": "...", "reason": "...", "evidence": "...", "assumptions": "..."}"""
+def _brno_offline(ctx):
+    return {"hours_per_week": ctx["brno_hours_now"], "overtime_hours_per_week": 30 if ctx["expedite_requested"] else 0,
+            "overtime_cost_per_hour_eur": 60, "position": "Some overtime, no new fitters before March.",
+            "reason": "two fitters left", "evidence": "brno_assembly_hours_weekly.csv"}
 
 
-def _brno_offline(ctx: dict) -> dict:
-    asked = ctx.get("expedite_requested", False)
-    return {"hours_per_week": 368, "overtime_hours_per_week": 30 if asked else 0, "overtime_cost_per_hour_eur": 60,
-            "position": "We can add some overtime, not more fitters before March.",
-            "reason": "two fitters left", "evidence": "brno_assembly_hours_weekly.csv", "assumptions": "€60/h overtime"}
+def _brno_apply(st, r, A, w):
+    st.brno_hours = clamp(r.get("hours_per_week"), 0, 600, st.brno_hours)
+    st.offered_overtime = clamp(r.get("overtime_hours_per_week"), 0, 120, 0)
+    st.overtime_cost = clamp(r.get("overtime_cost_per_hour_eur"), 20, 200, A["overtime_cost_per_hour"])
+    return [f"Brno: {st.brno_hours:.0f} h/wk, offers {st.offered_overtime:.0f} h/wk overtime at €{st.overtime_cost:.0f}/h"]
 
 
-# ---------------------------------------------------------------- Sales director (inside)
-def _sales_brief(w: World) -> str:
-    return ("You play Vireon's sales director. You wrote the November proposal to make Southeast Asia the 2027 "
-            "spearhead market with the €6M budget (spearhead_budget.csv). Your current bonus terms are whatever has been "
-            "revealed to you in this rehearsal; if a new incentive plan is revealed, it applies to you from 2027. "
-            "React to the tariff move and to what customers and Harbor Ridge did. Say what you will push for.")
-
-
-SALES_SCHEMA = """{"pushes_for": "US|SEA|neutral", "recommendation": "...", "reason": "...", "evidence": "...", "assumptions": "..."}"""
-
-
-def _sales_offline(ctx: dict) -> dict:
-    if "incentive-plan" in ctx.get("revealed", []):
-        return {"pushes_for": "US", "recommendation": "Keep US customers whole; reconsider the spearhead.",
-                "reason": "2027 bonus is 60% US bookings growth", "evidence": "incentive_plan_2027.csv", "assumptions": ""}
-    return {"pushes_for": "SEA", "recommendation": "Protect margin in the US; keep the €6M for Southeast Asia.",
-            "reason": "tariff makes US uncompetitive", "evidence": "spearhead proposal", "assumptions": ""}
-
-
-ACTORS: dict[str, Actor] = {
-    "customers": Actor("customers", "US customers (11 open orders)", "outside", _customers_brief, CUSTOMERS_SCHEMA, _customers_offline),
-    "harbor_ridge": Actor("harbor_ridge", "Harbor Ridge (US distributor)", "outside", _harbor_brief, HARBOR_SCHEMA, _harbor_offline),
-    "tallgrass": Actor("tallgrass", "Tallgrass Pump Works (US rival)", "outside", _rival_brief, RIVAL_SCHEMA, _rival_offline),
-    "brno": Actor("brno", "Brno plant / COO", "inside", _brno_brief, BRNO_SCHEMA, _brno_offline),
-    "sales_director": Actor("sales_director", "Sales director", "inside", _sales_brief, SALES_SCHEMA, _sales_offline),
+SCHEMAS = {
+    "harbor_ridge": '{"stance": "support|conditional|resist", "demand": {"type": "none|expedite|cost_share", "customer_ids": ["C0045"], '
+                    '"weeks_earlier": int, "vireon_share_of_concession": 0-1, "text": "..."}, "message_to_vireon": "...", '
+                    '"reason": "...", "evidence": "...", "assumptions": "..."}',
+    "tallgrass": '{"action": "hold|target_customers|price_cut|lead_time_push", "customer_ids": ["C0045"], "offer": "...", '
+                 '"reason": "...", "evidence": "...", "assumptions": "..."}',
+    "sea_rival": '{"action": "hold|price_cut|service_push", "reason": "...", "evidence": "...", "assumptions": "..."}',
+    "sea_regulator": '{"action": "none|local_content|local_service|welcome", "blocked_share_of_sea_growth": 0-1, "reason": "...", '
+                     '"evidence": "...", "assumptions": "..."}',
+    "sales_director": '{"sea_effort": 0-1, "us_effort": 0-1, "recommendation": "...", "reason": "...", "evidence": "...", "assumptions": "..."}',
+    "sea_team": '{"hire_fill_rate": 0-1, "reason": "...", "evidence": "...", "assumptions": "..."}',
+    "brno": '{"hours_per_week": int, "overtime_hours_per_week": int, "overtime_cost_per_hour_eur": number, "position": "...", '
+            '"reason": "...", "evidence": "...", "assumptions": "..."}',
 }
 
 
-def actor_prompt(actor: Actor, w: World, situation: str) -> tuple[str, str]:
-    system = COMMON_RULES + "\n\nYOUR ROLE:\n" + actor.brief(w) + "\n\nJSON SCHEMA:\n" + actor.schema
-    return system, situation
+def build_actors(w: World) -> dict[str, Actor]:
+    acts = {
+        "harbor_ridge": Actor("harbor_ridge", "Harbor Ridge (US distributor)", "outside", 1, _harbor_brief, SCHEMAS["harbor_ridge"], _harbor_offline, _harbor_apply),
+        "tallgrass": Actor("tallgrass", "Tallgrass Pump Works (US rival)", "outside", 1, _tallgrass_brief, SCHEMAS["tallgrass"], _tallgrass_offline, _tallgrass_apply),
+        "sea_rival": Actor("sea_rival", "Regional SEA pump maker", "outside", 1, _sea_rival_brief, SCHEMAS["sea_rival"], _sea_rival_offline, _sea_rival_apply),
+        "sea_regulator": Actor("sea_regulator", "SEA public procurement", "outside", 1, _regulator_brief, SCHEMAS["sea_regulator"], _regulator_offline, _regulator_apply),
+        "sales_director": Actor("sales_director", "Sales director", "inside", 1, _sales_brief, SCHEMAS["sales_director"], _sales_offline, _sales_apply),
+        "sea_team": Actor("sea_team", "SEA sales team", "inside", 1, _sea_team_brief, SCHEMAS["sea_team"], _sea_team_offline, _sea_team_apply),
+        "brno": Actor("brno", "Brno plant / COO", "inside", 3, _brno_brief, SCHEMAS["brno"], _brno_offline, _brno_apply),
+    }
+    for o in w.orders:
+        a = customer_actor(o)
+        acts[a.actor_id] = a
+    return acts
+
+
+def system_prompt(actor: Actor, w: World, st: State, A: Assumptions) -> str:
+    return COMMON_RULES + "\n\nYOUR ROLE:\n" + actor.brief(w, st, A) + "\n\nJSON SCHEMA:\n" + actor.schema
 
 
 def dumps(x) -> str:

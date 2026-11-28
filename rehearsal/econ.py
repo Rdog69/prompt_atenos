@@ -1,0 +1,175 @@
+"""Coupled economics: the US tariff response and the 2027 spearhead decision.
+
+All consequences are computed here. Actors only set the state fields they
+control (reactions, effort, rival moves); every conversion from a reaction to
+euros goes through a labelled number in assumptions.py.
+"""
+from __future__ import annotations
+
+import datetime as dt
+from dataclasses import dataclass, field
+
+from assumptions import Assumptions
+from world import TODAY, World, market_growth, rebate_exposure, schedule_brno
+
+TARIFF_MOVES = {
+    "hold": "Hold US list prices and absorb the 15% duty in the margin.",
+    "surcharge": "Add a tariff surcharge of 10% of list to all 11 open US separator orders.",
+    "targeted": "Honour the 4 price-protection requests; surcharge the other 7.",
+    "share": "Offer every customer a 50/50 split of the extra duty (5% surcharge).",
+}
+SPEARHEAD_MOVES = {
+    "sea": "Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal).",
+    "us": "Put the full €6M into the US instead.",
+    "split": "Split the budget €3M Southeast Asia / €3M US.",
+    "sea_aligned": "Southeast Asia, and realign the 2027 incentive plan so SEA bookings count for bonuses and share awards.",
+}
+ALLOC = {"sea": (6.0, 0.0), "us": (0.0, 6.0), "split": (3.0, 3.0), "sea_aligned": (6.0, 0.0)}
+
+
+@dataclass
+class State:
+    spearhead: str
+    tariff: str
+    round: int = 0
+    date: dt.date = TODAY
+    revealed: list[str] = field(default_factory=list)
+    # tariff side
+    cancelled: set[str] = field(default_factory=set)
+    service_dropped: set[str] = field(default_factory=set)
+    shares: dict[str, float] = field(default_factory=dict)
+    delays: dict[str, int] = field(default_factory=dict)
+    promised: set[str] = field(default_factory=set)
+    concession: dict[str, float] = field(default_factory=dict)
+    brno_hours: float = 368.0
+    overtime_hours: float = 0.0
+    overtime_cost: float = 60.0
+    harbor_stance: str = "support"
+    harbor_demand: dict = field(default_factory=lambda: {"type": "none"})
+    log_harbor: dict | None = None
+    offered_overtime: float = 0.0
+    us_rival: str = "hold"
+    rival_targets: set[str] = field(default_factory=set)
+    public_moves: list[dict] = field(default_factory=list)  # visible customer moves (for contagion)
+    # spearhead side
+    sea_effort: float = 1.0
+    us_effort: float = 1.0
+    hire_fill: float = 1.0
+    incentives_aligned: bool = False
+    reserve_m: float = 0.0
+    sea_rival: str = "hold"
+    sea_local_content_block: float = 0.0
+    log: list[dict] = field(default_factory=list)
+
+    def tariffs_ended(self) -> bool:
+        return "tariff-deal" in self.revealed
+
+
+# ---------------------------------------------------------------- tariff side
+def duty_rate(o, st: State, A: Assumptions) -> float:
+    if st.tariffs_ended() and o.ship_date >= dt.date(2027, 2, 1):
+        return A["tariff_deal_duty"]
+    return 0.15
+
+
+def surcharge_for(o, st: State, A: Assumptions) -> float:
+    base = {"hold": 0.0, "surcharge": A["surcharge_full"], "share": A["surcharge_share"],
+            "targeted": 0.0 if o.protection else A["surcharge_full"]}[st.tariff]
+    cap = max(0.0, duty_rate(o, st, A) - 0.05)  # a tariff surcharge only passes through duty above the old 5%
+    return min(base, cap) * (1 - st.concession.get(o.customer_id, 0.0))
+
+
+def tariff_pnl(w: World, st: State, A: Assumptions) -> dict:
+    margin = 0.0
+    for o in w.orders:
+        if o.customer_id in st.cancelled:
+            continue
+        paid = surcharge_for(o, st, A) * st.shares.get(o.customer_id, 1.0)
+        margin += o.margin(duty_rate(o, st, A), surcharge=paid * (1 - A["surcharge_commission"]))
+    ot = st.overtime_hours * st.overtime_cost * 17.6
+    lost_service = sum(o.service_contract_value for o in w.orders if o.customer_id in st.service_dropped)
+    return {"equipment_margin": margin, "overtime_cost": ot,
+            "service_revenue_lost_per_year": lost_service,
+            "service_margin_lost_horizon": lost_service * A["us_service_margin"] * A["horizon_years"]}
+
+
+def capacity_check(w: World, st: State, A: Assumptions) -> dict:
+    remaining = {"in final assembly": 1 - A["progress_final_assembly"], "in assembly": 1 - A["progress_in_assembly"],
+                 "scheduled": 1.0}
+    sched = schedule_brno(w.orders, st.brno_hours + st.overtime_hours, delays=st.delays,
+                          cancelled=st.cancelled, remaining=remaining)
+    cust = {o.order_id: o.customer_id for o in w.orders}
+    late = [s for s in sched if s["slip_days"] > 0]
+    return {"hours_per_week": st.brno_hours + st.overtime_hours, "late": late,
+            "broken_promises": [s for s in late if cust[s["order"]] in st.promised]}
+
+
+# ---------------------------------------------------------------- spearhead side
+def spearhead_value(w: World, st: State, A: Assumptions) -> dict:
+    mg = market_growth(w)
+    sea_m, us_m = ALLOC[st.spearhead]
+    sea_m = max(0.0, sea_m - st.reserve_m)
+    us_reserve = st.reserve_m if st.tariffs_ended() else 0.0  # the reserve is only deployed if tariffs end
+    us_m += us_reserve
+    rebate = rebate_exposure(w, A["us_volume_rebound_pct"])["rebate_per_year"] / 1e6 if st.tariffs_ended() else 0.0
+    budget = sea_m + us_m
+    scale = max(0.0, (budget - rebate) / budget) if budget else 0.0  # rebate is paid from the same budget
+    sea_m, us_m = sea_m * scale, us_m * scale
+
+    team = A["sea_team_share_of_budget"]
+    sea_eff = sea_m * (team * st.hire_fill + (1 - team)) * st.sea_effort
+    rival_f = {"hold": 1.0, "price_cut": A["rival_price_cut_factor"], "service_push": A["rival_service_push_factor"]}
+    sea_pp = sea_eff * A["share_gain_pp_per_m_sea"] * rival_f.get(st.sea_rival, 1.0) * (1 - st.sea_local_content_block)
+
+    lost_accounts = len(st.cancelled | st.service_dropped)
+    relationship = max(0.0, 1 - A["us_relationship_loss_per_lost_account"] * lost_accounts
+                       - (A["harbor_resist_penalty"] if st.harbor_stance == "resist" else 0.0))
+    us_gain = A["share_gain_pp_per_m_us"] * (A["us_gain_multiplier_no_tariff"] if st.tariffs_ended() else 1.0)
+    us_pp = us_m * st.us_effort * us_gain * rival_f.get(st.us_rival, 1.0) * relationship
+
+    sea_size = mg["Southeast Asia"]["market_eur_m"] * (1 + mg["Southeast Asia"]["growth_pct"] / 100)
+    us_size = mg["United States"]["market_eur_m"] * (1 + mg["United States"]["growth_pct"] / 100)
+    us_margin = A["us_gross_margin_no_tariff"] if st.tariffs_ended() else A["us_gross_margin_tariff"]
+    sea_rev, us_rev = sea_pp / 100 * sea_size * 1e6, us_pp / 100 * us_size * 1e6
+    return {"sea_spend_m": sea_m, "us_spend_m": us_m, "rebate_drain_m": rebate if budget else 0.0,
+            "sea_effective_m": sea_eff, "us_relationship": relationship,
+            "sea_share_gain_pp": sea_pp, "us_share_gain_pp": us_pp,
+            "sea_revenue_2027": sea_rev, "us_revenue_2027": us_rev,
+            "margin_gain_2027": sea_rev * A["sea_gross_margin"] + us_rev * us_margin}
+
+
+def evaluate(w: World, st: State, A: Assumptions) -> dict:
+    t, s, c = tariff_pnl(w, st, A), spearhead_value(w, st, A), capacity_check(w, st, A)
+    value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"]
+    return {"value": value, "tariff": t, "spearhead": s, "capacity": c,
+            "lost_accounts": sorted(st.cancelled | st.service_dropped)}
+
+
+def required_effectiveness_ratio(w: World, A: Assumptions, p_tariffs_end: float) -> float:
+    """'What would have to be true': how many times more share points per euro the SEA spend
+    must buy than the US spend for SEA to win, given P(tariffs end). Uses only market sizes and
+    margins from the data plus the labelled no-tariff assumptions; independent of the invented
+    absolute share-gain rates."""
+    mg = market_growth(w)
+    sea_size = mg["Southeast Asia"]["market_eur_m"] * (1 + mg["Southeast Asia"]["growth_pct"] / 100)
+    us_size = mg["United States"]["market_eur_m"] * (1 + mg["United States"]["growth_pct"] / 100)
+    sea_factor = A["sea_gross_margin"] * sea_size
+    us_factor = us_size * ((1 - p_tariffs_end) * A["us_gross_margin_tariff"]
+                           + p_tariffs_end * A["us_gain_multiplier_no_tariff"] * A["us_gross_margin_no_tariff"])
+    return us_factor / sea_factor
+
+
+def breakeven_tariff_end(w: World, A: Assumptions) -> dict:
+    """Probability of tariffs ending at which US beats SEA on 2027 spearhead margin, all else default.
+    Answers 'what would have to be true for the decision to flip?'."""
+    def val(move, ended):
+        st = State(spearhead=move, tariff="hold", revealed=["tariff-deal"] if ended else [])
+        return spearhead_value(w, st, A)["margin_gain_2027"]
+    sea_on, sea_off = val("sea", False), val("sea", True)
+    us_on, us_off = val("us", False), val("us", True)
+    # p*us_off + (1-p)*us_on = p*sea_off + (1-p)*sea_on
+    denom = (us_off - us_on) - (sea_off - sea_on)
+    p = (sea_on - us_on) / denom if denom else None
+    return {"sea_if_tariffs_stay": sea_on, "sea_if_tariffs_end": sea_off,
+            "us_if_tariffs_stay": us_on, "us_if_tariffs_end": us_off,
+            "breakeven_probability": p}

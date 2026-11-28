@@ -18,14 +18,20 @@ cd rehearsal; py -3 brief.py
 ```
 
 ```powershell
-cd rehearsal; py -3 sim.py --offline --compare
+cd rehearsal; py -3 run.py --offline
 ```
-
-Live LLM actors (costs credit, about 3 cents per run with Claude Haiku 5.5): copy `.env.example` to `.env`, add `OPENROUTER_API_KEY`, then run without `--offline`.
 
 ```powershell
-cd rehearsal; py -3 sim.py --move targeted --judge harbor_ridge
+cd rehearsal; py -3 run.py --offline --compare
 ```
+
+Live LLM actors (costs credit, about 3 cents per run with Claude Haiku 5.5): copy `.env.example` to `.env`, add `OPENROUTER_API_KEY`, then use `--live`.
+
+```powershell
+cd rehearsal; py -3 run.py --live --spearhead sea --tariff targeted --judge harbor_ridge --company manual
+```
+
+Test an assumption: `--set share_gain_pp_per_m_sea=0.25`. Change the surprises: `--schedule "2:fitter-3;3:tariff-deal"`.
 
 Only the Python 3.12 standard library is needed. No pip installs.
 
@@ -42,8 +48,10 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 |---|---|
 | `rehearsal/world.py` | Deterministic world model built from the 31 Vireon CSVs: order margins, duty, Brno scheduling, instruments re-read from raw data, market growth, Harbor Ridge rebate, incentive alignment, overdue follow-ups |
 | `rehearsal/assumptions.py` | Every number that is **not** in the data, labelled (`assumption` / `scenario` / `derived` / `data`) and overridable |
-| `rehearsal/actors.py` | Actor briefs grounded in the data, JSON schemas, offline fallback policies |
-| `rehearsal/sim.py` | Round loop, company response options with previewed consequences, move comparison |
+| `rehearsal/econ.py` | Coupled economics: tariff response + 2027 spearhead, service value over a horizon, Harbor Ridge rebate drain, and the "what would have to be true" ratio |
+| `rehearsal/actors.py` | 18 actors: 11 US customers (one agent each, seeing peers' moves), Harbor Ridge, Tallgrass, SEA rival, SEA procurement regulator, sales director, SEA sales team, Brno. Each has a grounded brief, a JSON schema, an offline policy and code that applies its reply |
+| `rehearsal/engine.py` | Phased rounds, surprises, company responses previewed in euros, failure chains built from state changes |
+| `rehearsal/run.py` | CLI: single rehearsal, judge/manual play, two-world comparison (tariffs stay vs tariff deal), failure-chain coverage |
 | `rehearsal/llm.py` | OpenRouter client (stdlib): disk cache, parallel calls, spend tracking. Points at any OpenAI-compatible server (e.g. vLLM on CSC) |
 | `rehearsal/grounding.py` | Checks that every number an actor *claims* is traceable to what it was given |
 | `rehearsal/issues.py` | Evaluation checklist: issues planted in the data, with computed evidence |
@@ -65,6 +73,7 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 6. **The 4 price-protection customers ship earliest and hold about €544k/yr of service contracts.**
 7. **Follow-ups are overdue,** including the tariff-exposure list that was due *before* the tariff meeting.
 8. **If a tariff deal lands, 6 of the 11 open orders ship after 1 Feb,** so the surcharge's gain nearly disappears while its relationship cost remains.
+9. **What the SEA proposal implicitly assumes:** for SEA to beat spending the same €6M in the US, each euro in SEA must win **≥2.45× the share points** a euro wins in the US even if tariffs never end, and **2.75–3.7×** at today's 27% market odds of tariffs ending. Computed from market sizes and margins in the data; the proposal never states it.
 
 ## Data
 
