@@ -85,9 +85,9 @@ We won't claim "X% accurate prediction". The brief says the aim is not to predic
 | Eval checklist | **18 computed issues** |
 | Measured actor behaviour feeding the offline model | **Done**: sales effort 0.33, SEA hiring 0.38 under the drafted plan |
 | Maritime: judge-facing web app + 24/7 watcher | **Live**: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/ (6-hourly scheduled check) |
-| Distance to failure | Built by Abdo on `abderahim-break-the-plan`; to merge, using measured effort instead of 0.6 |
+| Distance to failure | **Merged** (`breakplan.py`, by Abdo) with measured effort 0.33 / hire fill 0.38 and measured priors (2 of 2, Laplace 0.75). Drafted SEA plan breaks on 1 event at 20/25/30% loss (−€1.01M of €2.36M); realigned needs 2-3+ |
 | Backtest 2025 pump surcharge | Next (< $0.10) |
-| Branch recognition ("rehearse once, recognise the branch later") | Next: map failure-chain signatures to instrument movements in the watcher |
+| Branch recognition ("rehearse once, recognise the branch later") | **Done**: 5 rehearsed branches as instrument patterns in `watcher.py`; consequence recomputed at the live reading; pay-plan branch flagged as a blind spot; tested (case date / 20 Jan between branches / 15 Feb flipped) |
 | "Unpriced reactions" log | Next |
 | Baseline + held-out anomaly test | Next ($1-3) |
 | Per-executive pre-reads | Next (~$0.50) |

@@ -150,8 +150,23 @@ def mutation_test(w: World, trials_per_instrument: int = 300, seed: int = 7) -> 
     check("stale precision >= 95%", precision >= 0.95)
 
 
+def branch_recognition(w: World) -> None:
+    """The watcher must say which rehearsed branch reality is on, and flip when the world picks the other one."""
+    import watcher
+    print("== Branch recognition (watcher)")
+    st = lambda d, feed: {b["id"]: b["status"] for b in watcher.check(w, d, feed)["branches"]}
+    now, mid, late = st(None, False), st(dt.date(2027, 1, 20), True), st(dt.date(2027, 2, 15), True)
+    check("case date: on 'tariffs stay'", now["tariffs-stay"] == "on this branch", now["tariffs-stay"])
+    check("case date: not on 'tariff deal'", now["tariff-deal"] == "not on it", now["tariff-deal"])
+    check("case date: Brno squeeze recognised (368 h < 400)", now["brno-squeeze"] == "on this branch")
+    check("pay-plan branch flagged as a blind spot (no instrument)", now["incentive-drag"] == "blind spot")
+    check("20 Jan: between the two tariff branches", mid["tariffs-stay"] == mid["tariff-deal"] == "partly", str(mid))
+    check("15 Feb: flipped to 'tariff deal'", late["tariff-deal"] == "on this branch" and late["tariffs-stay"] == "not on it")
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
     mutation_test(world)
+    branch_recognition(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

@@ -65,7 +65,7 @@ def _sea_budget(st: State) -> float:
     return max(0.0, ALLOC[st.spearhead][0] - st.reserve_m)
 
 
-def build_events(w: World) -> list[Event]:
+def build_events(w: World, A: Assumptions) -> list[Event]:
     ev: list[Event] = []
     anniv = _service_anniversaries()
 
@@ -177,21 +177,26 @@ def build_events(w: World) -> list[Event]:
     misaligned = lambda w, st, A: _sea_budget(st) > 0 and not st.incentives_aligned
 
     def effort_cut(w, st, A):
-        st.sea_effort = min(st.sea_effort, 0.6)
+        st.sea_effort = min(st.sea_effort, A["sea_effort_misaligned"])
 
     def hires_fail(w, st, A):
-        st.hire_fill = min(st.hire_fill, 0.6)
+        st.hire_fill = min(st.hire_fill, A["hire_fill_misaligned"])
 
-    ev.append(Event("sales:sea_effort_cut", "Sales director quietly prioritises US bookings (SEA effort 60%)",
-                    "Sales director", "reaction", misaligned, effort_cut, lambda w, st, A: 0.60,
-                    "data-informed: 60% of the sales director's 2027 bonus is US bookings growth (incentive_plan_2027.csv)",
+    ev.append(Event("sales:sea_effort_cut",
+                    f"Sales director quietly prioritises US bookings (SEA effort {A['sea_effort_misaligned']:.0%})",
+                    "Sales director", "reaction", misaligned, effort_cut, lambda w, st, A: A["p_effort_cut_misaligned"],
+                    "measured: in the seeded live runs the AI sales director cut SEA effort to 0.30-0.35 in 2 of 2 "
+                    "unaligned announcements (60% of its 2027 bonus is US bookings, incentive_plan_2027.csv); "
+                    "prior = Laplace-smoothed 2 of 2, small n",
                     {"question": "SEA share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
                      "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
                      "not_holding": "below 60%", "revisit_when": "Two months below 90%",
                      "data_file": "incentive_plan_2027.csv"}))
-    ev.append(Event("sea_team:hires_fail", "SEA hiring stalls at 60% of plan (no commission for 6 months)",
-                    "SEA sales team", "reaction", misaligned, hires_fail, lambda w, st, A: 0.40,
-                    "data-informed: SEA new hires get no commission in their first six months (incentive_plan_2027.csv)",
+    ev.append(Event("sea_team:hires_fail",
+                    f"SEA hiring stalls at {A['hire_fill_misaligned']:.0%} of plan (no commission for 6 months)",
+                    "SEA sales team", "reaction", misaligned, hires_fail, lambda w, st, A: A["p_hires_fail_misaligned"],
+                    "measured: the AI SEA team filled 0.45 and 0.30 of hires in 2 of 2 unaligned announcements "
+                    "(new hires get no commission for six months, incentive_plan_2027.csv); prior = Laplace-smoothed 2 of 2",
                     {"question": "SEA hires signed vs plan (Singapore, Jakarta, Ho Chi Minh City)",
                      "look_at": "Headcount report", "unit": "% of plan", "cadence": "monthly", "holding": "90% or more",
                      "weakened": "60-90%", "not_holding": "below 60%", "revisit_when": "Offer acceptance below 70%",
@@ -371,6 +376,10 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
          "smallest number of events (actor reactions or surprises, each only if the plan provokes it) that breaks it. "
          "This measures robustness, not probability. 'Sampled worlds broken' uses the labelled priors below and is "
          "only as good as they are.", "",
+         "Caveats: (1) value = margin on the 11 open US orders (one-off) - service margin lost over the horizon "
+         "+ 2027 spearhead margin (one year), so the break floor mixes one-off and annual money; "
+         "(2) sampled worlds treat events as independent, so contagion between customers is ignored here "
+         "(the live engine models it); (3) priors marked 'measured' come from a handful of live LLM runs.", "",
          "| Plan | Expected value | Distance to failure | Minimal breaking sets | Sampled worlds broken |",
          "|---|---|---|---|---|"]
     for r in sorted(results, key=lambda r: (-(r["distance_to_failure"] or 99), r["share_of_sampled_worlds_broken"])):
@@ -387,7 +396,7 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
             if m["hedges"]:
                 h = m["hedges"][0]
                 cost = h["premium_if_nothing_happens"]
-                cost_s = f"costs {eur(cost)} if nothing happens" if cost > 0 else "costs nothing if nothing happens"
+                cost_s = f"costs {eur(cost)} if nothing happens" if cost > 0 else "no modelled cost if nothing happens"
                 fate = "keeps the plan intact" if h["keeps_plan_intact"] else "softens it but the plan still breaks"
                 L.append(f"  \nPre-commit: **{h['response']}**. Prevents {eur(h['loss_prevented'])} of the loss "
                          f"({fate}); {cost_s}.")
@@ -395,7 +404,8 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
                 L.append("  \nNo pre-agreeable lever helps against this set: treat it as a decision point.")
             L.append(f"  \nWatch first: `{m['first_signal']}`")
         for nr in r["no_regret_levers"]:
-            L.append(f"\n**No-regret move:** {nr['response']} (protects against the sets above at no cost).")
+            L.append(f"\n**No-regret move:** {nr['response']} (protects against the sets above at no modelled cost; "
+                     "real costs such as renegotiating pay are not in the model).")
         for b in r["dominated_by"]:
             L.append(f"\n**Note:** this move is beaten even if nothing goes wrong by: {b['change']} "
                      f"(+{eur(b['gain_if_nothing_happens'])}).")
@@ -426,7 +436,7 @@ def main() -> None:
 
     A = Assumptions.parse(a.set)
     w = World.load()
-    events = build_events(w)
+    events = build_events(w, A)
     plans = ([tuple(p.split(":")) for p in a.plans.split(",")] if a.plans else
              [(s, t) for s in SPEARHEAD_MOVES for t in TARIFF_MOVES])
     results = [analyse_plan(w, A, events, s, t, a.loss, a.max_k, a.top) for s, t in plans]

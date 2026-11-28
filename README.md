@@ -112,3 +112,18 @@ Everything in `rehearsal/` was written during the event. Prior work by a team me
 - The offline policies now use these **measured** values (effort 0.33, hiring 0.38) instead of invented ones.
 - Grounding across about 600 replies: 96.6–97.0%. After handing actors code-computed euro amounts: **98.1–98.2%**. Target ≥99%. The remaining misses are actors halving or summing figures in their head.
 - OpenRouter spend to date: $0.55 of $30.
+
+## Break the plan + branch recognition (offline, free)
+
+- **Distance to failure** (`breakplan.py`, by Abdo): the smallest set of actor reactions or shocks that cuts a plan's value by at least 25%. It now uses the **measured** AI behaviour (SEA effort 0.33, hire fill 0.38; prior 0.75 from 2 of 2 live runs, small n).
+
+  | plan | 20% loss | 25% | 30% |
+  |---|---|---|---|
+  | SEA as drafted (`sea:hold`) | 1 | 1 | 1 |
+  | SEA realigned (`sea_aligned:hold`) | 2 | 3 | >4 |
+  | split (`split:hold`) | 1 | 2 | 3 |
+  | US (`us:hold`) | 2 | 2 | >4 |
+
+  The drafted plan's own pay plan is its biggest single risk: **−€1.01M of €2.36M from one reaction.** Realigning before the plan is signed in December prevents all of it, at no *modelled* cost.
+- **Rehearse once, recognise the branch later** (`watcher.py`, `/watch`): each rehearsed branch is stored as the instrument pattern it leaves behind. On the case date the watcher says we are on *tariffs stay*, *Brno squeeze* (1 order late at 368 h/wk) and *protection drift* (€544k/yr; Brindlemoor renews 4 Dec). On 20 Jan (scenario feed) we are *between* the two tariff branches. On 15 Feb it flips to *tariff deal* (SEA now needs 5.88× vs 3.70×). The pay-plan branch is a **blind spot**: no instrument in the register can see it.
+

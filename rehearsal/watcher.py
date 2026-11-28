@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import datetime as dt
 
-from world import TODAY, World, _band, check_instruments
+from assumptions import Assumptions
+from econ import State, capacity_check, required_effectiveness_ratio
+from world import TODAY, World, _band, check_instruments, eur
 
 # Pre-committed responses: agreed in the meeting, fired by the watcher. Proposals from the rehearsal,
 # owners from people.csv / assumptions.csv.
@@ -86,7 +88,114 @@ def check(w: World, as_of: dt.date | None = None, feed: bool = False) -> dict:
             r["fired"] = True
             r["agreed_response"] = r["agreed_response"] or RESPONSES["brno-assembly-hours"]["weakened"]
     alerts = [r for r in rows if r["fired"] and (r["unrecorded_change"] or feed)]
-    return {"as_of": as_of.isoformat(), "scenario_feed": feed, "instruments": rows, "alerts": alerts}
+    branches, unlinked = recognise(w, rows, as_of)
+    return {"as_of": as_of.isoformat(), "scenario_feed": feed, "instruments": rows, "alerts": alerts,
+            "branches": branches, "fired_not_rehearsed": unlinked}
+
+
+# ---------------------------------------------------------------- rehearse once, recognise the branch later
+# Each rehearsed branch is written as the instrument pattern it produces. When later readings match the
+# pattern, the watcher says which branch reality is on, recomputes the rehearsed consequence at today's
+# reading (code, not stored text) and surfaces the response agreed for that branch.
+WORSE = {"weakened", "not holding"}
+
+
+def _brno(w: World, A: Assumptions, v: dict) -> str:
+    h = v["brno-assembly-hours"]
+    late = capacity_check(w, State(spearhead="sea", tariff="hold", brno_hours=h), A)["late"]
+    by_id = {o.order_id: o for o in w.orders}
+    if not late:
+        return f"At {h:g} h/week every US order still ships on time through Christmas."
+    worst = max(late, key=lambda s: s["slip_days"])
+    prot = [by_id[s["order"]].customer for s in late if by_id[s["order"]].protection]
+    return (f"At {h:g} h/week, with Christmas weeks at {A['christmas_capacity_factor']:.1%} of normal, {len(late)} US order(s) "
+            f"ship late, worst +{worst['slip_days']} days ({by_id[worst['order']].customer})"
+            + (f"; late price-protection accounts: {', '.join(prot)}." if prot else "."))
+
+
+def _stay(w: World, A: Assumptions, v: dict) -> str:
+    x = w.tariff_exposure()
+    if v["tariff-rate"] < 10:
+        return (f"Duty is back at {v['tariff-rate']:g}%: the 'hold US prices' bet holds again, "
+                f"and the spearhead's bet that tariffs stay high has lost its premise.")
+    return (f"Duty at {v['tariff-rate']:g}%: holding prices cuts margin on the {x['orders']} open orders from "
+            f"{x['margin_pct_at_5']:.0f}% to {x['margin_pct_at_15']:.0f}%. The 'hold US prices' bet is broken; "
+            f"the spearhead's bet that tariffs stay high is holding.")
+
+
+def _deal(w: World, A: Assumptions, v: dict) -> str:
+    p = v["tariffs-end-probability"] / 100
+    after = sum(o.ship_date >= dt.date(2027, 2, 1) for o in w.orders)
+    was = "" if abs(p - 0.27) < 0.005 else f" (was {required_effectiveness_ratio(w, A, 0.27):.2f}x at 27% on the case date)"
+    return (f"{after} of {len(w.orders)} open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. "
+            f"At {p:.0%} odds of tariffs ending, SEA must win {required_effectiveness_ratio(w, A, p):.2f}x the share "
+            f"points per euro the US wins{was}.")
+
+
+def _protect(w: World, A: Assumptions, v: dict) -> str:
+    prot = sorted((o for o in w.orders if o.protection and o.service_contract_value), key=lambda o: o.ship_date)
+    due = sorted((o.service_renewal_date, o.customer, o.service_contract_value) for o in prot if o.service_renewal_date)
+    nxt = "; ".join(f"{c} renews {d:%d %b} ({eur(val)}/yr)" for d, c, val in due[:2])
+    return (f"Renewals at {v['renewals']:g}% (tripwire 90%). {eur(sum(o.service_contract_value for o in prot))}/yr of "
+            f"service contracts sit with the price-protection customers" + (f"; next: {nxt}." if nxt else "."))
+
+
+def _drag(w: World, A: Assumptions, v: dict) -> str:
+    import breakplan  # distance to failure: the single largest rehearsed loss
+    ev = {e.eid: e for e in breakplan.build_events(w, A)}
+    v0 = breakplan.value_with(w, "sea", "hold", A, ())
+    v1 = breakplan.value_with(w, "sea", "hold", A, (ev["sales:sea_effort_cut"],))
+    return (f"The largest single rehearsed loss: {eur(v0 - v1)} of {eur(v0)} if the plan is signed as drafted "
+            f"(AI sales director's measured SEA effort {A['sea_effort_misaligned']:.0%}). No instrument in the register "
+            f"can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.")
+
+
+BRANCHES = [
+    {"id": "tariffs-stay", "name": "Tariffs stay high", "rehearsed_in": "run.py --compare (world: tariffs stay)",
+     "signature": [("tariff-rate", WORSE), ("tariffs-end-probability", {"holding"})], "consequence": _stay,
+     "owner": "Mikko Saar (CFO)",
+     "response": "Apply the targeted response: honour the 4 protection requests, surcharge the rest; keep the spearhead."},
+    {"id": "tariff-deal", "name": "Tariff deal lands", "rehearsed_in": "run.py --compare (world: tariff deal)",
+     "signature": [("tariffs-end-probability", {"not holding"}), ("us-duty-rate", {"not holding"})], "consequence": _deal,
+     "owner": "Leadership team",
+     "response": "Drop the surcharge, release the €1M US reserve, reopen the spearhead split with the US share."},
+    {"id": "brno-squeeze", "name": "Brno can't keep the US delivery promise", "rehearsed_in": "engine shock 'fitter-3'",
+     "signature": [("brno-assembly-hours", WORSE)], "consequence": _brno, "owner": "Aino Niemi (COO)",
+     "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h."},
+    {"id": "protection-drift", "name": "Price-protection customers drift away", "rehearsed_in": "customer agents (service lapse)",
+     "signature": [("renewals", WORSE)], "consequence": _protect, "owner": "Oskari Laine (EVP Lifecycle Services)",
+     "response": "Targeted renewal terms for the protection accounts before their anniversaries."},
+    {"id": "incentive-drag", "name": "Pay plan pulls effort away from SEA",
+     "rehearsed_in": "seeded live runs + breakplan.py sea:hold",
+     "signature": [("sea-pipeline-share", WORSE)], "consequence": _drag, "owner": "CEO + sales director",
+     "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December."},
+]
+
+
+def recognise(w: World, rows: list[dict], as_of: dt.date) -> tuple[list[dict], list[str]]:
+    A = Assumptions()
+    now = {r["instrument_id"]: r for r in rows}
+    values = {i: r["now"]["value"] for i, r in now.items()}
+    out = []
+    for b in BRANCHES:
+        conds = []
+        for iid, allowed in b["signature"]:
+            r = now.get(iid)
+            conds.append({"instrument_id": iid, "needs": sorted(allowed),
+                          "now": r["now"]["outcome"] if r else None, "met": bool(r) and r["now"]["outcome"] in allowed})
+        blind = [c["instrument_id"] for c in conds if c["now"] is None]
+        met = sum(c["met"] for c in conds)
+        status = ("blind spot" if blind else "on this branch" if met == len(conds)
+                  else "partly" if met else "not on it")
+        out.append({"id": b["id"], "name": b["name"], "status": status, "signposts": conds, "blind": blind,
+                    "matched": f"{met}/{len(conds)}", "rehearsed_in": b["rehearsed_in"], "owner": b["owner"],
+                    "response": b["response"] if status in ("on this branch", "blind spot") else None,
+                    "consequence": b["consequence"](w, A, values)})
+    covered = {iid for b, o in zip(BRANCHES, out) if o["status"] in ("on this branch", "partly") for iid, _ in b["signature"]}
+    unlinked = [r["instrument_id"] for r in rows if r["fired"] and r["instrument_id"] not in covered]
+    order = {"on this branch": 0, "blind spot": 1, "partly": 2, "not on it": 3}
+    out.sort(key=lambda o: order[o["status"]])
+    return out, unlinked
 
 
 def summary_text(res: dict) -> str:
@@ -97,6 +206,13 @@ def summary_text(res: dict) -> str:
         lines.append(f"- {r['instrument_id']}: {r['now']['value']:g} ({r['now']['outcome']}) {flag}{extra}")
         if r["fired"] and r["agreed_response"]:
             lines.append(f"    -> {r['owner']}: {r['agreed_response']}")
+    lines.append("Rehearsed branches:")
+    for b in res.get("branches", []):
+        lines.append(f"- [{b['status'].upper()}] {b['name']} ({b['matched']} signposts): {b['consequence']}")
+        if b["response"]:
+            lines.append(f"    -> {b['owner']}: {b['response']}")
+    if res.get("fired_not_rehearsed"):
+        lines.append(f"Fired but not linked to any rehearsed branch (re-rehearse): {', '.join(res['fired_not_rehearsed'])}")
     return "\n".join(lines)
 
 

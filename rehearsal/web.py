@@ -173,12 +173,28 @@ def watch_page(q: dict) -> bytes:
                  f"<td>{esc(rec['value'])} ({esc(rec['outcome'])})<div class='muted'>{esc(rec['at'])}</div></td>"
                  f"<td>{r['now']['value']:g} ({esc(r['now']['outcome'])})<div class='muted'>{esc(r['now']['source'])}</div></td>"
                  f"<td>{st}{unrec}</td><td>{resp}</td></tr>")
+    cls = {"on this branch": "fired", "blind spot": "fired", "partly": "tag", "not on it": "ok"}
+    brows = ""
+    for b in res["branches"]:
+        sp = ", ".join(f"{esc(c['instrument_id'])}: {esc(c['now'] or 'no instrument')}" for c in b["signposts"])
+        resp = f"<b>{esc(b['owner'])}</b>: {esc(b['response'])}" if b["response"] else "<span class='muted'>-</span>"
+        brows += (f"<tr><td><span class='{cls[b['status']]}'>{esc(b['status'])}</span><div class='muted'>{esc(b['matched'])} signposts</div></td>"
+                  f"<td><b>{esc(b['name'])}</b><div class='muted'>{sp}<br>rehearsed in: {esc(b['rehearsed_in'])}</div></td>"
+                  f"<td>{esc(b['consequence'])}</td><td>{resp}</td></tr>")
+    unl = (f"<p class='muted'>Fired but not linked to any rehearsed branch (re-rehearse with this reading): "
+           f"<b>{esc(', '.join(res['fired_not_rehearsed']))}</b></p>" if res["fired_not_rehearsed"] else "")
+    branch_sec = f"""<section><h2>Which rehearsed branch are we on? <span class="tag">rehearse once, recognise the branch later</span></h2>
+<p class="muted">Each branch the rehearsal produced is written as the instrument pattern it leaves behind. The consequence is
+recomputed by the engine at today's reading, not stored text. "Blind spot" = a rehearsed branch no instrument in the register can see.</p>
+<table><tr><th>Status</th><th>Branch</th><th>Rehearsed consequence at today's reading</th><th>Pre-agreed response</th></tr>{brows}</table>{unl}</section>"""
     steps = "".join(f"<a href='/watch?feed=1&asof={d}'>{d}</a> · " for d in ("2026-11-23", "2026-12-15", "2027-01-20", "2027-02-15"))
     body = f"""<section><h2>Signpost watcher <span class="tag">runs 24/7 on Maritime</span></h2>
 <p>Re-reads every instrument from the raw data, compares it with what the decision register last recorded, and surfaces the
 response leadership agreed in advance. As of <b>{res['as_of']}</b>{' with the <b>scenario feed</b>' if feed else ' (data only)'}.</p>
 <p class="muted">Time leap (scenario feed replaying the developments the case README says Atenos's demo scripts): {steps}
-<a href="/watch">data only</a></p>
+<a href="/watch">data only</a></p></section>
+{branch_sec}
+<section><h2>Instruments</h2>
 <table><tr><th>Instrument</th><th>Register says</th><th>Now</th><th>Status</th><th>Pre-agreed response</th></tr>{rows}</table></section>
 <section class="muted">Scenario readings are labelled and never written into the data. JSON: <a href="/api/watch">/api/watch</a>.
 Maritime cron triggers call <code>POST /chat</code>, which runs this check and logs it.</section>"""
