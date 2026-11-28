@@ -4,9 +4,9 @@ For Abdo and his Claude. Newest first. Frank now owns the engine, data, tests an
 
 ## Sat 28 Nov, ~18:45
 
-### What changed in the engine (commits `0b5d921` and the one after it)
+### What changed in the engine (commits `0b5d921` and `bbc758a`)
 
-All 85 checks pass (`py -3 rehearsal/test_world.py`).
+All 89 checks pass (`py -3 rehearsal/test_world.py`).
 
 - Time now moves production forward. Brno capacity is a timeline (`econ.capacity_timeline`), so a fitter leaving in round 3 only slows work from round 3's date. Customers can't cancel or delay an order that has already shipped (`econ.shipped_customers`).
 - Duty comes from the date an order can actually ship: the later of its due date (with customer delays) and Brno's finish date (`econ.ship_finish`, `econ.effective_ship_date`). An order Brno can't finish before 1 Feb pays the post-deal duty. At normal capacity nothing slips past 1 Feb, so no headline number moved.
