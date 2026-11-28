@@ -5,7 +5,7 @@ Prompt Strategy Hackathon (Aaltoes, Espoo, 28–29 Nov 2026), **Atenos challenge
 
 We rehearse a leadership move against the people who will answer it (customers, the US distributor, a rival, the plant, the sales organisation) over several rounds. **Code does every euro, hour and threshold. LLMs only play the actors.** The output isn't a report you throw away after the meeting. It's a set of signposts and pre-agreed responses, written in the same decision → assumption → instrument format Atenos's own data uses.
 
-> Status (Sat 28 Nov, midday): deterministic world model, test suite, round loop with offline actors, grounding checker and assumptions registry are done. LLM actors are wired but held until the team approves spend. The rescope is in [docs/ROADMAP.md](docs/ROADMAP.md); the pitch and novelties are in [docs/PITCH.md](docs/PITCH.md).
+> **Status (Sat 28 Nov, afternoon):** the engine runs with **live LLM actors** (18 actors + an LLM CEO chair). The first live runs and a seeded experiment are done (see below). A **judge-facing web app and a 24/7 signpost watcher are live on Maritime**: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/. Work log: [docs/PROGRESS.md](docs/PROGRESS.md); plan: [docs/ROADMAP.md](docs/ROADMAP.md); pitch: [docs/PITCH.md](docs/PITCH.md).
 
 ## Quick start (Windows PowerShell)
 
@@ -54,7 +54,9 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 | `rehearsal/run.py` | CLI: single rehearsal, judge/manual play, two-world comparison (tariffs stay vs tariff deal), failure-chain coverage |
 | `rehearsal/llm.py` | OpenRouter client (stdlib): disk cache, parallel calls, spend tracking. Points at any OpenAI-compatible server (e.g. vLLM on CSC) |
 | `rehearsal/grounding.py` | Checks that every number an actor *claims* is traceable to what it was given |
-| `rehearsal/issues.py` | Evaluation checklist: issues planted in the data, with computed evidence |
+| `rehearsal/issues.py` | **Eval checklist: 18 issues planted in the data**, with evidence computed by the world model, plus a keyword first-pass scorer |
+| `rehearsal/watcher.py` | **Signpost watcher:** re-reads every instrument, flags tripwires that fired but weren't recorded, surfaces the pre-agreed response and owner; labelled scenario time leap |
+| `rehearsal/web.py` + `Dockerfile` | Judge-facing web app (stdlib): dashboard, rehearse-a-move with editable assumptions, watcher page, JSON APIs, `/schedules` + `POST /chat` (Maritime wakes it every 6 h) |
 | `rehearsal/test_world.py` | Correctness tests plus a mutation test of the tripwire detector |
 
 ## Verified so far (offline, reproducible)

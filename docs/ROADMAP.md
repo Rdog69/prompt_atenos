@@ -68,3 +68,27 @@ We won't claim "X% accurate prediction". The brief says the aim is not to predic
 | Sat 20:00–24:00 | Branch map + Atenos-format output, baseline + held-out evals |
 | Sun 08:00–12:00 | UI, cached demo runs, distance to failure if CSC is up |
 | Sun 12:00–14:30 | Write-up, screenshots, pitch rehearsal; submit before 15:00 |
+
+---
+
+## Status update (Sat afternoon)
+
+| Item | Status |
+|---|---|
+| Live LLM actors + grounding gate | **Done.** 5 live runs + a seeded experiment; grounding 89% -> 98.1-98.2% (target >=99%) |
+| Per-customer agents with knock-on effects | **Done**; customers see peers' visible moves |
+| Spearhead scenario coupled with the tariff response | **Done** |
+| LLM CEO chair | **Done**; keeps the move under test, sees what actors said, previews labelled "before reactions" |
+| Shocks sampled with probabilities | **Done** (`--sample N`) |
+| Information boundaries (inside vs outside actors) | **Done.** The first live run exposed leaks, which are now fixed |
+| Christmas dip measured from data | **Done** (57.6%); Brno is borderline: on time needs >=374 h/wk vs 368 actual |
+| Eval checklist | **18 computed issues** |
+| Measured actor behaviour feeding the offline model | **Done**: sales effort 0.33, SEA hiring 0.38 under the drafted plan |
+| Maritime: judge-facing web app + 24/7 watcher | **Live**: https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/ (6-hourly scheduled check) |
+| Distance to failure | Built by Abdo on `abderahim-break-the-plan`; to merge, using measured effort instead of 0.6 |
+| Backtest 2025 pump surcharge | Next (< $0.10) |
+| Branch recognition ("rehearse once, recognise the branch later") | Next: map failure-chain signatures to instrument movements in the watcher |
+| "Unpriced reactions" log | Next |
+| Baseline + held-out anomaly test | Next ($1-3) |
+| Per-executive pre-reads | Next (~$0.50) |
+| Write-up, demo script, rehearsal, pick Atenos on the hub | Sunday morning; submit by 14:30 |

@@ -43,3 +43,11 @@ The typical entry: LLM personas chat for a few rounds, then a summary. Ours diff
 - Market growth: SEA +€48M/yr vs US +€98M/yr.
 - Lost US deals in the last 12 months: 124 total, 53 on price, 25 on lead time.
 - June 2025 pump surcharge (8%): lost-on-price share 14% → 33–40%, then 50% at a 12% surcharge; rivals +1.5%.
+
+## Measured results (live LLM actors; repeatable)
+
+- **The incentive trap emerges from the AI, not from our rules.** When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to **0.30-0.35** in 2 of 2 cases, saying openly that its pay favours the US. In **26 of 26 aligned rounds**, effort held at **0.85-0.90**.
+- **The AI CEO discovered the remedy on its own in 4 of 4 runs:** realign the incentive plan before or right after it is announced. The rehearsal surfaces the failure *and* the fix.
+- **Behaviour nobody coded:** after a tariff deal, customers delay orders so they ship after 1 Feb at 5% duty instead of 15%.
+- **Honest numbers:** 98%+ of the figures AI actors cite trace to the data or to a calculation shown in the same sentence; all money and capacity come from code (35/35 checks reproduce the case).
+- **Live on Maritime:** a judge can open the dashboard on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.
