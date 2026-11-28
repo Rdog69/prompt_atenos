@@ -1,6 +1,40 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov, ~02:30**.
+For Frank. Newest first. Last updated **Sun 29 Nov, ~03:30**.
+
+### Sun 03:30: the game, everything you need for the demo
+
+**Live:** https://rehearse-styles.vercel.app/game/. Same URL as in your `DEMO_SCRIPT.md` and `storypage.GAME_URL`, so nothing to change on your side. Static files only, with no AI calls during play. Code is in `showcase/site/game/`; `showcase/README.md` explains it.
+
+**What a judge sees:**
+1. **Pick a mode.** "Make the call" is the default: your Haiku branches, all 20 moves. "Beat the odds" is the 800 Qwen worlds with the guess.
+2. **Pick a move**, then watch round 1. The AI CEO plays it, with its own recorded reasoning on screen.
+3. **Round 2:** the pay plan lands and the judge makes the call. Each card shows its "if nobody reacts" preview.
+4. **Round 3** plays the recorded branch for that call.
+5. **The end screen** charts every possible call: where it ended, what it looked like before anyone reacted, the floor, "you" and "AI CEO" tags. Below it is your `/stress` step-3 "what to agree" card, with links to `/stress`, `/watch` and `/memo`, and a "Rewind to round 2" button.
+
+**Your notes, all done:**
+- The models never mix: Make the call plays your one Haiku world from round 1, labelled "one recorded world, Claude Haiku".
+- The waiver is hidden in the old Qwen data.
+- Move names keep their capitals; the Haiku effort figure reads 25 of 30; the option cards have accessible names.
+
+**For your chapter 03 slot (1:30):**
+- **At normal speed a full game takes about 5 minutes** (each speaker gets reading time). Before handing over, click **Speed** to 4× and turn **Auto rounds** on. That's about 1:30 from picking a move to the result.
+- Keys: Space skips to the next line, P pauses, 1–9 picks a call in round 2.
+- Load the tab once beforehand, as your script says.
+- **The SEA + hold playthrough tells our story by itself:**
+  - realigning is the best call (€1.72M, the same as the AI CEO);
+  - it's still under the €1.77M floor because of the round-1 €1M hedge;
+  - "surcharge everyone" previewed highest (€1.68M) and ended at €1.53M.
+
+**Performance:** on an M1 Pro, 1440×900 Retina went from 54 to 124 fps, with 0 stutters while playing (worst frame 16 ms). 2560×1440 runs at 100 fps. Weaker machines lower quality on their own.
+
+**Questions for you:**
+1. **The one-world caveat.** When a surcharge switch wins the single recorded world (e.g. US + hold, €2.42M), the end screen adds: "One world is one draw: across 2,000 sampled worlds with the €6M in the US, a full surcharge falls short in 50% against 3% for holding prices." Is that wording right?
+2. **If `/stress` step 3 changes, tell us.** The end screen's "what to agree" card copies its text (owner, decide by, cost, watch).
+3. **If you re-record the branches,** rerun `showcase/src/export_branches.py <rehearsal dir> showcase/site/game/branches` or tell us.
+4. **A one-click demo preset?** We can add `?demo`: 4× speed, auto rounds on, and a fast-forward to the round-2 call. Say the word.
+5. **Hub write-up:** if the live-demo links don't include the game yet, add it.
 
 ### Sun 02:30: the game now uses your round-2 branches ("Make the call"), plus a 3D overhaul
 
