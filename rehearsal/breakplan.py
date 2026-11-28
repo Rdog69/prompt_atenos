@@ -163,7 +163,7 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
                      "data_file": "deals_closed_monthly.csv"}))
 
     def local_content(w, st, A):
-        st.sea_local_content_block = max(st.sea_local_content_block, 0.15)
+        st.sea_local_content_block = max(st.sea_local_content_block, A["local_content_block"])
 
     ev.append(Event("sea_regulator:local_content", "An SEA procurement regulator adds a local-content rule (blocks 15% of growth)",
                     "SEA procurement regulator", "reaction", sea_active, local_content, lambda w, st, A: 0.15,

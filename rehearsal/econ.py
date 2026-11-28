@@ -59,6 +59,7 @@ class State:
     reserve_m: float = 0.0
     sea_rival: str = "hold"
     sea_local_content_block: float = 0.0
+    sea_consultation: bool = False     # a public consultation on SEA local content is open (needed before a rule)
     log: list[dict] = field(default_factory=list)
 
     def tariffs_ended(self) -> bool:

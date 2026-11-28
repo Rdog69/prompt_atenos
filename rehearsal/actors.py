@@ -239,24 +239,42 @@ def _sea_rival_apply(st, r, A, w):
 
 # ======================================================================== SEA procurement regulator
 def _regulator_brief(w, st, A):
+    status = ("You opened a public consultation on local content for water-equipment tenders in an earlier round."
+              if st.sea_consultation else "No consultation on local content is open.")
     return ("You represent public procurement authorities for water utilities in Vireon's SEA growth markets (Singapore, "
-            "Indonesia, Vietnam). Many water customers are public utilities buying through public procurement. Indonesia "
-            "applies domestic-content (TKDN) requirements in government procurement. You respond to a foreign supplier "
-            "scaling up sales: you may do nothing, tighten local-content or local-service requirements, or welcome it. "
-            "Report the share of Vireon's planned SEA growth your action would block (0-1) and state that as an assumption.")
+            "Indonesia, Vietnam). Many water customers are public utilities that buy through public procurement. "
+            "Indonesia already applies domestic-content (TKDN) rules in government procurement (real-world context, not "
+            "in the case files). You see only public information. Changing procurement rules normally takes a public "
+            "consultation first. "
+            f"{status} Choose one action: 'none', 'welcome' (you see benefits for local "
+            "utilities), 'consultation' (open a public consultation on local-content requirements; nothing binding yet), or "
+            "'adopt_rule' (adopt a binding rule; only possible if a consultation is already open). Base your choice on "
+            "the facts you see, and say in 'assumptions' what would make you change it. Do not estimate the economic effect: "
+            "the rehearsal computes it.")
 
 
 def _regulator_offline(ctx):
     if "Southeast Asia" in ctx["vireon_decisions"]["spearhead_2027"] and ctx["round"] >= 2:
-        return {"action": "local_content", "blocked_share_of_sea_growth": 0.15,
+        return {"action": "consultation" if ctx["round"] == 2 else "adopt_rule",
                 "reason": "public water tenders in Indonesia favour domestic content", "evidence": "TKDN",
-                "assumptions": "15% of planned SEA growth is Indonesian public utility tenders (offline scenario)"}
-    return {"action": "none", "blocked_share_of_sea_growth": 0.0, "reason": "", "evidence": ""}
+                "assumptions": "offline scenario: consultation in round 2, rule in round 3"}
+    return {"action": "none", "reason": "", "evidence": ""}
 
 
 def _regulator_apply(st, r, A, w):
-    st.sea_local_content_block = max(st.sea_local_content_block, clamp(r.get("blocked_share_of_sea_growth"), 0, 0.6, 0.0))
-    return [f"SEA regulator: {r.get('action', 'none')} (blocks {st.sea_local_content_block:.0%} of SEA growth)"]
+    a = str(r.get("action", "none")).lower()
+    if a in ("adopt_rule", "local_content", "local_service"):  # older action names map to a rule
+        if st.sea_consultation:
+            st.sea_local_content_block = max(st.sea_local_content_block, A["local_content_block"])
+            return [f"SEA regulator adopts a local-content rule (blocks {st.sea_local_content_block:.0%} of SEA growth: "
+                    f"registry assumption local_content_block)"]
+        st.sea_consultation = True  # a binding rule needs a consultation first
+        return ["SEA regulator moves to restrict local content: a rule needs a consultation first, so it opens one (no effect yet)"]
+    if a == "consultation":
+        already = st.sea_consultation
+        st.sea_consultation = True
+        return [] if already else ["SEA regulator opens a public consultation on local content (no effect yet)"]
+    return [f"SEA regulator: {a}"] if a == "welcome" else []
 
 
 # ======================================================================== sales director (inside)
@@ -338,7 +356,7 @@ SCHEMAS = {
     "tallgrass": '{"action": "hold|target_customers|price_cut|lead_time_push", "customer_ids": ["C0045"], "offer": "...", '
                  '"reason": "...", "evidence": "...", "assumptions": "..."}',
     "sea_rival": '{"action": "hold|price_cut|service_push", "reason": "...", "evidence": "...", "assumptions": "..."}',
-    "sea_regulator": '{"action": "none|local_content|local_service|welcome", "blocked_share_of_sea_growth": 0-1, "reason": "...", '
+    "sea_regulator": '{"action": "none|welcome|consultation|adopt_rule", "reason": "...", '
                      '"evidence": "...", "assumptions": "..."}',
     "sales_director": '{"sea_effort": 0-1, "us_effort": 0-1, "recommendation": "...", "reason": "...", "evidence": "...", "assumptions": "..."}',
     "sea_team": '{"hire_fill_rate": 0-1, "reason": "...", "evidence": "...", "assumptions": "..."}',

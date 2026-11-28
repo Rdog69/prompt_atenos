@@ -48,6 +48,7 @@ DEFAULTS: dict[str, A] = {
     "rival_service_push_factor": A(0.85, "x gain", "Share gain kept where the rival pushes service/lead time", "assumption"),
     "us_reserve_m": A(1.0, "€M", "Reserve held back for the US in the 'SEA + US option' response", "assumption"),
     "poached_hire_loss": A(0.2, "share of hires", "SEA hiring lost if the regional rival poaches sellers", "scenario"),
+    "local_content_block": A(0.15, "share of SEA growth", "SEA growth lost once an SEA local-content rule is adopted (public water tenders); not in the data. The regulator actor chooses WHETHER to act, code applies this effect (same value as breakplan.py)", "assumption"),
     # --- pilot values from the seeded live runs (Haiku 5.5 actors + LLM CEO, 4 seeds x 2 conditions; only 2 unaligned announcements, so small n)
     "sea_effort_misaligned": A(0.33, "share", "SEA sales effort after the 2027 plan is announced unaligned: mean of live AI sales-director replies (0.35, 0.30, 0.35, 0.30)", "pilot"),
     "hire_fill_misaligned": A(0.38, "share", "SEA hire fill under the drafted plan: mean of live AI SEA-team replies (0.45, 0.30)", "pilot"),

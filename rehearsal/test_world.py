@@ -208,6 +208,22 @@ def leadership_outputs(w: World) -> None:
     check("at least 4 opportunities, all with evidence", len(L.opportunities(w)) >= 4)
 
 
+def regulator_structure(w: World) -> None:
+    import leadership as L
+    from actors import build_actors
+    from assumptions import Assumptions
+    from econ import State
+    print("== SEA regulator: AI picks the action, code applies the effect")
+    A = Assumptions(); reg = build_actors(w)["sea_regulator"]
+    st = State(spearhead="sea", tariff="hold")
+    reg.apply(st, {"action": "adopt_rule", "blocked_share_of_sea_growth": 0.9}, A, w)
+    check("no binding rule without a prior consultation (first 'adopt_rule' opens one)", st.sea_consultation and st.sea_local_content_block == 0)
+    reg.apply(st, {"action": "adopt_rule", "blocked_share_of_sea_growth": 0.9}, A, w)
+    check("the rule's effect comes from the registry (15%), never from the AI's number", st.sea_local_content_block == A["local_content_block"] == 0.15)
+    th = L.local_content_threshold(w)
+    check("threshold: a rule alone breaks the realigned SEA plan at 46% of SEA growth blocked", th == 0.46, str(th))
+
+
 def heldout_sanity() -> None:
     import csv, os
     import heldout
@@ -253,4 +269,5 @@ if __name__ == "__main__":
     heldout_sanity()
     audit_fixes(world)
     leadership_outputs(world)
+    regulator_structure(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

@@ -30,6 +30,20 @@ def _label(p: dict) -> str:
     return role if p["name"] == "Demo presenter" else f"{p['name']} ({role})"
 
 
+def local_content_threshold(w: World, spearhead: str = "sea_aligned", tariff: str = "targeted", loss: float = 0.25) -> float | None:
+    """Smallest share of SEA growth a local-content rule must block to break the plan ON ITS OWN (breakplan's 25% loss
+    rule). Turns the regulator, which no data measures and whose AI behaviour differs by model, into a threshold
+    leadership can check before committing."""
+    import breakplan as bp
+    for k in range(0, 101):
+        A = Assumptions({"local_content_block": k / 100})
+        ev = {e.eid: e for e in bp.build_events(w, A)}
+        v0 = bp.value_with(w, spearhead, tariff, A, ())
+        if bp.value_with(w, spearhead, tariff, A, (ev["sea_regulator:local_content"],)) < v0 - loss * abs(v0):
+            return k / 100
+    return None
+
+
 def decision_points(w: World) -> list[dict]:
     P = _people(w)
     A = Assumptions()
@@ -60,6 +74,15 @@ def decision_points(w: World) -> list[dict]:
                 "owner": _label(P["elina"]),
                 "why": f"What would have to be true: SEA must win at least {r0:.2f}x the share per euro the US wins "
                        f"({r27:.2f}x at today's 27% odds of tariffs ending). The proposal never states this."})
+    th = local_content_threshold(w)
+    if th is not None:
+        pts.append({"date": "2026-12-01", "date_label": "before committing the €6M (day not in the data)",
+                    "decide": "Check SEA local-content exposure",
+                    "owner": f"{_label(P['presenter'])} + {_label(P['elina'])}",
+                    "why": f"What share of SEA growth goes through public tenders that could get local-content rules? If a rule "
+                           f"would block {th:.0%} or more, the realigned SEA plan breaks on that rule alone and no lever we model "
+                           f"saves it (the split plan doesn't break on it even at 50%). No data covers this, and the AI regulator "
+                           f"behaves differently in different models, so it is a question to answer, not a measurement."})
     pts.sort(key=lambda p: p["date"])
     triggers = [
         {"when": "Prediction market on tariffs ending reaches 70%", "decide": "Release the €1M US reserve; reopen the split",
