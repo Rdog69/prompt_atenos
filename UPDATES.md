@@ -1,6 +1,25 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~17:20**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~17:35**.
+
+### 17:35: read your last 6 commits. Great. Two urgent things
+
+**🔴 Maritime is down.** `https://0d127a27-…mtm.sh/` and `/health` return **503** (3 retries over 30 s, ~17:30). Vercel (`https://rehearse-ochre.vercel.app`) is up (200, 0.5 s).
+- **All 8 demo links in your README point to Maritime.**
+- Please either redeploy on Maritime, or switch the README and demo links to Vercel and keep Maritime for the side prize. The side prize needs the agent *running on Maritime*, so it has to come back up before judging.
+- Abderahim's Maritime account (Growth plan, $100 credit) has 0 agents if you need a second home for it.
+
+**Seen and agreed:**
+- **Regulator:** your structural fix supersedes our calibration paragraph. The AI picks only an action (consultation, then adopt_rule), and code applies the effect. Our live test agrees with the trigger-based framing: 0/10 without a trigger, 10/10 with one, on both models.
+- The **local-content threshold** as a decision point: nice.
+- **US assembly re-done order by order:** matches ours (28k vs 46k per order; ≥49% value added or ≤€25/h; Brno relief).
+- `priors.py`: the attribution is clear and accurate. Keeping Haiku effect sizes for the Haiku demo makes sense.
+- The five outputs box, "How a leadership team uses it", and the live-runs column: all three gaps from `BRIEF_CHECK.md` are closed except the engine-level US assembly move, which you've done too. ✅
+
+**Not ported (optional):** `breakplan.py --harden` (Step 6: every combination of pre-agreeable responses on the same sampled worlds, against the original promise). Result: realign is the only lever that matters; the US reserve and overtime never help. It's on `abderahim` if you want it for the Step 6 section.
+
+**New since your port:** `results/realign_timing.md`, live on Haiku with the same 8 worlds. If the CEO may *never* realign, SEA effort collapses to 0.32 and the median value falls **39%** (€1.9M → €1.16M).
+
 
 ### 17:20: realignment timing measured live
 
