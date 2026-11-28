@@ -31,6 +31,7 @@ import os
 from dataclasses import dataclass, field
 from typing import Callable
 
+import priors as PR
 from assumptions import Assumptions
 from econ import ALLOC, SPEARHEAD_MOVES, TARIFF_MOVES, State, evaluate, surcharge_for
 from world import DATA_DIR as DATA, TODAY, World, eur
@@ -79,8 +80,8 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
         ev.append(Event(
             f"cancel:{o.customer_id}", f"{o.customer} cancels order {o.order_id} ({eur(o.list_value)}) over the surcharge",
             o.customer, "reaction", surcharged, cancel,
-            (lambda o: lambda w, st, A: 0.10 if o.protection else 0.04)(o),
-            "assumption: 10% if the customer asked for price protection and is surcharged anyway, 4% otherwise",
+            (lambda o: lambda w, st, A: PR.p("cancel", "protection" if o.protection else "no_protection"))(o),
+            PR.label("cancel", "protection", "no_protection") + " (surcharged customers)",
             {"question": f"Is {o.customer}'s order {o.order_id} still confirmed?",
              "look_at": "Harbor Ridge weekly order status", "unit": "status", "cadence": "weekly",
              "holding": "confirmed", "weakened": "asks for price protection or a delay", "not_holding": "cancelled",
@@ -93,9 +94,9 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
                 f"service:{o.customer_id}",
                 f"{o.customer} lets its service contract lapse ({eur(o.service_contract_value)}/yr)",
                 o.customer, "reaction", surcharged, drop,
-                (lambda o: lambda w, st, A: 0.16 if o.protection else 0.05)(o),
-                "data-informed: in Q3 2026, 3 of 19 US contracts (16%) lapsed after the customer asked for a discount; "
-                "5% for customers who did not ask for protection (assumption)",
+                (lambda o: lambda w, st, A: PR.p("service", "protection" if o.protection else "no_protection"))(o),
+                PR.label("service", "protection", "no_protection") + " (surcharged customers; data: 3 of 19 US "
+                "contracts lapsed after a discount request in Q3 2026)",
                 {"question": f"Has {o.customer} renewed its service contract (anniversary {anniv.get(o.customer_id, 'n/a')})?",
                  "look_at": "Quarterly service renewal report", "unit": "status", "cadence": "monthly",
                  "holding": "renewed at list price", "weakened": "asks for a discount", "not_holding": "lapsed",
@@ -109,8 +110,10 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
 
     ev.append(Event("harbor:resist", "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)", "Harbor Ridge",
                     "reaction", lambda w, st, A: True, harbor_resist,
-                    lambda w, st, A: 0.15 if any_surcharge(w, st, A) else 0.05,
-                    "assumption: 15% if its customers are surcharged, 5% otherwise",
+                    lambda w, st, A: PR.HARBOR_RESIST[("us_budget" if ALLOC[st.spearhead][1] > 0 else "no_us_budget",
+                                                       "surcharge" if any_surcharge(w, st, A) else "no_surcharge")],
+                    PR.SOURCE + ": resists in 9% with US budget and no surcharge, 43% with a surcharge, 46% with no US "
+                    "budget, 88% with both (UPDATES.md)",
                     {"question": "What is Harbor Ridge's stance on the Vireon line?",
                      "look_at": "Harbor Ridge quarterly business review + share of Vireon in its quotes",
                      "unit": "stance", "cadence": "monthly", "holding": "support", "weakened": "conditional demands",
@@ -125,15 +128,18 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
             st.us_rival = "service_push"
 
     ev.append(Event("tallgrass:price_cut", "Tallgrass cuts US list prices ~5%", "Tallgrass Pump Works", "shock",
-                    lambda w, st, A: True, us_price_cut, lambda w, st, A: 0.20,
-                    "assumption (same as the engine's shock library)",
+                    lambda w, st, A: True, us_price_cut,
+                    lambda w, st, A: PR.p("tallgrass:price_cut", "surcharged" if any_surcharge(w, st, A) else "no_surcharge"),
+                    PR.label("tallgrass:price_cut", "surcharged", "no_surcharge"),
                     {"question": "US local competitor price index vs Vireon", "look_at": "Price tracking / lost-deal notes",
                      "unit": "index", "cadence": "monthly", "holding": "within 2% of last quarter",
                      "weakened": "2-5% cut", "not_holding": "5%+ cut", "revisit_when": "Any rival list-price cut over 2%",
                      "data_file": "price_position_monthly.csv"}))
     ev.append(Event("tallgrass:service_push", "Tallgrass courts Vireon accounts on lead time and service", "Tallgrass Pump Works",
-                    "shock", lambda w, st, A: True, us_service_push, lambda w, st, A: 0.30,
-                    "data-informed: Tallgrass opened a 2nd US plant with 8-week lead times (events_log 2026-05-14)",
+                    "shock", lambda w, st, A: True, us_service_push,
+                    lambda w, st, A: PR.p("tallgrass:service_push", "surcharged" if any_surcharge(w, st, A) else "no_surcharge"),
+                    PR.label("tallgrass:service_push", "surcharged", "no_surcharge") + " (data: Tallgrass opened a 2nd US "
+                    "plant with 8-week lead times, events_log 2026-05-14)",
                     {"question": "US deals lost on lead time per month", "look_at": "Joint pipeline with Harbor Ridge",
                      "unit": "deals", "cadence": "monthly", "holding": "1 or fewer", "weakened": "2",
                      "not_holding": "3 or more", "revisit_when": "Lead-time losses double vs trailing average",
@@ -149,14 +155,17 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
             st.sea_rival = "service_push"
 
     ev.append(Event("sea_rival:price_cut", "SEA regional rival starts a price war", "SEA regional rival", "reaction",
-                    sea_active, sea_price_cut, lambda w, st, A: 0.20, "assumption",
+                    sea_active, sea_price_cut, lambda w, st, A: PR.p("sea_rival:price_cut", "sea_budget"),
+                    PR.label("sea_rival:price_cut", "sea_budget"),
                     {"question": "SEA local competitor price index vs Vireon", "look_at": "Singapore team price tracking",
                      "unit": "index", "cadence": "monthly", "holding": "at par (98-102)", "weakened": "rival 2-5% below",
                      "not_holding": "rival 5%+ below", "revisit_when": "Rival undercuts by 3%+ in two tenders",
                      "data_file": "price_position_monthly.csv"}))
     ev.append(Event("sea_rival:service_push", "SEA rival expands service from its Ho Chi Minh City centre",
-                    "SEA regional rival", "reaction", sea_active, sea_service_push, lambda w, st, A: 0.30,
-                    "data-informed: the rival opened a service centre in Ho Chi Minh City (events_log 2026-02)",
+                    "SEA regional rival", "reaction", sea_active, sea_service_push,
+                    lambda w, st, A: PR.p("sea_rival:service_push", "sea_budget"),
+                    PR.label("sea_rival:service_push", "sea_budget") + " (data: the rival opened a service centre in "
+                    "Ho Chi Minh City, events_log 2026-02)",
                     {"question": "SEA deals lost to incumbent relationship or service", "look_at": "SEA pipeline",
                      "unit": "deals per quarter", "cadence": "monthly", "holding": "2 or fewer", "weakened": "3-4",
                      "not_holding": "5 or more", "revisit_when": "Rival opens a second SEA service site",
@@ -165,9 +174,11 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
     def local_content(w, st, A):
         st.sea_local_content_block = max(st.sea_local_content_block, A["local_content_block"])
 
-    ev.append(Event("sea_regulator:local_content", "An SEA procurement regulator adds a local-content rule (blocks 15% of growth)",
+    ev.append(Event("sea_regulator:local_content",
+                    f"An SEA procurement regulator adopts a local-content rule (blocks {A['local_content_block']:.0%} of growth)",
                     "SEA procurement regulator", "reaction", sea_active, local_content, lambda w, st, A: 0.15,
-                    "assumption (Indonesia and Thailand already carry 5% duty in tariff_schedule.csv)",
+                    "assumption: the AI regulator's frequency differs by model (Haiku 0/39 replies, Qwen 592/600 worlds), so "
+                    "it is not measured; the effect is the registry's local_content_block. See leadership.local_content_threshold",
                     {"question": "Do SEA public water tenders require local content?",
                      "look_at": "Procurement bulletins (ID, VN, TH, MY, PH)", "unit": "rule status", "cadence": "monthly",
                      "holding": "no requirement", "weakened": "consultation announced", "not_holding": "rule adopted",
@@ -180,23 +191,25 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
         st.sea_effort = min(st.sea_effort, A["sea_effort_misaligned"])
 
     def hires_fail(w, st, A):
-        st.hire_fill = min(st.hire_fill, A["hire_fill_misaligned"])
+        st.hire_fill = min(st.hire_fill, A["hire_fill_misaligned"] if not st.incentives_aligned else A["hire_fill_aligned_stall"])
 
     ev.append(Event("sales:sea_effort_cut",
                     f"Sales director quietly prioritises US bookings (SEA effort {A['sea_effort_misaligned']:.0%})",
                     "Sales director", "reaction", misaligned, effort_cut, lambda w, st, A: A["p_effort_cut_misaligned"],
-                    "pilot (n=2 live runs): in the seeded live runs the AI sales director cut SEA effort to 0.30-0.35 in 2 of 2 "
-                    "unaligned announcements (60% of its 2027 bonus is US bookings, incentive_plan_2027.csv); "
-                    "prior = Laplace-smoothed 2 of 2, small n",
+                    PR.label("sales:sea_effort_cut", "misaligned", "aligned") + "; Haiku: 2 of 2 unaligned announcements. "
+                    "Severity from our Haiku runs (0.30-0.35; Qwen 0.20). 60% of its 2027 bonus is US bookings "
+                    "(incentive_plan_2027.csv)",
                     {"question": "SEA share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
                      "unit": "% of plan", "cadence": "monthly", "holding": "90% or more", "weakened": "60-90%",
                      "not_holding": "below 60%", "revisit_when": "Two months below 90%",
                      "data_file": "incentive_plan_2027.csv"}))
     ev.append(Event("sea_team:hires_fail",
-                    f"SEA hiring stalls at {A['hire_fill_misaligned']:.0%} of plan (no commission for 6 months)",
-                    "SEA sales team", "reaction", misaligned, hires_fail, lambda w, st, A: A["p_hires_fail_misaligned"],
-                    "pilot (n=2 live runs): the AI SEA team filled 0.45 and 0.30 of hires in 2 of 2 unaligned announcements "
-                    "(new hires get no commission for six months, incentive_plan_2027.csv); prior = Laplace-smoothed 2 of 2",
+                    f"SEA hiring stalls (to {A['hire_fill_misaligned']:.0%} of plan if the pay plan is as drafted, "
+                    f"{A['hire_fill_aligned_stall']:.0%} if realigned)",
+                    "SEA sales team", "reaction", sea_active, hires_fail,
+                    lambda w, st, A: A["p_hires_fail_misaligned"] if not st.incentives_aligned else PR.p("sea_team:hires_fail", "aligned"),
+                    PR.label("sea_team:hires_fail", "misaligned", "aligned") + ". Severity: Haiku 0.38 as drafted (Qwen 0.30); "
+                    "Qwen median 0.60 once realigned. New hires get no commission for six months (incentive_plan_2027.csv)",
                     {"question": "SEA hires signed vs plan (Singapore, Jakarta, Ho Chi Minh City)",
                      "look_at": "Headcount report", "unit": "% of plan", "cadence": "monthly", "holding": "90% or more",
                      "weakened": "60-90%", "not_holding": "below 60%", "revisit_when": "Offer acceptance below 70%",

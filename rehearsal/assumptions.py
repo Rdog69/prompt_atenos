@@ -13,7 +13,7 @@ class A:
     value: float
     unit: str
     note: str
-    source: str  # "data", "derived", "pilot" (from a few live LLM runs; small n), "assumption", "scenario"
+    source: str  # "data", "derived", "measured" (hundreds of live worlds), "pilot" (a few live runs), "assumption", "scenario"
 
 
 DEFAULTS: dict[str, A] = {
@@ -52,8 +52,9 @@ DEFAULTS: dict[str, A] = {
     # --- pilot values from the seeded live runs (Haiku 5.5 actors + LLM CEO, 4 seeds x 2 conditions; only 2 unaligned announcements, so small n)
     "sea_effort_misaligned": A(0.33, "share", "SEA sales effort after the 2027 plan is announced unaligned: mean of live AI sales-director replies (0.35, 0.30, 0.35, 0.30)", "pilot"),
     "hire_fill_misaligned": A(0.38, "share", "SEA hire fill under the drafted plan: mean of live AI SEA-team replies (0.45, 0.30)", "pilot"),
-    "p_effort_cut_misaligned": A(0.75, "probability", "Chance the sales director cuts SEA effort if the plan is announced unaligned: 2 of 2 live runs, Laplace-smoothed (2+1)/(2+2); small n", "pilot"),
-    "p_hires_fail_misaligned": A(0.75, "probability", "Chance SEA hiring stalls if the plan is announced unaligned: 2 of 2 live runs, Laplace-smoothed (2+1)/(2+2); small n", "pilot"),
+    "p_effort_cut_misaligned": A(0.89, "probability", "Chance the sales director cuts SEA effort if the plan is announced unaligned: 356 of 400 worlds (Qwen, Abdo's 800 Roihu runs; 95% CI 86-92%); Haiku 2 of 2", "measured"),
+    "p_hires_fail_misaligned": A(0.93, "probability", "Chance SEA hiring stalls if the plan is announced unaligned: 373 of 400 worlds (Qwen, Abdo's 800 Roihu runs); Haiku 2 of 2", "measured"),
+    "hire_fill_aligned_stall": A(0.60, "share", "SEA hire fill when hiring stalls even with the pay plan realigned (Qwen median; it stalls in 106 of 355 aligned worlds)", "measured"),
 }
 
 

@@ -26,7 +26,7 @@ Why trust it:
 - A backtest on Vireon's own 2025 surcharge gets the direction right 3 times out of 3.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
 
-The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did every time, and Qwen did in 82% of 72 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did every time, and Qwen did in 89% of 400 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
 
 ### ELI5
 
@@ -161,6 +161,7 @@ flowchart LR
 | | `rehearsal/llm.py` | Stdlib OpenRouter / OpenAI-compatible client: disk cache (same seed + prompt replays free), parallel calls, spend tracking, a hard budget cap; an empty reply retries once with reasoning off |
 | | `rehearsal/grounding.py` | Checks every number in an actor's claims against its prompt (unit variants allowed) |
 | Analysis | `rehearsal/breakplan.py` | Distance to failure (by Abdo): the smallest set of reactions or shocks that cuts a plan's value by 25%, the hedge that prevents it, no-regret moves, signposts |
+| | `rehearsal/priors.py` | How often each reaction happened in Abdo's 800 live worlds (counts, Wilson intervals), used by breakplan instead of guesses. The regulator and the effect sizes are left out on purpose |
 | | `rehearsal/issues.py` | 20 issues computed from the data, each with evidence and a keyword scorer |
 | | `rehearsal/leadership.py` | The brief's outputs for a 5-8 person team: dated decision points with owners, opportunities, one pre-read per executive, proposed register rows |
 | Monitoring | `rehearsal/watcher.py` | Re-reads every instrument, flags fired-but-unrecorded tripwires, recognises which rehearsed branch reality is on, flags blind spots, and offers a labelled scenario time leap |
@@ -192,6 +193,7 @@ flowchart LR
 10. The €6M is labelled "reversible" at high impact, though most of it buys hires and partner contracts. The plain-LLM baseline found this one, and we then added it.
 11. If a tariff deal lands, 6 of 11 open orders ship after 1 Feb, so a fixed surcharge loses its point. Make it conditional on the duty at shipment.
 12. FX cushions the tariff slightly (real ECB data): the euro is 1.7-4.1% cheaper in dollars than when each order was placed.
+13. Putting all €6M in SEA turns the US distributor against Vireon. In Abdo's 800 worlds Harbor Ridge resists in 46% of worlds when the US gets no budget, against 9% when it does; with a surcharge on top it's 88%. Every US sale goes through Harbor Ridge.
 
 ## Five checks on whether it works
 
@@ -207,7 +209,7 @@ flowchart LR
 |---|---|---|
 | 1. Correctness | Every case figure reproduced (€6.2M open orders, margin 31% → 18%, €620k extra duty, the €32,068 rebate…). Tripwire detector: 100% on 1,836 mutated datasets | free |
 | 2. Grounding | 98.1-98.2% of numbers in actors' claims trace to their prompt, or to a calculation shown with its inputs (target 99%). All 741 live replies were real AI replies (0 fallbacks) | n/a |
-| 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's Roihu runs (Qwen3.8-27B, 148 worlds): effort cut in 82% of misaligned worlds (59/72) vs 0% aligned (0/66). The regulator behaves differently in the two models (Haiku 0/39, Qwen 98%), so we treat it as unmeasured | $0.55 + free (CSC) |
+| 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds, 0 failures, grounding 98-99%): effort cut in 89% of misaligned worlds (356/400, 95% CI 86-92%) vs 0% aligned (0/355, CI 0-1%); the two halves of the sample agree within 2 points on average. The regulator behaves differently in the two models (Haiku 0/39, Qwen 592/600), so we don't treat it as measured | $0.55 + free (CSC) |
 | 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't) | $0.05 |
 | 5. Baseline + hidden anomalies ([details](docs/BASELINE.md)) | Same model given all the CSVs and a plain prompt: 7.7 of 18 planted issues and 3.7 of 4 hidden anomalies; it never finds the ones that need arithmetic across files. Given our analysis, the model anchors on it (2.7 of 4 hidden), so we pair the code with a fresh-eyes pass: 15-16 of 18 + 4 of 4 in every seed | $0.48 |
 
@@ -223,14 +225,20 @@ flowchart LR
 
 ### Distance to failure (25% loss = "broken")
 
-| Plan | Events needed to break it | Sampled worlds broken |
-|---|---|---|
-| €6M SEA + hold US prices (as proposed) | 1 | 80% |
-| €6M SEA, pay plan realigned + targeted surcharge | 3 | 3% |
-| €3M / €3M split + targeted | 2 | 39% |
-| €6M US + targeted | 3 | 5% |
+The chance of each reaction comes from Abdo's 800 live worlds (`priors.py`); how much each one costs comes from code. The regulator stays a labelled assumption.
 
-Abdo's 148-world measured priors give the same picture: the proposal breaks after 1 event in 93% of worlds, and realigned it needs 3 events and breaks in 7%.
+| Plan | Value if nothing goes wrong | Events needed to break it | Sampled worlds broken |
+|---|---|---|---|
+| €6M SEA + hold US prices (as proposed) | €2.36M | 1 | 93% |
+| €6M SEA, pay plan realigned + hold US prices | €2.36M | 3 | 6% |
+| €6M SEA, pay plan realigned + targeted surcharge | €2.76M | 3 | 22% |
+| €3M / €3M split + targeted | €2.74M | 2 | 68% |
+| €6M US + hold US prices | €2.33M | 2 | 3% |
+| €6M US + targeted | €2.73M | 3 | 22% |
+
+The targeted surcharge earns about €0.4M more if nothing goes wrong, but more than triples the share of broken worlds, mostly because Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget).
+
+A local-content rule in SEA would have to block 46% of SEA growth or more to break the realigned plan on its own (40% with US prices held); the split never breaks on it. No data covers that share, so the dashboard asks leadership to check it before committing.
 
 ## Run it
 
@@ -279,7 +287,7 @@ So far we've spent $2.28 of a $30 OpenRouter budget, plus free CSC GPU time.
 - The share-gain rates per €M are invented and labelled. That's why we present ratios ("what would have to be true") and robustness instead of absolute euros. Change them with `--set` and watch the ranking.
 - The AI actors have known biases:
   - in the backtest they under-reacted on rival pricing and flattened segment differences;
-  - the regulator's behaviour depends on which model plays it.
+  - the regulator's behaviour depends on which model plays it, so it picks only an action and code applies a labelled effect; we report the size a rule would need to break the plan instead of a guess.
 - The samples are small: 5 backtest seeds, 3 baseline seeds and 4 hidden anomalies. Read them as direction, not rates.
 - The leadership team in the engine is one AI CEO rather than a 5-8 person table. The pre-reads are for the real team.
 

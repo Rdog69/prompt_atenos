@@ -69,9 +69,10 @@ def esc(x) -> str:
 
 # ---------------------------------------------------------------- step 6: the options compared, and how to strengthen each
 OPTIONS = [("sea", "hold", "Proposal as drafted: €6M SEA + hold US prices"),
-           ("sea", "targeted", "€6M SEA + targeted surcharge (honour the 4 protection requests)"),
-           ("sea_aligned", "targeted", "€6M SEA, pay plan realigned + targeted surcharge"),
+           ("sea_aligned", "hold", "€6M SEA, pay plan realigned + hold US prices"),
+           ("sea_aligned", "targeted", "€6M SEA, pay plan realigned + targeted surcharge (honour the 4 protection requests)"),
            ("split", "targeted", "€3M SEA / €3M US + targeted surcharge"),
+           ("us", "hold", "€6M US + hold US prices"),
            ("us", "targeted", "€6M US + targeted surcharge")]
 _OPT: dict = {}
 
@@ -106,7 +107,8 @@ def options_section() -> str:
             fix = f"{h['response']} (prevents {eur(h['loss_prevented'])})"
         else:
             fix = "no pre-agreeable lever: a decision point" if top else "-"
-        note = "".join(f"<div class='muted'>Beaten even if nothing goes wrong by: {esc(b['change'])}</div>" for b in r["dominated_by"])
+        note = "".join(f"<div class='muted'>Earns +{eur(b['gain_if_nothing_happens'])} more if nothing goes wrong: "
+                       f"{esc(b['change'])}. Compare its robustness row.</div>" for b in r["dominated_by"])
         rows += (f"<tr><td><b>{esc(r['label'])}</b>{note}</td><td>{eur(r['expected_value'])}</td>"
                  f"<td class='{'fired' if (d or 99) <= 1 else 'ok' if (d or 99) >= 3 else ''}'>{d if d is not None else '> 4'}</td>"
                  f"<td>{r['share_of_sampled_worlds_broken']:.0%}</td><td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
