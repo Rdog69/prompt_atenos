@@ -173,6 +173,28 @@ def fx_cushion(w: World) -> None:
           all(-4.2 < r["usd_cost_change_pct"] < -1.5 for r in f["orders"]), f"avg {f['all_usd_cost_change_pct']:.2f}%")
 
 
+def heldout_sanity() -> None:
+    import csv, os
+    import heldout
+    import world as wm
+    from issues import build_issues
+    print("== Held-out anomalies (baseline.py)")
+    out = heldout.make()
+    ev = open(os.path.join(out, "events_log.csv"), encoding="utf-8").read()
+    sg = [r for r in csv.DictReader(open(os.path.join(out, "headcount_monthly.csv"), encoding="utf-8"))
+          if r["site"] == "Singapore" and r["month"] in ("2026-10", "2026-11")]
+    check("H1/H3/H4 injected into the copy", all(k in ev for k in ("domestic-content", "Bramwell Fluid Controls dosing pumps", "fire-safety")))
+    check("H2 Singapore 26 -> 22 -> 21", [r["headcount_end_of_month"] for r in sg] == ["22", "21"])
+    clean = [(i.title, i.evidence) for i in build_issues(World.load())]
+    old = wm.DATA_DIR
+    try:
+        wm.DATA_DIR = out
+        held = [(i.title, i.evidence) for i in build_issues(wm.World.load())]
+    finally:
+        wm.DATA_DIR = old
+    check("injections leave all planted issues unchanged", clean == held)
+
+
 def backtest_leakage() -> None:
     import backtest
     print("== Backtest (no leakage)")
@@ -193,4 +215,5 @@ if __name__ == "__main__":
     branch_recognition(world)
     fx_cushion(world)
     backtest_leakage()
+    heldout_sanity()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

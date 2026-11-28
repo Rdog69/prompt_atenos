@@ -89,7 +89,7 @@ We won't claim "X% accurate prediction". The brief says the aim is not to predic
 | Backtest 2025 pump surcharge | **Done** ($0.05): direction 3/3 on the outcomes the move changed, beats persistence on all 3; misses: rival pricing, segment gap (docs/BACKTEST.md) |
 | Branch recognition ("rehearse once, recognise the branch later") | **Done**: 5 rehearsed branches as instrument patterns in `watcher.py`; consequence recomputed at the live reading; pay-plan branch flagged as a blind spot; tested (case date / 20 Jan between branches / 15 Feb flipped) |
 | "Unpriced reactions" log | Next |
-| Baseline + held-out anomaly test | Next ($1-3) |
+| Baseline + held-out anomaly test | **Scripts ready** (`baseline.py`, `heldout.py`): plain vs tool-augmented reviewer, strict LLM judge on P1-P18 + 4 held-out anomalies (code alone catches 0/4). To run on Roihu (free; `docs/ROIHU_RUN_PROMPT.md`) or on OpenRouter Haiku (~$0.07) |
 | Per-executive pre-reads | Next (~$0.50) |
 | Step 6 option matrix + "strengthen each" (web `/`) | **Done**: 5 options plus the US final assembly option as a decision point with a "what would have to be true" bound (about €1.78M/yr) |
 | War-room brief (web `/`, top) | **Done**: most robust option + what to pre-agree, top 3 ways the draft breaks, tripwires firing today, blind spot |
