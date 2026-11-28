@@ -60,6 +60,20 @@ nav a:hover{opacity:1;text-decoration:none}
 .btn{display:inline-block;background:var(--blue);color:#fff;border-radius:980px;padding:11px 22px}
 .btn:hover{text-decoration:none;background:#0077ed}
 .graphwrap{max-width:1000px;margin:52px auto 0;overflow-x:auto;text-align:left}
+.band{background:#fff;padding:84px 22px}.band.alt{background:var(--mist)}
+.band .inner{max-width:1000px;margin:0 auto}
+.band h2{font-size:40px;line-height:1.1;letter-spacing:-0.01em;margin:0 0 14px;max-width:820px}
+.lede2{font-size:19px;line-height:1.42;color:var(--grey);max-width:740px;margin:0 0 30px;letter-spacing:.004em}
+.band .graphwrap{margin-top:8px}
+.chartwrap{overflow-x:auto}.chart{display:block;width:100%;min-width:640px;height:auto}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:30px;max-width:1000px;margin:56px auto 0;text-align:left}
+.stat .n{font-size:46px;font-weight:600;letter-spacing:-0.02em;line-height:1.05;color:var(--ink)}
+.stat.small .n{font-size:36px}
+.stat p{font-size:15px;line-height:1.45;color:var(--ink);margin:10px 0 0;letter-spacing:-0.012em}
+.stat .src{font-size:12.5px;color:var(--grey);margin-top:6px}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:22px}
+.chip{background:var(--mist);border-radius:14px;padding:12px 16px;font-size:14px;line-height:1.4;max-width:470px}
+.band.alt .chip{background:#fff}
 .graph{display:block;width:100%;min-width:760px;height:auto}
 .note{font-size:14px;color:var(--grey);max-width:1000px;margin:18px auto 0;text-align:left;letter-spacing:-0.016em}
 main{max-width:1024px;margin:0 auto;padding:28px 22px 56px}
@@ -88,7 +102,7 @@ code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em
 details summary{cursor:pointer;color:var(--link)}
 ul,ol{padding-left:20px;margin:6px 0}li{margin:5px 0}
 footer{max-width:1024px;margin:0 auto;padding:0 22px 48px;color:var(--grey);font-size:12px;line-height:1.5}
-@media (max-width:734px){.hero{padding:44px 18px 26px}.hero h1{font-size:36px;line-height:1.1}.hero .lede{font-size:17px}
+@media (max-width:734px){.band{padding:56px 18px}.band h2{font-size:28px}.lede2{font-size:17px}.stat .n{font-size:36px}.hero{padding:44px 18px 26px}.hero h1{font-size:36px;line-height:1.1}.hero .lede{font-size:17px}
 section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32px}}
 """
 
@@ -387,14 +401,55 @@ def dashboard() -> bytes:
         import graph
         import leadership as L
         _OPT["graph"] = graph.decision_graph_svg(W, watcher.check(W)["instruments"], L.local_content_threshold(W))
-    hero = f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
+    if "story" not in _OPT:
+        import breakplan as bp
+        import story
+        A0 = Assumptions()
+        ev = {e.eid: e for e in bp.build_events(W, A0)}
+        base = bp.value_with(W, "sea", "hold", A0, ())
+        drop = base - bp.value_with(W, "sea", "hold", A0, (ev["sales:sea_effort_cut"],))
+        tl, rest = story.timeline_svg(W)
+        chips = "".join(f"<div class='chip'><b>{esc(d.get('date_label') or d.get('when'))}</b><br>{esc(d['decide'])}"
+                        f"<div class='muted'>{esc(d['owner'])}</div></div>" for d in rest)
+        _OPT["story"] = f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
 <p class="lede">Vireon is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. The rehearsal plays
 both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
 <div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/watch">See what's firing today</a></div>
+{story.key_numbers(W, drop, base)}</div>
+<div class="band alt"><div class="inner"><h2>Two decisions, one register that bets both ways.</h2>
+<p class="lede2">Each decision rests on assumptions, and each assumption should have something watching it. Two of
+Vireon's assumptions can't both hold, two that matter most aren't in the register at all, and nothing watches four of them.</p>
 <div class="graphwrap">{_OPT["graph"]}</div>
-<p class="note">Red lines are reactions the rehearsal found that break an assumption; the blue line is a question to answer
-before committing. Dashed boxes are things the register doesn't contain or nothing watches. Dots show today's readings:
-green holding, amber weakened, red not holding.</p></div>"""
+<p class="note">Red lines: reactions the rehearsal found that break an assumption. Blue: a question to answer before
+committing. Dashed: not in the register, or nothing watches it. Dots: today's readings (green holding, amber weakened, red not holding).</p></div></div>
+<div class="band"><div class="inner"><h2>What breaks, and how often.</h2>
+<p class="lede2">Each cell is 50 live rehearsals in which AI customers, rivals, the distributor and Vireon's own people
+react round after round, and an AI CEO responds. Holding US prices beats any surcharge in every row. The split breaks
+often because the sales director runs the US half at about 35% effort.</p>
+<div class="chartwrap">{story.heatmap_svg()}</div>{story.heatmap_table()}</div></div>
+<div class="band alt"><div class="inner"><h2>Why the proposal breaks: its own pay plan.</h2>
+<p class="lede2">The 2027 pay plan rewards US bookings. In this recorded run, the AI sales director cuts Southeast Asia
+effort from 90% to 30% the moment the plan is announced as drafted, and hiring falls with it. The AI CEO realigns the
+plan and both recover. Across 400 live worlds with the plan as drafted, effort was cut in 89%.</p>
+<div class="chartwrap">{story.effort_svg()}</div>
+<p class="note">One recorded live run (Claude Haiku 5.5 playing every actor); <a href="/replay">replay it round by round</a>.
+Realigning before the plan is signed beats fixing it afterwards: 18% of live runs end broken instead of 32%.</p></div></div>
+<div class="band"><div class="inner"><h2>What to decide, and by when.</h2>
+<p class="lede2">The first deadline is a week away: the tariff response has been open since 26 October and the first
+order ships on 30 November, to a customer that asked for price protection.</p>
+<div class="chartwrap">{tl}</div><div class="chips">{chips}</div>
+<p class="note">Hover a date for the owner and the reason. Every executive's part is on their <a href="/prereads">pre-read</a>.</p></div></div>
+<div class="band alt"><div class="inner"><h2>Why trust it.</h2>
+<p class="lede2">Code computes every euro, hour and date from the case data; the AI only chooses how each actor reacts.
+Then we checked the AI against Vireon's own history and against a plain AI reading the same files.</p>
+{story.trust_row()}
+<p class="note">Where the actors were wrong: in the backtest they held prices when the real rivals raised them 1.5 points,
+and they made water utilities too price-sensitive. The AI regulator behaves differently in two models, so the tool asks
+leadership a question instead (how much SEA growth goes through public tenders?) rather than trusting either model.</p></div></div>
+<div class="band"><div class="inner"><h2>The working.</h2>
+<p class="lede2">Everything above in full: the brief's five outputs, the options side by side with how to strengthen
+each, every decision point, the opportunities and the 20 problems the code finds in the data.</p></div></div>"""
+    hero = _OPT["story"]
     body = outputs_section() + use_section() + war_room() + leadership_section() + f"""<section><h2>The decision on the table</h2>
 <p>Vireon's leadership is about to commit the <b>€6M 2027 spearhead budget to Southeast Asia</b> while the <b>US tariff response</b>
 (11 open orders, 4 customers asking for price protection) is still open. This tool rehearses both moves against the people
