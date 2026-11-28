@@ -1,0 +1,11 @@
+.env
+.env.*
+*.key
+*.pem
+HANDOFF.md
+graphify-out/
+rehearsal/cache/
+rehearsal/runs/
+rehearsal/heldout_data/
+rehearsal/__pycache__/
+docs/archive/

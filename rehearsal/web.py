@@ -31,7 +31,7 @@ from world import World, brno_feasibility, eur, holiday_factor_from_data  # noqa
 
 W = World.load()
 LOCK = threading.Lock()
-DATA_DIR = "/data" if os.path.isdir("/data") else os.path.join(os.path.dirname(__file__), "runs")
+DATA_DIR = os.environ.get("REHEARSE_LOG_DIR") or ("/data" if os.path.isdir("/data") else os.path.join(os.path.dirname(__file__), "runs"))
 SCHEDULES = [{"id": "signpost-check", "cron": "0 */6 * * *", "tz": "Europe/Helsinki",
               "prompt": "Run the signpost check", "enabled": True}]
 WORLDS = {"tariffs stay": {2: ["incentive-plan", "fitter-3"]},

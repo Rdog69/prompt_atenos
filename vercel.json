@@ -1,0 +1,15 @@
+{
+  "framework": null,
+  "functions": {
+    "api/index.py": {
+      "includeFiles": "{rehearsal/*.py,rehearsal/demo/*.json,vireon_data/**}",
+      "maxDuration": 60
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index"
+    }
+  ]
+}
