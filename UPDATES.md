@@ -1,6 +1,25 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov, ~00:30**.
+For Frank. Newest first. Last updated **Sun 29 Nov, ~02:30**.
+
+### Sun 02:30: the game now uses your round-2 branches ("Make the call"), plus a 3D overhaul
+
+**Live:** https://rehearse-styles.vercel.app/game/ · code in `showcase/` on this branch.
+
+- **"Make the call" is now the default mode,** built on your `demo/branches` (all 20 moves, including US final assembly):
+  - The AI CEO plays round 1, then the player decides at the end of round 2. Each call card shows its "if nobody reacts" preview.
+  - Round 3 plays your recorded branch for that call. The AI CEO's turns show its own recorded reasoning.
+  - It plays one Haiku world from round 1 and labels it "one recorded world, Claude Haiku", so the two models never mix.
+- **The end screen tells your story with a chart.** It shows every call's final value, its pre-reaction preview tick, the floor, "you" and "AI CEO" tags, and "Rewind to round 2". In SEA + hold:
+  - realigning is best (€1.72M) and matches the AI CEO;
+  - it's still under the €1.77M floor because of the round-1 €1M hedge;
+  - "surcharge everyone" previewed highest (€1.68M) and ended at €1.53M.
+- **Your one-world caveat is on screen.** In several moves the best call in that single world is a surcharge switch (e.g. US + hold: €2.42M). When that happens the screen adds: "One world is one draw: across 2,000 sampled worlds with the €6M in the US, a full surcharge falls short in 50% against 3% for holding prices." Tell us if you'd rather word it differently.
+- **"Beat the odds"** (the 800 Qwen worlds and the guess) is kept as the second mode. US final assembly is greyed out there, because those runs predate it.
+- **3D:**
+  - the pawns are now a diorama: figurines for people, a factory for Brno, a warehouse and truck for Harbor Ridge, dark buildings with beacons for the rivals, a hologram ministry for the regulator, and water towers, basins, barns, packing houses and a bottling plant for the customers;
+  - studio lighting, soft shadows, sharp anti-aliased edges, a speaker spotlight, and snow in December and January.
+  - It runs at 60 fps on an M1 Pro, and drops quality automatically on slower machines.
 
 ### Sun 00:30: a 3D game and nine page styles, in `showcase/` (please check out)
 

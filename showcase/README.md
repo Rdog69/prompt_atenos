@@ -6,6 +6,16 @@ Everything here is static HTML built from the engine's own outputs. No LLM calls
 
 ## The Board (`site/game/`)
 
+**Two modes (Sun 29 Nov):**
+- **Make the call** is the default: Frank's recorded Claude Haiku branches, all 20 moves including US final assembly. The AI CEO plays round 1; round 2 is the player's call; round 3 is the recorded branch for that call. The end screen charts every call: where it ended, what it looked like before anyone reacted, and the floor. You can rewind to round 2 and try another call. Data comes from `src/export_branches.py`, one compact file per move in `site/game/branches/`, about 30 KB each.
+- **Beat the odds** is the 800 Qwen worlds with the guess, as before.
+
+**3D:**
+- A miniature diorama: figurines for people, buildings for organisations, one model per customer sector. The regulator is a see-through hologram while its effect is switched off.
+- Studio lighting, soft shadows, sharp anti-aliased edges and a radar sweep. A spotlight follows the speaker, and snow falls from December.
+- If a machine renders under 30 fps, the game automatically drops resolution and shadow detail, then the glow.
+
+
 A 3D game where you play Vireon's CEO. You pick where the €6M goes (4 options) and how to answer the tariff (4 options), guess how often that move falls 25% short, then play three rounds while the 18 actors and the AI CEO react.
 
 - **Every line is a recorded reply** from the 800 live worlds (Qwen 3.8 27B on CSC Roihu, `replay-noreg`, regulator effect switched off). Each play draws one of 10 worlds per move, picked across the range of outcomes. The fall-short counts per move match `priors.LIVE_BROKEN` exactly (e.g. `us:hold` 3/50, `sea:hold` 16/50).
@@ -36,6 +46,7 @@ Local fonts in `site/fonts/` are OFL (BBH Bartle, Dela Gothic One, HK Grotesk Wi
 python3 src/export_content.py <rehearsal dir> src/content.json      # page numbers and quotes from the engine
 python3 src/build.py                                                  # writes site/<style>/ and site/index.html
 python3 src/export_game.py <rehearsal dir> <runs/replay-noreg> site/game/game.json
+python3 src/export_branches.py <rehearsal dir on frank/rehearsal-engine> site/game/branches
 ```
 
 `export_game.py` needs the 16 `replay-noreg` files from the Roihu runs, which are not in git (about 80 MB).
