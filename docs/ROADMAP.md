@@ -91,4 +91,9 @@ We won't claim "X% accurate prediction". The brief says the aim is not to predic
 | "Unpriced reactions" log | Next |
 | Baseline + held-out anomaly test | Next ($1-3) |
 | Per-executive pre-reads | Next (~$0.50) |
+| Step 6 option matrix + "strengthen each" (web `/`) | **Done**: 5 options plus the US final assembly option as a decision point with a "what would have to be true" bound (about €1.78M/yr) |
+| War-room brief (web `/`, top) | **Done**: most robust option + what to pre-agree, top 3 ways the draft breaks, tripwires firing today, blind spot |
+| Replay of a recorded live run (web `/replay`) | **Done**: round-by-round, inside/outside visibility badges, no API calls |
+| FX check (real ECB data) | **Done**: a small cushion (euro 1.7-4.1% cheaper than at the order dates), not an amplifier |
+| n=2 priors labelled honestly | **Done**: "pilot" instead of "measured" |
 | Write-up, demo script, rehearsal, pick Atenos on the hub | Sunday morning; submit by 14:30 |

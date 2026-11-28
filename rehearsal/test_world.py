@@ -164,6 +164,15 @@ def branch_recognition(w: World) -> None:
     check("15 Feb: flipped to 'tariff deal'", late["tariff-deal"] == "on this branch" and late["tariffs-stay"] == "not on it")
 
 
+def fx_cushion(w: World) -> None:
+    from world import fx_since_order
+    print("== FX since order dates (real ECB data)")
+    f = fx_since_order(w)
+    check("latest ECB EUR/USD 1.1165 on 2026-11-06", f["latest"] == 1.1165 and f["latest_at"] == "2026-11-06")
+    check("euro 2-4% cheaper in USD than at every order date (cushion, not amplifier)",
+          all(-4.2 < r["usd_cost_change_pct"] < -1.5 for r in f["orders"]), f"avg {f['all_usd_cost_change_pct']:.2f}%")
+
+
 def backtest_leakage() -> None:
     import backtest
     print("== Backtest (no leakage)")
@@ -182,5 +191,6 @@ if __name__ == "__main__":
     case_figures(world)
     mutation_test(world)
     branch_recognition(world)
+    fx_cushion(world)
     backtest_leakage()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

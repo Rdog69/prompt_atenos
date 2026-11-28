@@ -402,6 +402,26 @@ def tariff_decision_timing(w: "World") -> dict:
             "days_from_case_date_to_first_ship": (first.ship_date - TODAY).days}
 
 
+def fx_since_order(w: "World") -> dict:
+    """EUR/USD (real ECB data) at each open order's date vs the latest reading. The files give US list prices
+    in euros but don't say which currency Vireon invoices in, so both readings are reported:
+    euro invoicing -> the customer's dollar cost moved by the FX change;
+    dollar invoicing -> Vireon's euro revenue moved the opposite way."""
+    fx = [(r["TIME_PERIOD"], _f(r["OBS_VALUE"])) for r in w.raw["fx_usd_eur_ecb"]]
+    latest_at, latest = fx[-1]
+    ordered = {r["order_id"]: r["order_date"] for r in w.raw["us_separator_orders_open"]}
+    rows = []
+    for o in w.orders:
+        at_order = [v for t, v in fx if t <= ordered[o.order_id]][-1]  # last ECB reading on or before the order date
+        rows.append({"order_id": o.order_id, "customer": o.customer, "protection": o.protection,
+                     "usd_per_eur_at_order": at_order, "usd_cost_change_pct": 100 * (latest / at_order - 1),
+                     "eur_revenue_change_if_usd_priced_pct": 100 * (at_order / latest - 1)})
+    prot = [r for r in rows if r["protection"]]
+    return {"latest": latest, "latest_at": latest_at, "orders": rows,
+            "protection_usd_cost_change_pct": sum(r["usd_cost_change_pct"] for r in prot) / len(prot),
+            "all_usd_cost_change_pct": sum(r["usd_cost_change_pct"] for r in rows) / len(rows)}
+
+
 def us_service_capacity(w: "World") -> dict:
     rows = [r for r in w.raw["headcount_monthly"] if r["country"] == "United States"]
     peak = max(int(_f(r["headcount_end_of_month"])) for r in rows)

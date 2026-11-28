@@ -146,7 +146,7 @@ def _drag(w: World, A: Assumptions, v: dict) -> str:
     v0 = breakplan.value_with(w, "sea", "hold", A, ())
     v1 = breakplan.value_with(w, "sea", "hold", A, (ev["sales:sea_effort_cut"],))
     return (f"The largest single rehearsed loss: {eur(v0 - v1)} of {eur(v0)} if the plan is signed as drafted "
-            f"(AI sales director's measured SEA effort {A['sea_effort_misaligned']:.0%}). No instrument in the register "
+            f"(AI sales director's SEA effort in 2 pilot live runs: {A['sea_effort_misaligned']:.0%}). No instrument in the register "
             f"can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.")
 
 

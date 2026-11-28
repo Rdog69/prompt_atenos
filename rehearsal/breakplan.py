@@ -185,7 +185,7 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
     ev.append(Event("sales:sea_effort_cut",
                     f"Sales director quietly prioritises US bookings (SEA effort {A['sea_effort_misaligned']:.0%})",
                     "Sales director", "reaction", misaligned, effort_cut, lambda w, st, A: A["p_effort_cut_misaligned"],
-                    "measured: in the seeded live runs the AI sales director cut SEA effort to 0.30-0.35 in 2 of 2 "
+                    "pilot (n=2 live runs): in the seeded live runs the AI sales director cut SEA effort to 0.30-0.35 in 2 of 2 "
                     "unaligned announcements (60% of its 2027 bonus is US bookings, incentive_plan_2027.csv); "
                     "prior = Laplace-smoothed 2 of 2, small n",
                     {"question": "SEA share of new pipeline value vs plan", "look_at": "CRM pipeline by market",
@@ -195,7 +195,7 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
     ev.append(Event("sea_team:hires_fail",
                     f"SEA hiring stalls at {A['hire_fill_misaligned']:.0%} of plan (no commission for 6 months)",
                     "SEA sales team", "reaction", misaligned, hires_fail, lambda w, st, A: A["p_hires_fail_misaligned"],
-                    "measured: the AI SEA team filled 0.45 and 0.30 of hires in 2 of 2 unaligned announcements "
+                    "pilot (n=2 live runs): the AI SEA team filled 0.45 and 0.30 of hires in 2 of 2 unaligned announcements "
                     "(new hires get no commission for six months, incentive_plan_2027.csv); prior = Laplace-smoothed 2 of 2",
                     {"question": "SEA hires signed vs plan (Singapore, Jakarta, Ho Chi Minh City)",
                      "look_at": "Headcount report", "unit": "% of plan", "cadence": "monthly", "holding": "90% or more",
@@ -379,7 +379,7 @@ def report_md(results: list[dict], A: Assumptions, loss: float) -> str:
          "Caveats: (1) value = margin on the 11 open US orders (one-off) - service margin lost over the horizon "
          "+ 2027 spearhead margin (one year), so the break floor mixes one-off and annual money; "
          "(2) sampled worlds treat events as independent, so contagion between customers is ignored here "
-         "(the live engine models it); (3) priors marked 'measured' come from a handful of live LLM runs.", "",
+         "(the live engine models it); (3) priors marked 'pilot' come from 2 live LLM runs (small n).", "",
          "| Plan | Expected value | Distance to failure | Minimal breaking sets | Sampled worlds broken |",
          "|---|---|---|---|---|"]
     for r in sorted(results, key=lambda r: (-(r["distance_to_failure"] or 99), r["share_of_sampled_worlds_broken"])):

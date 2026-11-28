@@ -79,6 +79,8 @@ after the last round: compare moves ─► branch map, signposts, contingencies 
 8. **If a tariff deal lands, 6 of the 11 open orders ship after 1 Feb,** so the surcharge's gain nearly disappears while its relationship cost remains.
 9. **What the SEA proposal implicitly assumes:** for SEA to beat spending the same €6M in the US, each euro in SEA must win **≥2.45× the share points** a euro wins in the US even if tariffs never end, and **2.75–3.7×** at today's 27% market odds of tariffs ending. Computed from market sizes and margins in the data; the proposal never states it.
 
+10. **FX is a small cushion, not an amplifier (real ECB data):** the euro is 1.7–4.1% cheaper in dollars than on each open order's date (1.1165 on 6 Nov 2026). With euro invoicing, the protection customers' dollar cost is about 2.7% below what they signed for, so a 50/50 split (5% surcharge) nets about +2%. With dollar invoicing, Vireon's euro revenue is up 2–4%, which offsets roughly a quarter to a third of the 10-point duty rise. The files don't say which currency Vireon invoices in. It doesn't change the ranking.
+
 ## Data
 
 `vireon_data/vireon-data/` is the Atenos-provided **fictional** mock data (31 CSVs + README), unchanged. The only real series is the ECB USD/EUR rate.
@@ -115,7 +117,7 @@ Everything in `rehearsal/` was written during the event. Prior work by a team me
 
 ## Break the plan + branch recognition (offline, free)
 
-- **Distance to failure** (`breakplan.py`, by Abdo): the smallest set of actor reactions or shocks that cuts a plan's value by at least 25%. It now uses the **measured** AI behaviour (SEA effort 0.33, hire fill 0.38; prior 0.75 from 2 of 2 live runs, small n).
+- **Distance to failure** (`breakplan.py`, by Abdo): the smallest set of actor reactions or shocks that cuts a plan's value by at least 25%. It now uses **pilot values from the live AI runs** (SEA effort 0.33, hire fill 0.38; prior 0.75 = Laplace-smoothed 2 of 2). n=2, so these are pilot calibrations, not statistics.
 
   | plan | 20% loss | 25% | 30% |
   |---|---|---|---|

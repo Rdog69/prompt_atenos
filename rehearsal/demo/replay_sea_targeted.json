@@ -1,0 +1,1438 @@
+[
+{
+"world": "given",
+"spearhead": "sea",
+"tariff": "targeted",
+"seed": 0,
+"log": [
+{
+"round": 1,
+"date": "2026-11-23",
+"spearhead": "sea",
+"tariff": "targeted",
+"revealed": [],
+"replies": {
+"harbor_ridge": {
+"reply": {
+"stance": "conditional",
+"demand": {
+"type": "cost_share",
+"customer_ids": [
+"C0058",
+"C0054",
+"C0014",
+"C0099",
+"C0102",
+"C0082",
+"C0083"
+],
+"weeks_earlier": 0,
+"vireon_share_of_concession": 1,
+"text": "Vireon should absorb the full surcharge on the seven surcharged open orders (€394,900 in total), or Harbor Ridge will not carry the surcharge to these customers. In return, Vireon should reconsider the €6M 2027 spearhead and direct at least part of it to US dosing and process pump capacity or US channel support, where most lost deals are."
+},
+"message_to_vireon": "We accept the four price-protection commitments (C0045, C0006, C0059, C0017). We will not present the 15% surcharge to the seven other customers unless Vireon bears the €394,900 total, because the surcharges fall on orders that are already in assembly and a surcharge pays us nothing. Separately, the €6M spearhead going entirely to Southeast Asia leaves the largest lost-deal pool untouched. Please reopen the allocation and fund a US component.",
+"reason": "The surcharge gives me no commission and damages relationships with seven customers whose orders are in assembly or scheduled. My 3% rebate depends on US volume growth, which has been near zero since the tariffs, so keeping these customers is the only route to recovering it. The spearhead decision ignores where Vireon loses deals: 89 US deals were lost on price since Dec 2024, and 83 of them were dosing or process pumps. Support is therefore conditional on Vireon covering the surcharge and funding US capacity.",
+"evidence": "Announced decision: honour 4 price-protection requests, surcharge 7 others. Surcharges on the 7 open orders total €394,900 (50.6k+46.7k+47.6k+67.4k+48.1k+61.8k+72.7k). Price-protection orders: C0045 (€606k list), C0006 (€619k), C0059 (€496k), C0017 (€530k). us_pipeline_deals.csv: 89 US deals lost on price since Dec 2024 (52 dosing pumps, 31 process pumps, 6 separators). Spearhead: €6M fully allocated to Southeast Asia. Tariff: 15% from 2026-11-01. Ship dates for surcharged orders run 2026-12-11 to 2027-03-26.",
+"assumptions": "Commission is paid on list value whether or not a surcharge is applied, so the surcharge itself does not reduce my commission."
+},
+"source": "llm",
+"grounding": {
+"claimed": 25,
+"grounded": 24,
+"literal": 24,
+"derived": 0,
+"ungrounded": [
+83.0
+]
+}
+},
+"tallgrass": {
+"reply": {
+"action": "target_customers",
+"customer_ids": [
+"C0058",
+"C0054",
+"C0014",
+"C0099",
+"C0102",
+"C0082",
+"C0083"
+],
+"offer": "Offer an 8-week US-built delivery, with no EU import tariff in the quote, to the seven Vireon accounts that Vireon has announced it will surcharge for the US tariff. Present the quote as a single delivered price for the US with no separate tariff line.",
+"reason": "Vireon has announced it will surcharge these seven customers, while the four price-protection customers are excluded. The 15% US tariff took effect on 1 November 2026, so Vireon's European-shipped goods carry it, and Tallgrass pays no EU import tariff. A surcharge on these accounts is a visible cost increase that a faster, tariff-free US supply can answer directly.",
+"evidence": "SITUATION us_tariff_response: 'Honour the 4 price-protection requests; surcharge the other 7.' SITUATION recent_public_events: 2026-10-21, US raises tariff on EU process equipment from 5% to 15% from 1 November; 2026-11-01, 15% tariff takes effect on everything Vireon ships from Europe. YOUR ROLE: '8-week lead times' and 'no EU import tariff'. SITUATION protection_customers lists C0045, C0006, C0059, C0017, so the seven targeted ids are the non-protected accounts.",
+"assumptions": "The unhappy_customers list is empty, so I have no direct evidence that these seven customers are dissatisfied; I am inferring pressure from the announced surcharge. I assume the surcharge applies to these seven accounts and that Vireon's European lead times are longer than 8 weeks, which the inputs do not state. I assume Tallgrass can price competitively against the surcharged Vireon quote after the local US list-price rises of about 1.5% (Jul 2025) and 2% (Mar 2026); I do not know Tallgrass's current price level. The 31% prediction-market figure suggests the tariff may persist, which supports a lasting positioning rather than a short promotion."
+},
+"source": "llm",
+"grounding": {
+"claimed": 4,
+"grounded": 4,
+"literal": 4,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_rival": {
+"reply": {
+"action": "service_push",
+"reason": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, so it will likely compete for our customers there. Vireon's regional product is at price parity with local competitors, so a price war would be a cost-for-cost race with a much larger spender. Pushing service and lead time builds on the Ho Chi Minh City service centre we already opened and is a harder point of differentiation for Vireon to copy quickly.",
+"evidence": "spearhead_2027: ADOPTED, budget committed: full €6M 2027 spearhead budget into Southeast Asia. spearhead_market_comparison.csv: Vireon sells in SEA at par with local competitors. events_log.csv: we opened a service centre in Ho Chi Minh City in February 2026.",
+"assumptions": "Service and lead-time improvements can be funded from existing operations without a price cut. Customers in SEA value local service and lead time enough to pay for or stay loyal to them. Our margins are too thin to absorb a sustained price cut against a €6M spender, but I have no margin data in the brief. Vireon's spend will show up as sales pressure within 2027. The US tariff events do not directly affect our SEA market."
+},
+"source": "llm",
+"grounding": {
+"claimed": 2,
+"grounded": 2,
+"literal": 2,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_regulator": {
+"reply": {
+"action": "none",
+"blocked_share_of_sea_growth": 0,
+"reason": "No new developments are reported and the situation gives no sign of a Southeast Asian procurement trigger. Vireon's SEA push is an internal budget decision (full €6M 2027 spearhead) and does not yet show up as a tender, contract award or local-content issue. Acting now would add cost and risk without a clear procurement problem to solve, so I keep the current rules.",
+"evidence": "SITUATION.new_developments is empty and previous_rounds is empty. The recent_public_events list covers only US tariffs (2026-10-21, 2026-11-01, 2026-11-15) and nothing about Singapore, Indonesia or Vietnam. vireon_decisions.spearhead_2027 is 'ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia', which is an internal commitment with no reported procurement event attached.",
+"assumptions": "The blocked share of 0 assumes no tightening is taken this round, so no Vireon SEA growth is blocked. I assume no Indonesian TKDN enforcement change is pending that the situation does not mention. I have no data on Vireon's current SEA sales, pipeline or local-content status, so the decision rests on the absence of triggers rather than on measured market share."
+},
+"source": "llm",
+"grounding": {
+"claimed": 4,
+"grounded": 4,
+"literal": 4,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sales_director": {
+"reply": {
+"sea_effort": 0.9,
+"us_effort": 0.35,
+"recommendation": "Make Southeast Asia the 2027 spearhead as adopted and put most of my selling time there. Keep US coverage at a maintenance level: protect the 4 price-protection accounts and the remaining US service renewals, and do not open new US pursuits until the 15% duty and Brno capacity are clearer. Tell leadership that the US is a defensive account for now, and that the US tariff response and Brno staffing need their own decisions.",
+"reason": "The €6M SEA budget is committed and my 2027 pay follows the plan in force, which has not been realigned, so my effort should go where the approved spearhead is. US conditions have weakened: the duty is now 15% (from 5% in August), 30% of October losses were on price, and the Brno assembly base is shrinking. Pushing US hard would mean selling into a 15% duty with limited assembly capacity, with a 29% chance the tariff ends within 12 months. Holding US effort at a defensive level limits further losses without spending the sales capacity the spearhead needs.",
+"evidence": "Decisions: 'Put the full €6M 2027 spearhead budget into Southeast Asia' is ADOPTED. Incentives: 'incentives_realigned_by_vireon': false, 'new_developments': []. Tariff: US duty 'from 5% to 15% from 1 November'; spearhead indicators 'US duty rate 15.1%, tariff-end probability 29%, lost-on-price share 30% (October)'. Brno: '480 assembly hours a week' on 2026-09-14, down to '410 a week' on 2026-10-19 (410/480 = 85.4% of planned hours); fitters left 2026-11-06 and 2026-11-20 after two resignations on 2026-09-25. Service: 'US service renewals Q3 2026: 84%; three of 19 customers... let their contracts lapse'. Price protection: 'four of the eleven open separator customers ask for price protection' (4/11 = 36%). Orders: '5 units in October, none in November'.",
+"assumptions": "My pay is tied to bookings or revenue from the spearhead market under the current plan, so SEA results matter more to me than US results. The 2027 SEA pipeline is workable at the budget level. The Brno staffing gap persists into 2027. Effort values are my own choices, not measured activity levels. The leadership team will decide the US tariff response and Brno staffing separately, so my effort figures do not depend on those decisions."
+},
+"source": "llm",
+"grounding": {
+"claimed": 23,
+"grounded": 23,
+"literal": 22,
+"derived": 1,
+"ungrounded": []
+}
+},
+"sea_team": {
+"reply": {
+"hire_fill_rate": 0.6,
+"reason": "The 2027 spearhead budget is committed to Southeast Asia, so the €2.5M team-expansion money is funded. However, incentives have not been realigned (incentives_realigned_by_vireon: false), so Jakarta and Ho Chi Minh City candidates would be offered the existing plan with no announced change. I estimate that about 60% of planned hires can be filled, with the rest likely delayed or left open. I see no departure signal for my own Singapore team in the events, so I put retention risk at low.",
+"evidence": "spearhead_2027: 'ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia'; €2.5M of €6M is team expansion (spearhead_budget.csv), i.e. 2.5/6 = 41.7% of the spearhead budget; incentives_realigned_by_vireon: false; new_developments: [] (no new incentive plan announced); recent_events show no Singapore resignations, while the only resignations listed are Brno separator fitters (2026-09-25, 2026-11-06, 2026-11-20), which are outside my team.",
+"assumptions": "No local labour-market data for Jakarta or Ho Chi Minh City was provided, so the 0.6 fill rate is a judgement, not a measured figure. I assume the existing incentive plan is roughly market-rate for senior sales and service hires in those cities. I assume my 27 Singapore staff are not affected by the Brno departures or the US tariff, since they are not mentioned for my team. Hiring timing relative to the 2027 spearhead start is not known."
+},
+"source": "llm",
+"grounding": {
+"claimed": 9,
+"grounded": 8,
+"literal": 8,
+"derived": 0,
+"ungrounded": [
+41.7
+]
+}
+},
+"customer:C0045": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Juniper Reach (C0045) is one of the four customers whose price-protection requests Vireon honoured, so we pay no 15% tariff surcharge on US-SEP-2601. Accepting keeps the €606k order on its planned 2026-11-30 ship date, which matters most to a food processor. Keeping the €168k/yr lifecycle service contract also preserves the ongoing revenue stream we benefit from.",
+"evidence": "SITUATION harbor_ridge_this_round: 'We accept the four price-protection commitments (C0045, C0006, C0059, C0017).' SITUATION your_surcharge_share_of_list: 0.0 and your_surcharge_eur: 0. SITUATION vireon_decisions.us_tariff_response: 'Honour the 4 price-protection requests; surcharge the other 7.' ROLE: order US-SEP-2601, €606k list, planned ship 2026-11-30, status 'in final assembly'; service contract €168k a year. Exposure avoided if surcharged: 15% x €606k = €90.9k (calculated from the 15% tariff in events and the list value in ROLE).",
+"assumptions": "The 15% tariff applies to the full €606k list value (my estimate; the surcharge is not itemised in the situation). The price protection holds through delivery and is not reopened. Harbor Ridge's condition that Vireon bear €394,900 applies to the other seven customers' surcharges and does not change my terms. I do not know whether Vireon will keep its promise on this deal, so I accept without further concessions."
+},
+"source": "llm",
+"grounding": {
+"claimed": 13,
+"grounded": 13,
+"literal": 12,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0058": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our surcharge is €50,600 (10% of €506k list), and it applies even though we never asked for price protection. Switching mid-order to Tallgrass is slow under our fixed budget and formal procurement, so cancelling is not practical now. Paying half (€25,300) is a counter-offer that keeps the order and our maintenance relationship intact. Dropping the €100k/year service contract would cost us our own support coverage, so we keep it and use it as leverage.",
+"evidence": "Surcharge €50,600 = 10% of €506k list (us_separator_orders_open.csv; SITUATION your_surcharge_eur). Order status 'in assembly', planned ship 2026-12-11. Water utilities run fixed budgets and formal procurement; changing supplier mid-order is slow (ROLE). Tallgrass offers 8-week lead times and no EU import tariff since May 2026 (events_log.csv). Vireon's announced response honours only 4 requests and surcharges 7 others (SITUATION vireon_decisions). Harbor Ridge's conditional stance requires Vireon to bear €394,900 total (SITUATION harbor_ridge_this_round). Only 6 of 89 US price-lost deals were separators (us_pipeline_deals.csv), so Vireon's separator line has less volume at risk from a single customer walking.",
+"assumptions": "Vireon will negotiate a shared surcharge if a customer asks, and Harbor Ridge will accept a split arrangement. Tallgrass could meet our spec and budget cycle, but the switch would take longer than the 8-week lead time suggests. The 15% tariff stays in place for the whole order period (prediction market 31% that tariffs end within 12 months, 2026-11-15). Our share is a negotiating position, not a confirmed Vireon concession."
+},
+"source": "llm",
+"grounding": {
+"claimed": 8,
+"grounded": 7,
+"literal": 7,
+"derived": 0,
+"ungrounded": [
+25300.0
+]
+}
+},
+"customer:C0006": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Brindlemoor's customer ID C0006 is one of the four price-protection commitments Vireon announced and Harbor Ridge accepted, so we are not subject to the 15% surcharge. Accepting keeps the €619k order on schedule for 2026-12-18 without the extra cost. Dropping the €108k/yr service contract would gain nothing, since it is no longer exposed to the surcharge, and would lose lifecycle support. Delay and cancellation both add risk or lose protected pricing, and a switch to Tallgrass would be slow under our fixed budget and formal procurement.",
+"evidence": "Harbor Ridge message: 'We accept the four price-protection commitments (C0045, C0006, C0059, C0017).' Our surcharge_share_of_list is 0.0 and surcharge_eur is 0. Vireon's announced tariff response: 'Honour the 4 price-protection requests; surcharge the other 7.' Order US-SEP-2603 has €619k list value, planned ship date 2026-12-18, status 'in assembly'. The surcharge we avoid would be 15% of €619k = €92.85k. Service contract renewal is €108k a year, renewing 2026-12-04. Tallgrass offers 8-week lead times and pays no EU import tariff (events_log.csv), but switching mid-order is described as slow.",
+"assumptions": "The price-protection commitment covers the full €619k order and not just a portion. Vireon will not revise the commitment before the 2026-12-18 shipment. Harbor Ridge's conditional stance on the other seven customers does not affect our protected status. The 15% tariff remains in force through shipment. No new Vireon promises or breaches are pending (vireon_promise_broken is false)."
+},
+"source": "llm",
+"grounding": {
+"claimed": 11,
+"grounded": 11,
+"literal": 10,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0059": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Vireon has announced it will honour the four price-protection requests, and Harbor Ridge confirms C0059 is one of the four. We therefore pay no surcharge on US-SEP-2604. Harbor Ridge's condition, that Vireon bear the €394,900 total so the seven other customers are not charged, affects other customers and does not change our protected status. Keeping the €85k/year service contract is the better option, since it is worth far more to us than the surcharge we would otherwise have faced.",
+"evidence": "Harbor Ridge message this round: 'We accept the four price-protection commitments (C0045, C0006, C0059, C0017)'. Vireon decision: 'Honour the 4 price-protection requests; surcharge the other 7.' Our surcharge_eur is 0. Without protection the 15% surcharge on our €496k list value would be €74.4k (15% × €496k). The service contract is worth €85k a year (us_service_contract_renewals.csv). Separators are the least price-lost category: 6 of 89 US deals lost on price, versus 52 dosing pumps (us_pipeline_deals.csv). Switching supplier mid-order is slow for a water utility with a fixed budget, and Tallgrass Pump Works' 8-week lead time offers little advantage on this order.",
+"assumptions": "The price protection covers the full €496k order at list value with no partial surcharge. Harbor Ridge's conditional offer does not reopen our protection. Vireon will not revoke the protection if the other seven customers' surcharge dispute is resolved differently. The 15% US tariff remains in place through the 2027-01-15 ship date. Our procurement cannot move to Tallgrass without significant delay."
+},
+"source": "llm",
+"grounding": {
+"claimed": 11,
+"grounded": 11,
+"literal": 10,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0017": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our account (C0017) is one of the four price-protection commitments Harbor Ridge has accepted, and our surcharge is recorded as 0%. Accepting keeps the €530k order on schedule for the 2027-01-29 ship date. Our priorities are uptime and delivery dates, and Tallgrass's 8-week lead times and lack of EU tariff are not a pull for us while our protected terms hold. Keeping the €183k service contract avoids the lapse that other US service customers chose after refused discounts, and it protects our uptime.",
+"evidence": "Harbor Ridge message: 'We accept the four price-protection commitments (C0045, C0006, C0059, C0017).' Situation: your_surcharge_share_of_list 0.0, your_surcharge_eur 0, your_order_status 'scheduled'. Role: open order US-SEP-2605 at €530k list, planned ship date 2027-01-29; service contract €183k a year, renewal 2026-12-20; food and beverage processors care most about uptime and delivery dates; Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff.",
+"assumptions": "The price protection covers our order's list value of €530k, with no surcharge and no conditions attached. Harbor Ridge's conditional offer to the other seven customers does not change our protected terms. Tallgrass is not courting us (tallgrass_is_courting_you false). Vireon does not reverse the protection before the 2027-01-29 ship date. The service contract renewal terms are not yet known and could change the renewal decision."
+},
+"source": "llm",
+"grounding": {
+"claimed": 8,
+"grounded": 8,
+"literal": 8,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0054": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Hollinwick did not request price protection, so the surcharge is a cost we did not agree to. Splitting it 50/50 cuts our cost to half while keeping our separator order and service relationship, which matter most to a food processor focused on uptime and delivery dates. Dropping the €144k/year service contract would hurt our uptime, and cancelling would give up a Feb 2027 delivery we need.",
+"evidence": "Surcharge is €46,700 (10% of €467k list, us_separator_orders_open.csv / SITUATION your_surcharge_eur). 50% share = €23,350. Order US-SEP-2606 is 'scheduled' with ship date 2027-02-05. Service contract is €144k/year. Only 6 of 89 lost US deals on price were separators, so Vireon has less reason to refuse a separator discount (us_pipeline_deals.csv). Tallgrass Pump Works has offered 8-week lead times and no EU tariff since May 2026 (events_log.csv), which gives us a credible alternative. Food and beverage processors prioritize uptime and delivery dates (ROLE). Harbor Ridge's stance is conditional on Vireon bearing €394,900 in total, so the surcharge is still being negotiated.",
+"assumptions": "Vireon may accept a partial share if pressed, since separators are less price-sensitive. Tallgrass could meet our specifications and delivery needs, though switching would take time and cost not quantified here. The 15% tariff stays in place through Feb 2027 (31% chance of ending within 12 months per the prediction market). Harbor Ridge will pass the share to us if Vireon agrees."
+},
+"source": "llm",
+"grounding": {
+"claimed": 11,
+"grounded": 11,
+"literal": 11,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0014": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Cancelling would hand the order to Tallgrass Pump Works, which is courting us and offers 8-week lead times with no EU import tariff, while Vireon's date is 2027-02-19. A food processor values delivery dates and uptime, so we should keep the order on schedule. We should also keep the €184k/yr lifecycle service contract, which supports uptime. Since we did not request price protection, we should negotiate a split of the surcharge rather than accept the full amount.",
+"evidence": "Surcharge = 10% of €476k list = €47.6k (SITUATION: your_surcharge_eur 47600; your_surcharge_share_of_list 0.1). Half of €47.6k = €23.8k. Order US-SEP-2607 is scheduled for 2027-02-19 (us_separator_orders_open.csv). Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv). Food and beverage processors care most about uptime and delivery dates (role). Vireon did not sign a price-protection commitment with us (role; SITUATION: harbor_ridge four commitments do not include us). The US service contract is worth €184k a year (role).",
+"assumptions": "Vireon's 15% tariff applies to our order at the stated 10% surcharge share. 'Share' means we pay 50% of the surcharge and Vireon absorbs the rest. Tallgrass's actual quote, price and availability for a separator of our spec are unknown. Harbor Ridge's conditional stance may leave room to split the surcharge, but Vireon may refuse. Vireon's budget decision to put the full €6M into Southeast Asia does not directly change our order or service terms. We have no evidence that dropping the service contract would save money or improve our position."
+},
+"source": "llm",
+"grounding": {
+"claimed": 11,
+"grounded": 10,
+"literal": 10,
+"derived": 0,
+"ungrounded": [
+23800.0
+]
+}
+},
+"customer:C0099": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Hazelwick is one of the seven customers being surcharged, not one of the four with price protection. The surcharge is €67,400 on the €674k order. Switching suppliers mid-order is slow under our fixed budget and formal procurement, so cancelling is not practical. I will push to split the surcharge with Vireon rather than accept the full amount. I will not cancel or delay, since the order remains scheduled for 2027-02-26.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2608, €674k list, ship date 2027-02-26, status scheduled; SITUATION: your_surcharge_eur 67400 and your_surcharge_share_of_list 0.1 (10% of €674k = €67.4k); harbor_ridge_this_round: four price-protection requests honoured, seven others surcharged, Harbor Ridge will only present the surcharge if Vireon bears the €394,900 total; events_log.csv: Water utilities run fixed budgets and formal procurement, changing supplier mid-order is slow; Tallgrass Pump Works offers 8-week lead times and no EU tariff since May 2026; us_pipeline_deals.csv: only 6 of 89 US price-lost deals were separators, so separators appear less price-sensitive than dosing pumps (52) and process pumps (31); us_service_contract_renewals.csv: lapsed contracts followed refused discount requests, and we hold no Vireon service contract, so dropping it costs nothing.",
+"assumptions": "Harbor Ridge's conditional offer shows the surcharge is negotiable, so a partial split is plausible. Tallgrass can supply separators of comparable spec, which is unverified. Vireon will likely refuse a 50% split, which would leave us paying the full surcharge, so the outcome is uncertain. Tariff relief within 12 months (31% prediction market) is possible but not reliable, so we cannot count on it. Our decision to remain with Vireon and not cancel depends on the separator spec and lead time."
+},
+"source": "llm",
+"grounding": {
+"claimed": 14,
+"grounded": 14,
+"literal": 14,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0102": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our surcharge is €48,100 (10% of €481k list). Our leverage is the credible Tallgrass alternative, which offers 8-week lead times and no EU import tariff, and Tallgrass is actively courting us. Switching mid-order is slow, so we should not cancel outright. Instead we push Vireon to split the 15% tariff cost. At 50%, our payment falls to €24,050 (50% of €48,100). Delaying would not avoid the tariff and would push the 2027-03-12 ship date further out.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2609, €481k list, ship 2027-03-12, status scheduled, no price protection requested. SITUATION: your_surcharge_share_of_list 0.1, your_surcharge_eur 48100; Vireon announced surcharging the other 7 customers; Harbor Ridge conditional stance (€394,900 total). events_log.csv: Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff; Tallgrass is courting us (tallgrass_is_courting_you: true). us_pipeline_deals.csv: 89 US deals lost on price since Dec 2024, only 6 of them separators, which suggests Vireon has less to lose on separators than on pumps. 2026-11-01 event: 15% US tariff on EU process equipment in effect. Vireon's two decisions are the adopted €6M Southeast Asia spearhead and the announced price-protection/surcharge split.",
+"assumptions": "Vireon is likely to accept a partial cost share for a separator order it would otherwise risk losing, given that dosing and process pump losses dominate its US losses. Harbor Ridge's conditional offer may still leave room for a negotiated split. Switching to Tallgrass would take longer than our 2027-03-12 target date allows, so it works mainly as a credible threat, not a near-term plan. The 50% split is a negotiating position; the real outcome could land anywhere between 0% and 100% of the surcharge."
+},
+"source": "llm",
+"grounding": {
+"claimed": 15,
+"grounded": 15,
+"literal": 14,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0082": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "The 15% US tariff adds a surcharge of €61,800 on our €618k order (10% of list). Vireon has not offered us price protection, so we should not pay the full amount. Tallgrass Pump Works is courting us and offers 8-week lead times with no EU import tariff, which gives us leverage. Offering to pay half (€30,900) keeps the order with Vireon, which we need for uptime-critical separators, while cutting our cost. We are not cancelling because switching suppliers is costly and our delivery date of 2027-03-19 is a priority.",
+"evidence": "us_separator_orders_open.csv: order US-SEP-2610, €618k list value, planned ship 2027-03-19, status scheduled. SITUATION: your_surcharge_share_of_list 0.1, your_surcharge_eur 61800 (10% of €618k = €61.8k); 'You did not ask for price protection'; 'tallgrass_is_courting_you': true. Half of €61,800 = €30,900. events_log.csv: Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff. Food and beverage processors care most about uptime and delivery dates (ROLE). Harbor Ridge message: it will not present the surcharge to the seven other customers unless Vireon bears the €394,900 total, which shows Vireon has a reason to negotiate.",
+"assumptions": "Vireon values keeping this order and the account enough to accept a shared surcharge, and may accept a 50% split. Switching to Tallgrass would require requalification and transition costs that we have not quantified. We have no Vireon service contract, so there is none to drop. The 15% tariff remains in force for the whole order period. The 31% prediction-market chance of tariffs ending within 12 months is a weak signal and is not used in this decision."
+},
+"source": "llm",
+"grounding": {
+"claimed": 15,
+"grounded": 15,
+"literal": 15,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0083": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our surcharge is €72,700, which is 10% of the €727k list value on US-SEP-2611. Harbor Ridge will not pass the 15% surcharge to the other seven customers unless Vireon bears €394,900, so the surcharge is still unresolved and open to negotiation. Proposing a 50/50 split keeps the order on schedule for our uptime and delivery needs, while the Tallgrass alternative gives us leverage to ask Vireon to carry part of the cost. Our paying half means €36,350 of the €72,700 surcharge.",
+"evidence": "Harbor Ridge message: they accept the four price-protection commitments but will not present the surcharge to the other seven customers unless Vireon bears €394,900 total. vireon_decisions: the 15% surcharge was announced and the other 7 customers are surcharged. your_surcharge_eur = €72,700 and your_surcharge_share_of_list = 0.1, which matches 10% of €727k list. events_log: Tallgrass Pump Works has offered 8-week lead times since May 2026 with no EU import tariff. recent_public_events: the 15% US tariff took effect 2026-11-01. Prediction market: 31% chance that the tariffs end within 12 months. Order status is 'scheduled' and planned ship date is 2027-03-26.",
+"assumptions": "Tallgrass can meet our equipment specification and food-grade requirements, but we have not verified this. Switching suppliers would have high qualification and changeover costs that we have not quantified. Vireon values this account enough to negotiate a split. The 31% tariff-end probability is a market signal, not a forecast we rely on. We have no service contract, so dropping one is not an option, and no Vireon delivery promise has been broken."
+},
+"source": "llm",
+"grounding": {
+"claimed": 17,
+"grounded": 17,
+"literal": 16,
+"derived": 1,
+"ungrounded": []
+}
+},
+"brno": {
+"reply": {
+"hours_per_week": 350,
+"overtime_hours_per_week": 25,
+"overtime_cost_per_hour_eur": 55,
+"position": "Brno can sustain about 350 US assembly hours a week through March. Adding 25 hours a week of overtime gives about 375, just above the 374 needed to ship every open US order on time. I will not commit to 400 hours, the tripwire, and I ask that the 2027 spearhead decision be reopened only on the basis of the capacity numbers, not the Harbor Ridge request.",
+"reason": "Three of the fitters who were in the plant at full staffing have now left: two in November (the 'two Brno separator fitters' from 2026-09-25 and 2026-11-06) and a second on 2026-11-20. Hours have already fallen from 480 (fully staffed, 2026-09-14) to 410 (2026-10-19) to 368 (latest actual). The third departure is not yet reflected in the 368 figure, so the plant can hold about 350 hours, not 368. The plan of 376 and the schedule need of 374 can only be met with overtime. Overtime keeps US orders on time without pushing the plant to the 400-hour tripwire, which would need hiring we cannot complete before March.",
+"evidence": "brno_assembly_hours_weekly.csv: 368 actual vs 376 plan for week 2026-11-16. Schedule check: at least 374 hours a week needed for on-time US shipments, counting Christmas weeks. decisions.csv: tripwire at 400 hours a week. Timeline: 480 hours at full staffing (2026-09-14), 410 (2026-10-19), two fitters resigned 2026-09-25, first fitter left 2026-11-06, second left 2026-11-20. European separator assembly fell from about 886 to 548 hours a week since US work moved to Brno. Calculation: 350 base + 25 overtime = 375 hours, which is 1 hour above the 374 need. Overtime cost at €55/hour: 25 h × €55 = €1,375 a week; about 18 weeks from 2026-11-23 to end-March gives roughly €24,750.",
+"assumptions": "Base capacity of 350 hours a week after the third departure is my estimate, not a plant measurement; it assumes each departing fitter removes roughly 20 hours a week. Overtime premium of €55 per hour and a 25-hour weekly overtime ceiling are my estimates; the real Czech overtime rate and labour-law limits must be confirmed with HR and payroll. Assumes no replacement hires arrive before March. Assumes the 374-hour need holds and that European separator orders keep the current 548 hours a week; overtime is treated as additional labour, so it does not reduce European hours, but any move of US work beyond 375 would further reduce European output (a risk I cannot"
+},
+"source": "llm",
+"grounding": {
+"claimed": 42,
+"grounded": 42,
+"literal": 41,
+"derived": 1,
+"ungrounded": []
+}
+},
+"ceo": {
+"reply": {
+"choice": 1,
+"reason": "Harbor Ridge is our US distributor and is now conditional. Without it, the US channel and the four price-protection accounts are at risk. Tallgrass is already selling an 8-week US-built delivery with no separate tariff line, so keeping a visible 15% surcharge on seven accounts hands them the argument. Waiving the surcharge costs €0.19M against option 0, which is a reasonable price to keep the distributor, remove the tariff-line disadvantage, and avoid a channel break. It also avoids promises Brno cannot keep, since the US backlog only just fits in 375 hours. The spearhead execution problem (SEA effort at 90%, hiring at 60%) is real, and I would take up incentive realignment (option 2) next round, but it does not address the distributor or the competitor move this round.",
+"evidence": "Harbor Ridge accepted the four price-protection commitments but will not present the 15% surcharge to the other seven unless Vireon bears the €394,900, and says a surcharge pays it nothing on orders already in assembly. Tallgrass is offering the seven surcharged accounts an 8-week US-built quote with no tariff line. Brno can sustain about 350 hours/week and reaches 375 with overtime against the 374"
+},
+"source": "llm",
+"grounding": {
+"claimed": 10,
+"grounded": 9,
+"literal": 9,
+"derived": 0,
+"ungrounded": [
+190000.0
+]
+}
+}
+},
+"effects": [
+"Harbor Ridge: conditional (cost_share)",
+"Tallgrass: target_customers ['C0014', 'C0054', 'C0058', 'C0082', 'C0083', 'C0099', 'C0102']",
+"SEA rival: service_push",
+"SEA regulator: none (blocks 0% of SEA growth)",
+"Sales director effort: SEA 90%, US 35%",
+"SEA team fills 60% of planned hires",
+"Jessamine Bend Municipal Water District pays 50% of surcharge",
+"Hollinwick Produce Packers pays 50% of surcharge",
+"Sedgewick Reach Produce Packers pays 50% of surcharge",
+"Hazelwick Municipal Water District pays 50% of surcharge",
+"Mistlewick Wastewater Commission pays 50% of surcharge",
+"Kestrelmere Beverage Company pays 50% of surcharge",
+"Hollinwick Poultry Processing pays 50% of surcharge",
+"Brno: 350 h/wk, offers 25 h/wk overtime at €55/h"
+],
+"chain": [
+"R1: sales director cuts SEA effort to 90%",
+"R1: SEA hiring falls to 60% of plan",
+"R1: Harbor Ridge turns conditional",
+"R1: SEA rival: service_push",
+"R1: Tallgrass: service_push",
+"R1: Brno capacity falls to 350 h/wk",
+"R1: Vireon: Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+"R1: 2 US orders now ship late (worst Hollinwick Poultry Processing, +8d)"
+],
+"options": [
+{
+"label": "Continue as planned",
+"preview": "value €2.01M, broken promises 0"
+},
+{
+"label": "Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+"preview": "value €1.82M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'hold'",
+"preview": "value €1.82M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'surcharge'",
+"preview": "value €2.24M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'share'",
+"preview": "value €2.03M, broken promises 0"
+},
+{
+"label": "Realign the 2027 incentive plan with the spearhead market",
+"preview": "value €2.01M, broken promises 0"
+},
+{
+"label": "Hold €1M of the budget as a US option (deploy only if tariffs end)",
+"preview": "value €1.86M, broken promises 0"
+},
+{
+"label": "Re-split the spearhead budget €3M SEA / €3M US",
+"preview": "value €1.71M, broken promises 0"
+}
+],
+"response": "Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+"evaluation": {
+"value": 1817500.0166000002,
+"tariff": {
+"equipment_margin": 859940.0,
+"overtime_cost": 0.0,
+"service_revenue_lost_per_year": 0,
+"service_margin_lost_horizon": 0.0
+},
+"spearhead": {
+"sea_spend_m": 6.0,
+"us_spend_m": 0.0,
+"rebate_drain_m": 0.0,
+"sea_effective_m": 4.5,
+"us_relationship": 1.0,
+"sea_share_gain_pp": 0.57375,
+"us_share_gain_pp": 0.0,
+"sea_revenue_2027": 2901697.0200000005,
+"us_revenue_2027": 0.0,
+"margin_gain_2027": 957560.0166000002
+},
+"late": [
+"US-SEP-2610",
+"US-SEP-2611"
+],
+"broken_promises": [],
+"lost_accounts": []
+},
+"summary": "R1 2026-11-23 [sea | targeted] customers {'accept': 4, 'share': 7}; Harbor Ridge support; response: Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts; value €1.82M; lost accounts 0; broken promises 0",
+"public_summary": "R1 2026-11-23: Vireon's US tariff response: Honour the 4 price-protection requests; surcharge the other 7. Vireon's 2027 spearhead: Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal). Harbor Ridge stance: support. Tallgrass: service_push. SEA rival: service_push. Visible customer moves: none."
+},
+{
+"round": 2,
+"date": "2026-12-15",
+"spearhead": "sea",
+"tariff": "targeted",
+"revealed": [
+"incentive-plan",
+"fitter-3"
+],
+"replies": {
+"harbor_ridge": {
+"reply": {
+"stance": "conditional",
+"demand": {
+"type": "cost_share",
+"customer_ids": [
+"C0058",
+"C0054",
+"C0014",
+"C0099",
+"C0102",
+"C0082",
+"C0083"
+],
+"weeks_earlier": 0,
+"vireon_share_of_concession": 0.5,
+"text": "Vireon absorbs 50% of the 15% tariff surcharge on the seven non-protected open US orders (list value €3,949k in total), so the surcharge is shared rather than passed on in full. Ask that the surcharge be waived outright for any of these seven customers that loses a price-driven deal, and that Vireon confirm which surcharge treatment applies to open orders that ship after 2026-11-01."
+},
+"message_to_vireon": "I support honouring the four price-protection requests. I am conditional on the seven surcharged accounts: a full 15% surcharge on €3,949k of open list value cuts their price competitiveness and puts my commission at risk. Please share the tariff cost on those orders, and tell me whether any of the €6M spearhead can go to US dosing and process pumps, where most of the price losses have been. Putting the full budget into Southeast Asia leaves the US, where 89 deals have been lost on price, without any investment.",
+"reason": "My commission is 23% of list value, and surcharges earn me nothing while straining the relationships I need to keep the US pipeline. Price losses concentrate in dosing and process pumps, not separators, so a blanket surcharge is the wrong tool. The spearhead decision is adopted, so I push for a partial US allocation rather than a reversal, since my rebate depends on US volume growth.",
+"evidence": "company_profile.csv: 23% commission on list value; harbor_ridge_monthly.csv: 3% rebate on year-on-year US volume growth, mostly zero since tariffs. events_log.csv (2026-10-22): four of eleven open separator customers requested price protection. us_pipeline_deals.csv: 89 US deals lost on price since Dec 2024 (52 dosing, 31 process, 6 separators). SITUATION: 7 non-protected open orders list €506k+€467k+€476k+€674k+€481k+€618k+€727k = €3,949k; 23% commission on €3,949k = €908k; total_surcharge_eur_on_open_orders is €0; spearhead €6M to Southeast Asia adopted; tariff 15% from 2026-11-01.",
+"assumptions": "The surcharge would equal the 15% tariff on list value ("
+},
+"source": "llm",
+"grounding": {
+"claimed": 26,
+"grounded": 25,
+"literal": 24,
+"derived": 1,
+"ungrounded": [
+50.0
+]
+}
+},
+"tallgrass": {
+"reply": {
+"action": "target_customers",
+"customer_ids": [
+"C0014",
+"C0054",
+"C0058",
+"C0082",
+"C0083",
+"C0099",
+"C0102"
+],
+"offer": "Pitch a US-built supply option with an 8-week lead time and no EU import tariff, aimed at the seven customers who are unhappy with Vireon's 15% surcharge. Lead with delivery reliability and a quote that compares total landed cost against Vireon's surcharged price. Do not offer protection pricing to the four customers Vireon has honoured (C0045, C0006, C0059, C0017).",
+"reason": "Vireon's 15% US tariff took effect on 2026-11-01 and has been passed through as a surcharge to the seven unhappy customers. Those customers are the most exposed to a price gap and the most likely to switch. Tallgrass has no EU tariff and an 8-week lead time from its second US plant, so it can win on landed cost and delivery. Vireon's 2027 budget is going to Southeast Asia, which leaves US accounts less defended. Holding would forgo a window that is open now.",
+"evidence": "events_log: 2026-10-21 US raises tariff on EU process equipment 5%→15%; 2026-11-01 15% tariff takes effect on everything Vireon ships from Europe. Tallgrass role: second US plant opened May 2026, 8-week lead times, no EU import tariff. SITUATION: unhappy_customers = [C0014, C0054, C0058, C0082, C0083, C0099, C0102]; protection_customers = [C0045, C0006, C0059, C0017]; us_tariff_response = surcharge the other 7. Prediction market 2026-11-15: 31% that US tariffs end within 12 months, so 100% − 31% = 69% chance they persist past that window.",
+"assumptions": "The seven unhappy customers are the seven surcharged accounts. I do not know Tallgrass's current list prices or the size of Vireon's surcharge, so the offer is framed in terms of landed cost rather than a specific discount. I assume Vireon will not reverse the surcharge before these accounts reorder. I assume Tallgrass has capacity at its second US plant for these accounts. I do not have account-level data on contract timing or switching costs."
+},
+"source": "llm",
+"grounding": {
+"claimed": 10,
+"grounded": 10,
+"literal": 9,
+"derived": 1,
+"ungrounded": []
+}
+},
+"sea_rival": {
+"reply": {
+"action": "service_push",
+"reason": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, so it will likely compete here on service or price. Price-matching would cut into margins while Vireon can outspend me. My Ho Chi Minh City service centre, open since February 2026, is an existing asset, and pushing service builds on it at lower cost than a price war. Vireon sells at par with local competitors, so it has no price advantage to exploit. Service is where I can differentiate and protect share.",
+"evidence": "events_log.csv: service centre opened in Ho Chi Minh City, February 2026. spearhead_market_comparison.csv: Vireon sells in SEA at par with local competitors. SITUATION vireon_decisions.spearhead_2027: full €6M 2027 spearhead budget committed to Southeast Asia. Previous round R1: SEA rival chose service_push, so service is the prevailing competitive lever in the region.",
+"assumptions": "Vireon's spearhead spend will be used for sales, service or price pressure in SEA, and I do not know which. I assume my service centre is a real differentiator with local customers. I assume a service push is affordable relative to my budget, though I have no figure for it. I assume the SEA rival's service push in R1 signals that the market will reward service over price."
+},
+"source": "llm",
+"grounding": {
+"claimed": 2,
+"grounded": 2,
+"literal": 2,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_regulator": {
+"reply": {
+"action": "none",
+"blocked_share_of_sea_growth": 0,
+"reason": "Vireon has committed its full €6M 2027 spearhead budget to Southeast Asia, but the situation records no new SEA developments and no visible customer moves. With no new Vireon procurement offer or tender activity in our markets, tightening Indonesia's TKDN or local-service rules would not be a justified response now. I would wait for concrete evidence of Vireon's supply or service plans before acting.",
+"evidence": "SITUATION: spearhead_2027 is \"ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia\"; new_developments is empty; R1 records \"Visible customer moves: none\"; recent_public_events contain only US tariff items (2026-10-21, 2026-11-01, 2026-11-15), none involving SEA.",
+"assumptions": "The €6M is an internal budget allocation and does not yet correspond to specific bids or contracts in Singapore, Indonesia or Vietnam. The blocked share is 0 because I am taking no action. No information is given on how much of Vireon's planned SEA growth depends on public tenders, so I cannot estimate that exposure."
+},
+"source": "llm",
+"grounding": {
+"claimed": 4,
+"grounded": 4,
+"literal": 4,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sales_director": {
+"reply": {
+"sea_effort": 0.3,
+"us_effort": 0.9,
+"recommendation": "Vireon should keep the €6M SEA budget formally committed but expect limited sales-led progress there in 2027. I will concentrate on the US accounts that the 2027 plan rewards, including the Harbor Ridge pipeline and the four open price-protection requests. Before the 2027 plan takes effect, leadership should decide whether to realign incentives so SEA effort is rewarded, because under the current plan the SEA budget will not be pushed hard by sales.",
+"reason": "The announced 2027 plan pays me 60% on US bookings growth through Harbor Ridge and gives 1.5x commission only for North America. SEA teams get flat quotas with no accelerator, and new SEA hires earn no commission for six months. My pay is therefore highest when I focus on the US. Vireon has not realigned incentives, so this plan applies to me from 2027.",
+"evidence": "NEW DEVELOPMENTS: 2027 incentive plan (60% US bookings growth via Harbor Ridge, 40% group bookings; 1.5x commission only for North America; SEA flat quotas, no accelerator; SEA new hires no commission for six months). SITUATION: incentives_realigned_by_vireon = false. recent_events 2026-10-22: Harbor Ridge reports four of eleven open separator customers ask for price protection. recent_events 2026-10-16: US service renewals Q3 2026 at 84%, three of 19 customers let contracts lapse. recent_events 2026-11-04: US duty rate 15.1%, lost-on-price share 30% (October).",
+"assumptions": "Bonus payout is roughly proportional to bookings growth and the 60/40 split is applied to my variable pay. Harbor Ridge's price-protection customers and the lapsed service contracts are the US accounts where my effort will pay off most in 2027. The SEA budget is a committed corporate decision, and I do not control whether it is spent well. The 31% tariff-end probability and the Brno fitter departures make US delivery capacity uncertain, which I have not priced in."
+},
+"source": "llm",
+"grounding": {
+"claimed": 12,
+"grounded": 12,
+"literal": 12,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_team": {
+"reply": {
+"hire_fill_rate": 0.35,
+"reason": "The 2027 incentive plan, announced after the full €6M went to Southeast Asia, pays new SEA hires no commission for six months and puts SEA teams on flat quotas with no accelerator, while the 1.5x commission applies only to North America. Vireon has not realigned incentives, so Jakarta and Ho Chi Minh City candidates have little reason to accept the offers. I expect to fill only about a third of planned hires, and I see a real risk that some of my existing 27-person team, who are on the same flat-quota terms, leave.",
+"evidence": "new_developments[0]: 'SEA new hires get no commission for six months'; 'SEA teams on flat quotas with no accelerator'; '1.5x commission only for North America'. SITUATION: 'incentives_realigned_by_vireon': false. vireon_decisions.spearhead_2027: 'ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia'. ROLE: team of 27 people; €2.5M of the plan is team expansion.",
+"assumptions": "The 0.35 fill rate is my judgement, not a figure from the files. It assumes candidates weigh the six-month zero-commission period heavily and that no pay changes follow before hiring starts. I have no candidate pipeline data, so the estimate is qualitative. I also assume my own team's flat-quota terms are the same as the plan's SEA terms."
+},
+"source": "llm",
+"grounding": {
+"claimed": 7,
+"grounded": 7,
+"literal": 7,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0045": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "My surcharge is 0.0 of list value (€0), so I pay nothing extra on US-SEP-2601 (€606k list). Accepting keeps the order in final assembly. Cancelling or delaying would only put uptime and delivery dates at risk, which matter most to a food processor, and Tallgrass is not courting us. The service contract (€168k a year) is worth keeping, since the lapses came from customers refused a discount, which I did not ask for.",
+"evidence": "SITUATION: your_surcharge_share_of_list 0.0, your_surcharge_eur 0, your_order_status 'in final assembly', already_cancelled false; ROLE: US-SEP-2601 €606k list value, status 'in final assembly', price protection requested, US lifecycle service contract €168k a year; ROLE: Food and beverage processors care most about uptime and delivery dates; ROLE: Tallgrass offers 8-week lead times and no EU import tariff; SITUATION: tallgrass_is_courting_you false; ROLE: Of 89 US deals lost on price, only 6 were separators.",
+"assumptions": "I am one of the four customers granted price protection, since the surcharge is 0 and Vireon honoured the four requests. The planned ship date of 2026-11-30 has passed while the order is still in final assembly, so I assume the delivery date is slipping and I am tracking it with Harbor Ridge. Harbor Ridge's conditions on the seven surcharged accounts do not change my own cost. I have no information on Vireon's real delivery schedule beyond the status field."
+},
+"source": "llm",
+"grounding": {
+"claimed": 7,
+"grounded": 7,
+"literal": 7,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0058": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our order US-SEP-2602 is €506k list, and a 10% effective surcharge would be €50.6k. We did not ask for price protection, so paying nothing is not realistic, but paying the full amount is unnecessary. Paying half, about €25.3k, keeps the order and our €100k/yr service relationship intact. Switching to Tallgrass mid-order is slow under our fixed budget and formal procurement, so we have less leverage than the 8-week lead time suggests. Dropping the service contract would cost us more than the surcharge gap. Half-sharing signals that we are not a pushover while avoiding the disruption that a cancellation or a lapsed contract would cause for both sides.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2602, €506k list, status 'in assembly', planned ship 2026-12-11, no price protection requested. Peer note (round 1): our surcharge is €50,600 (10% of €506k list). 15% US tariff effective 2026-11-01 (recent_public_events). us_service_contract_renewals.csv: service contract €100k/yr; US service customers who were refused discounts let contracts lapse. Water utilities run fixed budgets and formal procurement; switching supplier mid-order is slow (role). Tallgrass Pump Works offers 8-week lead times and no EU import tariff since May 2026 (events_log.csv). Half of €50.6k = €25.3k. Harbor Ridge stance is conditional on the seven surcharged accounts (harbor_ridge_this_round).",
+"assumptions": "The current-round field shows a surcharge share of 0.0 and €0, which conflicts with the €50.6k figure in round 1. I assume the round 1 10% surcharge still applies to our order and that the 0.0 entry reflects a data gap. I also assume Tallgrass could not complete a switch on our order before the ship date without significant delay. The 50% share is a negotiating position I have chosen, not a figure from the files. I assume Vireon will not reverse the seven-account surcharge."
+},
+"source": "llm",
+"grounding": {
+"claimed": 13,
+"grounded": 11,
+"literal": 11,
+"derived": 0,
+"ungrounded": [
+25300.0,
+25300.0
+]
+}
+},
+"customer:C0006": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our record shows a surcharge of €0 (0.0 of list), so we appear to be one of the four price-protected accounts. Accepting the order as is keeps our open order of €619k on its planned ship date of 2026-12-18. Switching to Tallgrass mid-order is slow under our fixed budget and formal procurement, so the protected price is worth keeping. Keeping the €108k-a-year service contract also preserves the lifecycle support we rely on.",
+"evidence": "SITUATION: your_surcharge_share_of_list 0.0, your_surcharge_eur 0; your_order_status 'in assembly'; vireon_decisions.us_tariff_response 'Honour the 4 price-protection requests; surcharge the other 7.' ROLE: open order US-SEP-2603 €619k list, planned ship 2026-12-18; service contract €108k/year; 'Water utilities run fixed budgets and formal procurement; changing supplier mid-order is slow.' events_log: Tallgrass 8-week lead times since May 2026 and no EU import tariff.",
+"assumptions": "We are one of the four price-protected accounts, inferred from the surcharge fields showing €0 and 0.0 of list. If that is wrong and we are among the seven surcharged accounts, the surcharge would be 15% of €619k, about €92.9k, and the decision would need to be revisited. Harbor Ridge's conditional stance on the seven surcharged accounts does not change our terms. Tallgrass remains a credible alternative but is not pursued, since we are not being courted (tallgrass_is_courting_you false)."
+},
+"source": "llm",
+"grounding": {
+"claimed": 7,
+"grounded": 7,
+"literal": 7,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0059": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our order US-SEP-2604 carries no surcharge (surcharge €0, 0.0 of list), so we keep the €496k list price and avoid the 15% tariff surcharge that would otherwise apply to our order (15% of €496k = €74.4k). Refusing or delaying would give us nothing, since the protection is already in place. Keeping the €85k-a-year lifecycle service contract also preserves the service relationship that peer service customers lost when they were refused discounts.",
+"evidence": "SITUATION: your_surcharge_share_of_list 0.0 and your_surcharge_eur 0; vireon_decisions.us_tariff_response 'Honour the 4 price-protection requests'; ROLE: open order US-SEP-2604 €496k list, status 'in assembly', planned ship 2027-01-15; ROLE: we hold a US lifecycle service contract worth €85k a year; ROLE: several US service customers let contracts lapse when refused a discount; SITUATION: tallgrass_is_courting_you false; recent_public_events: 15% US tariff effective 2026-11-01.",
+"assumptions": "We are one of the four accounts granted price protection, which is why our surcharge reads as zero. The protection covers the full order value through delivery on 2027-01-15. Harbor Ridge's conditional stance concerns the seven surcharged accounts and does not change our terms. We have no visible reason to switch to Tallgrass, and switching mid-order would be slow under our procurement rules."
+},
+"source": "llm",
+"grounding": {
+"claimed": 12,
+"grounded": 12,
+"literal": 11,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0017": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our surcharge is €0 because we are one of the four accounts Vireon honoured with price protection. Accepting keeps our €530k order on its scheduled 2027-01-29 date and keeps our €183k-a-year lifecycle service contract, which is up for renewal on 2026-12-20. Food processors value uptime and delivery dates, and we have no grievance to act on.",
+"evidence": "SITUATION: your_surcharge_share_of_list 0.0 and your_surcharge_eur 0; vireon_decisions.us_tariff_response says Vireon will honour the 4 price-protection requests and surcharge the other 7; your_order_status 'scheduled'. us_separator_orders_open.csv: US-SEP-2605, €530k list value, planned ship date 2027-01-29. us_service_contract_renewals.csv: Rushholt service contract €183k a year, renewal 2026-12-20. vireon_promise_broken false. Harbor Ridge's conditional stance concerns the seven surcharged accounts, not us.",
+"assumptions": "We are one of the four price-protected accounts, since our surcharge is recorded as 0. Vireon will deliver the order on the scheduled date with no additional cost. Tallgrass's 8-week lead time and tariff-free supply (events_log.csv) are a competitive threat, but no switching is needed while our terms hold. Harbor Ridge's conditions for the other seven accounts do not change our terms."
+},
+"source": "llm",
+"grounding": {
+"claimed": 9,
+"grounded": 9,
+"literal": 9,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0054": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Hollinwick did not get price protection, so I would pay a share of the 15% surcharge rather than the full amount. Sharing 50% keeps the €467k order and our delivery date with Vireon, while cutting the surcharge cost roughly in half. Cancelling would send the order to Tallgrass, which offers 8-week lead times and pays no EU import tariff. Delay adds no value to us, since we care most about uptime and delivery dates. Keeping the €144k/yr service contract preserves our uptime support.",
+"evidence": "Open order US-SEP-2606 is €467k list value, ship date 2027-02-05, status 'scheduled' (us_separator_orders_open.csv). The 15% US tariff took effect 2026-11-01 (recent_public_events). Full 15% surcharge = 15% x €467k = €70,050; 50% share = €35,025. Hollinwick did not request price protection (ROLE). Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv). Food and beverage processors care most about uptime and delivery dates (ROLE). Peer customer Sedgewick Reach also chose 'share' in round 1 for the same reason (what_peer_customers_did). Service contract is worth €144k a year (ROLE).",
+"assumptions": "The 'your_surcharge_eur: 0' field may mean no surcharge has been invoiced yet; I assume the 15% surcharge will apply to our order at the 50% share level. Harbor Ridge's conditional support suggests the surcharge is at least partly sticking. I assume Tallgrass could not match our specification and delivery terms quickly enough to make switching worth the risk. I assume the 50% share is a negotiated split and not a fixed Vireon term."
+},
+"source": "llm",
+"grounding": {
+"claimed": 14,
+"grounded": 13,
+"literal": 12,
+"derived": 1,
+"ungrounded": [
+35025.0
+]
+}
+},
+"customer:C0014": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our order was not price-protected, so we should not carry the full 15% tariff alone. Paying half keeps the order with Vireon and lowers our cost. Tallgrass is courting us with 8-week lead times and no EU import tariff, so it is a credible alternative that would give us a delivery date before our Vireon date and avoid the surcharge entirely. That gives us leverage without requiring us to cancel. Delay does not help, since our 2027-02-19 date is already the date we need. Dropping the €184k/yr service contract would cost us more than the surcharge share and would be unnecessary.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2607, €476k list, planned ship 2027-02-19, status scheduled, no price protection requested. Full surcharge: 15% of €476k = €71.4k. 50% share = €35.7k. Our role: service contract worth €184k a year. events_log.csv: Tallgrass Pump Works offers 8-week lead times since May 2026 and pays no EU import tariff. 8 weeks from 2026-12-15 is 2027-02-09, which is 10 days before our 2027-02-19 date. Peer round 1: Hollinwick Produce Packers and Kestrelmere chose share with the same reasoning (not price-protected). Harbor Ridge conditional stance cites a full 15% on €3,949k of open value as hurting competitiveness, so Harbor Ridge is likely to support a partial share.",
+"assumptions": "The situation field shows our surcharge as €0, but we are one of the seven surcharged accounts, so I assume the 15% surcharge applies to our €476k list value (€71.4k at full rate). I assume Vireon can accept a 50% share and that Tallgrass can actually deliver within 8 weeks with the quality and service we need, which is not confirmed. Food processors weigh uptime and delivery dates heavily, so switching has a real cost I have not quantified."
+},
+"source": "llm",
+"grounding": {
+"claimed": 16,
+"grounded": 16,
+"literal": 15,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0099": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "We are one of the seven surcharged accounts and did not get price protection. Paying the full surcharge is worse than sharing it, because our switching costs are high and Tallgrass is only a partial alternative. Sharing half the surcharge keeps US-SEP-2608 on schedule for 2027-02-26 and gives us a credible position to press Vireon and Harbor Ridge for a lower rate. Walking away would cost us the order without a clear replacement, and delaying does not avoid the 15% tariff.",
+"evidence": "Our order US-SEP-2608 is €674k list value, status 'scheduled', planned ship 2027-02-26 (us_separator_orders_open.csv). Peer report: our surcharge is €67,400, which is 10% of €674k (what_peer_customers_did, round 1). 50% of €67,400 = €33,700. Water utilities run fixed budgets and formal procurement, and changing supplier mid-order is slow (role). Tallgrass Pump Works offers 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv). Harbor Ridge is conditional on the seven surcharged accounts (harbor_ridge_this_round). We have no Vireon service contract (role). The 15% US tariff took effect 2026-11-01 (recent_public_events). Prediction market: 31% that the tariffs end within 12 months (recent_public_events).",
+"assumptions": "The situation field 'your_surcharge_eur: 0' conflicts with the role and the peer report. I have used the €67,400 peer figure, which is 10% of list. A full 15% surcharge would be €101,100 (15% of €674k), which is the rate Harbor Ridge refers to. The 50% sharing ratio is my negotiating position, not a fact given in the case. I assume Tallgrass could meet our specification, but that is not confirmed. I assume the tariff could persist beyond 12 months, given the 31% market probability that it ends."
+},
+"source": "llm",
+"grounding": {
+"claimed": 13,
+"grounded": 13,
+"literal": 12,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0102": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Mistlewick is one of the seven customers being surcharged, not one of the four with price protection. Vireon's tariff response shifts the 15% US tariff onto us, while the price-protected accounts are shielded. Our order is US-SEP-2609 at €481k list, scheduled to ship 2027-03-12. Tallgrass Pump Works is courting us with 8-week lead times and no EU import tariff, which gives us a credible alternative. We should use that leverage to pay only part of the surcharge rather than cancel. Cancelling mid-order is slow under our fixed budget and formal procurement, so we keep the order and pay a negotiated share. Delay gives no clear saving, because the surcharge is tied to the tariff in force at shipment and the tariff-end market is only 31%.",
+"evidence": "us_separator_orders_open.csv: order US-SEP-2609, €481k list, planned ship 2027-03-12, status 'scheduled'. Our peer reason: 'Our surcharge is €48,100 (10% of €481k list)'. Harbor Ridge: 'a full 15% surcharge on €3,949k of open list value' for the seven surcharged accounts. events_log.csv: Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff. Situation events: US tariff on EU process equipment rose to 15% effective 2026-11-01. Prediction market: 31% that US tariffs on EU goods end within 12 months. Our own price-protection status: we did not ask for it, and the situation gives no protection for us. Pipeline data: 89 US deals lost on price since Dec 2024, only 6 of them separators. Service contract renewals: several customers let contracts lapse when refused a discount, and we have no Vireon service contract, so there is nothing to drop.",
+"assumptions": "The surcharge is recorded as 0 in this round's data, but the peer history and Vireon's announcement indicate we are surcharged. I assume the applicable surcharge is 10% of list (€48,100), per our peer reason, though Harbor Ridge refers to 15%; at 15% it would be €72,150. Sharing 50% means paying about €24,050 at 10% or €36,075 at 15%. Vireon may refuse a partial share, in which case we would need to revisit cancelling in favour of Tallgrass. Tallgrass's terms and capacity for a separator order of this size are unverified. Procurement changes would take longer than the time before shipment, so a switch is only realistic if Vireon refuses to negotiate."
+},
+"source": "llm",
+"grounding": {
+"claimed": 13,
+"grounded": 13,
+"literal": 13,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0082": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "We did not request price protection, so we should not pay the full 15% tariff surcharge. Sharing it 50/50 cuts our cost while keeping the order. Cancelling would hand the order to Tallgrass, which is courting us with 8-week lead times and no EU import tariff, and food processors weigh uptime and delivery dates heavily. We have no Vireon service contract, so there is nothing to drop.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2610, €618k list, planned ship 2027-03-19, status 'scheduled'; we did not ask for price protection (ROLE). Public events: 15% US tariff on EU process equipment took effect 2026-11-01. Harbor Ridge: full 15% surcharge on €3,949k open list across the seven surcharged accounts. 50% of a 15% surcharge on €618k = €46.35k (vs. €92.7k full). Tallgrass 8-week lead times since May 2026 and no EU import tariff (events_log.csv). Peer Hollinwick Produce Packers (round 1) chose share; Sedgewick Reach Produce Packers chose share because cancelling would hand the order to Tallgrass.",
+"assumptions": "The situation shows our surcharge as €0 (your_surcharge_share_of_list 0.0), but the peer message cites a 10% (€61,800) surcharge, and Harbor Ridge implies 15%. I assume we are among the seven surcharged accounts and the 15% rate applies, so the full surcharge would be €92.7k. If the €0 figure is correct, sharing is moot. Vireon's delivery date is assumed to hold. Tallgrass's offer is assumed to be credible for a 2027 delivery."
+},
+"source": "llm",
+"grounding": {
+"claimed": 14,
+"grounded": 14,
+"literal": 13,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0083": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Keeping US-SEP-2611 with Vireon and splitting the tariff surcharge 50/50 holds my cost to about half of the full 15% surcharge while protecting the 2027-03-26 delivery date, which matters most to a food processor. Cancelling to Tallgrass would remove the surcharge but puts uptime and delivery at risk on a separator order, and separators are the product least often lost on price (6 of 89 US losses). Accepting the full surcharge pays more than necessary when peers are negotiating a split. I have no service contract, so there is nothing to drop.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2611, €727k list, planned ship 2027-03-26, status 'scheduled'. SITUATION: 15% US tariff on EU process equipment effective 2026-11-01; I did not request price protection. Full surcharge = 15% × €727k = €109,050; 50% share = €54,525. us_pipeline_deals.csv: of 89 US deals lost on price, 6 were separators versus 52 dosing pumps and 31 process pumps. Peer Hollinwick Produce Packers (round 1, food processor, not price-protected): 'Splitting it 50/50 cuts our cost to half while keeping our separato[rs]'. Peer Sedgewick Reach (round 1): cancelling would hand the order to Tallgrass, which offers 8-week lead times with no EU import tariff (events_log.csv). Vireon's 2027 spearhead is committed to Southeast Asia, so US service and pricing concessions are unlikely to come from a new budget.",
+"assumptions": "The SITUATION shows your_surcharge_eur = 0 and share_of_list = 0.0, while the peer log and the 'Hollinwick Poultry Processing' entry cite a €72,700 surcharge (10% of list). I assume the surcharge is applied on the order and the €72,700 figure is the reference, but I am uncertain about the exact rate and amount. Using the 15% rate from the tariff announcement, the 50% share gives €54.5k; if the €72.7k figure applies, 50% gives about €36.4k. Vireon will likely accept a 50% split since peers were offered it. Harbor Ridge's conditional support suggests the seven surcharged accounts may get relief, which could change the outcome. Tallgrass's capability on separators is unproven, and I assume its 8-week lead time and tariff-free status are accurate."
+},
+"source": "llm",
+"grounding": {
+"claimed": 20,
+"grounded": 19,
+"literal": 18,
+"derived": 1,
+"ungrounded": [
+54525.0
+]
+}
+},
+"brno": {
+"reply": {
+"hours_per_week": 310,
+"overtime_hours_per_week": 40,
+"overtime_cost_per_hour_eur": 65,
+"position": "Brno can sustain about 310 US assembly hours a week through March, with up to 40 overtime hours a week on top (about 350 total). That falls short of the 374 hours needed to ship every open US order on time, so Vireon should either accept later shipments or move US final assembly. I will not commit to 374 hours while Brno is losing fitters.",
+"reason": "Brno is at 310 hours a week after the third fitter resigned effective immediately, down from 368 actual in the week of 2026-11-16 (and 376 planned). The plant's own check needs at least 374 hours a week including Christmas weeks, which leaves a gap of 64 hours a week. Sustainable base capacity is 310 hours without new hires. Overtime is the only short-term lever, and the remaining fitters can cover about 40 extra hours a week without breaching the 400-hour tripwire. Every week of US work is still taken from European separator assembly, which already fell from about 886 to 548 hours a week, so Europe will not recover while US work stays in Brno.",
+"evidence": "brno_hours_now = 310; brno_assembly_hours_weekly.csv: latest actual 368 hours (week 2026-11-16), plan 376; the schedule check needs at least 374 hours including Christmas weeks; decisions.csv tripwire at 400 hours a week; fitter resignations on 2025-09-25 (leaves November), 2026-11-06 and 2026-11-20 plus the new effective-immediately resignation; European separator assembly fell from about 886 to 548 hours a week. Gap to 374: 374 − 310 = 64 hours a week; overtime offer 310 + 40 = 350 hours, still 24 hours short of 374.",
+"assumptions": "Overtime cost of €65 per hour is my estimate (roughly 1.5 times base Brno fitter rate), not a figure from the files. I assume the remaining fitters can work 40 extra hours a week through March without a new hire and without quality or safety issues. I assume overtime hours are additional to the 548 European hours, so Europe is not cut further by this offer. I assume no replacement fitters arrive before March. The file dates for the resignations are read as stated: the 2025-09-25 entry (leaves in November) and the 2026-11-06 and 2026-11-20 entries."
+},
+"source": "llm",
+"grounding": {
+"claimed": 35,
+"grounded": 35,
+"literal": 32,
+"derived": 3,
+"ungrounded": []
+}
+},
+"ceo": {
+"reply": {
+"choice": 2,
+"reason": "The 2027 incentive plan is what is now breaking the spearhead. It pays SEA teams flat quotas with no accelerator, gives new SEA hires no commission for six months, and excludes SEA revenue from executive share vesting. Under those terms, the €6M SEA budget will not produce sales, whatever tariff concession we make. Realigning the plan with the spearhead market fixes the cause. Option 2 has the same computed value as continuing (€1.14M) and no broken promises, so it costs nothing on the numbers. Option 1 adds about €100k, but it is a tariff concession Harbor Ridge has already made conditional on other terms, and it does not address the SEA failure. Brno's shortfall still needs a separate decision on delivery dates or US final assembly.",
+"evidence": "The incentive plan: SEA teams on flat quotas with no accelerator; SEA new hires get no commission for six months; executive share awards vest only on Americas reaching 25% of group revenue, with SEA revenue excluded. Sales director cuts SEA effort to 30%. SEA hiring is at 35% of plan. Harbor Ridge is conditional on the seven surcharged accounts. Brno can deliver about 310 (max 350) hours a week against 374 needed, and a third separator fitter has resigned."
+},
+"source": "llm",
+"grounding": {
+"claimed": 9,
+"grounded": 9,
+"literal": 9,
+"derived": 0,
+"ungrounded": []
+}
+}
+},
+"effects": [
+"Harbor Ridge: conditional (cost_share)",
+"Tallgrass: target_customers ['C0014', 'C0054', 'C0058', 'C0082', 'C0083', 'C0099', 'C0102']",
+"SEA rival: service_push",
+"SEA regulator: none (blocks 0% of SEA growth)",
+"Sales director effort: SEA 30%, US 90%",
+"SEA team fills 35% of planned hires",
+"Jessamine Bend Municipal Water District pays 50% of surcharge",
+"Hollinwick Produce Packers pays 50% of surcharge",
+"Sedgewick Reach Produce Packers pays 50% of surcharge",
+"Hazelwick Municipal Water District pays 50% of surcharge",
+"Mistlewick Wastewater Commission pays 50% of surcharge",
+"Kestrelmere Beverage Company pays 50% of surcharge",
+"Hollinwick Poultry Processing pays 50% of surcharge",
+"Brno: 310 h/wk, offers 40 h/wk overtime at €65/h"
+],
+"chain": [
+"R2: surprise: incentive-plan",
+"R2: surprise: fitter-3",
+"R2: sales director cuts SEA effort to 30%",
+"R2: SEA hiring falls to 35% of plan",
+"R2: Harbor Ridge turns conditional",
+"R2: Brno capacity falls to 310 h/wk",
+"R2: Vireon: Realign the 2027 incentive plan with the spearhead market",
+"R2: 4 US orders now ship late (worst Hollinwick Poultry Processing, +24d)"
+],
+"options": [
+{
+"label": "Continue as planned",
+"preview": "value €1.14M, broken promises 0"
+},
+{
+"label": "Accept Harbor Ridge: waive 50% of the surcharge for 7 accounts",
+"preview": "value €1.24M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'hold'",
+"preview": "value €1.14M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'surcharge'",
+"preview": "value €1.36M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'share'",
+"preview": "value €1.25M, broken promises 0"
+},
+{
+"label": "Realign the 2027 incentive plan with the spearhead market",
+"preview": "value €1.14M, broken promises 0"
+},
+{
+"label": "Hold €1M of the budget as a US option (deploy only if tariffs end)",
+"preview": "value €1.09M, broken promises 0"
+},
+{
+"label": "Re-split the spearhead budget €3M SEA / €3M US",
+"preview": "value €1.45M, broken promises 0"
+}
+],
+"response": "Realign the 2027 incentive plan with the spearhead market",
+"evaluation": {
+"value": 1139228.3381750002,
+"tariff": {
+"equipment_margin": 859940.0,
+"overtime_cost": 0.0,
+"service_revenue_lost_per_year": 0,
+"service_margin_lost_horizon": 0.0
+},
+"spearhead": {
+"sea_spend_m": 6.0,
+"us_spend_m": 0.0,
+"rebate_drain_m": 0.0,
+"sea_effective_m": 1.3125,
+"us_relationship": 1.0,
+"sea_share_gain_pp": 0.16734374999999999,
+"us_share_gain_pp": 0.0,
+"sea_revenue_2027": 846328.2975000001,
+"us_revenue_2027": 0.0,
+"margin_gain_2027": 279288.33817500004
+},
+"late": [
+"US-SEP-2608",
+"US-SEP-2609",
+"US-SEP-2610",
+"US-SEP-2611"
+],
+"broken_promises": [],
+"lost_accounts": []
+},
+"summary": "R2 2026-12-15 [sea_aligned | targeted] customers {'accept': 4, 'share': 7}; Harbor Ridge conditional; response: Realign the 2027 incentive plan with the spearhead market; value €1.14M; lost accounts 0; broken promises 0",
+"public_summary": "R2 2026-12-15: Vireon's US tariff response: Honour the 4 price-protection requests; surcharge the other 7. Vireon's 2027 spearhead: Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal). Harbor Ridge stance: conditional. Tallgrass: service_push. SEA rival: service_push. Visible customer moves: none."
+},
+{
+"round": 3,
+"date": "2027-01-20",
+"spearhead": "sea_aligned",
+"tariff": "targeted",
+"revealed": [
+"incentive-plan",
+"fitter-3",
+"tariff-deal"
+],
+"replies": {
+"harbor_ridge": {
+"reply": {
+"stance": "conditional",
+"demand": {
+"type": "cost_share",
+"customer_ids": [
+"C0058",
+"C0054",
+"C0014",
+"C0099",
+"C0102",
+"C0082",
+"C0083"
+],
+"weeks_earlier": 0,
+"vireon_share_of_concession": 1,
+"text": "Drop the announced surcharge on the seven non-protected open orders (list €3.95M). At minimum, waive it on the six that ship on or after 2027-02-01 (list €3.44M), when the US tariff returns to 5%. Vireon absorbs the concession in full."
+},
+"message_to_": null
+},
+"source": "llm",
+"grounding": {
+"claimed": 2,
+"grounded": 1,
+"literal": 1,
+"derived": 0,
+"ungrounded": [
+3440000.0
+]
+}
+},
+"tallgrass": {
+"reply": {
+"action": "target_customers",
+"customer_ids": [
+"C0014",
+"C0054",
+"C0058",
+"C0082",
+"C0083",
+"C0099",
+"C0102"
+],
+"offer": "Pitch our 8-week lead time and US-made supply to the seven customers Vireon is surcharging, with no EU import tariff exposure. Make the offer before the US tariff on EU equipment drops to 5% on 1 February 2027.",
+"reason": "These seven are the ones Vireon is surcharging for the 15% tariff and they are unhappy. Vireon's surcharge is its main pricing lever, and the new US-EU deal removes it from 1 February 2027. Our 8-week lead time and US plant do not depend on that tariff, so we can win these accounts on delivery before Vireon's cost position improves.",
+"evidence": "SITUATION unhappy_customers lists C0014, C0054, C0058, C0082, C0083, C0099, C0102. Vireon's announced response surcharges the other 7 accounts. The 15% US tariff took effect 2026-11-01 and the tariff returns to 5% for shipments from 1 February 2027. YOUR ROLE: 8-week lead times and no EU import tariff. Local US makers raised list prices about 1.5% (Jul 2025) and 2% (Mar 2026).",
+"assumptions": "The surcharge will be removed or reduced once the tariff falls to 5%, so the pricing window is short. We do not know these customers' volumes, current contract terms, or our own price level, so we have not set a discount. Vireon's Southeast Asia spearhead does not affect US accounts. Customers may still prefer Vireon for installed-base service, which we cannot verify."
+},
+"source": "llm",
+"grounding": {
+"claimed": 3,
+"grounded": 3,
+"literal": 3,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_rival": {
+"reply": {
+"action": "service_push",
+"reason": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, and it sells at par with local competitors. A price cut would start a margin fight against a much larger rival with a deep budget, with no guarantee of winning. My edge is local presence: I opened the HCMC service centre in February 2026, so pushing service, response times and local support lets me compete on what Vireon can only buy with new spending. The new US-EU deal lowers the tariff on Vireon's EU shipments to 5% from 1 February 2027, which may make it more aggressive in Asia, so I should defend on service now rather than wait.",
+"evidence": "events_log.csv: HCMC service centre opened February 2026. spearhead_market_comparison.csv: Vireon sells in SEA at par with local competitors. SITUATION vireon_decisions.spearhead_2027: 'ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia.' SITUATION new_developments: US tariff on EU process equipment returns to 5% from 1 February 2027. Previous rounds R1 and R2: 'SEA rival: service_push', so service is already my established line.",
+"assumptions": "I have no figures for my own cost base, pricing headroom or the size of the service push budget, so I cannot say whether a price cut would be affordable. I assume Vireon's spearhead money will go mainly into sales and pricing rather than local service coverage, which is why I expect service to remain a differentiator. I assume the service centre gives me real responsiveness advantages over a European exporter, though I have no data to measure that."
+},
+"source": "llm",
+"grounding": {
+"claimed": 2,
+"grounded": 2,
+"literal": 2,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_regulator": {
+"reply": {
+"action": "none",
+"blocked_share_of_sea_growth": 0,
+"reason": "Vireon's SEA push is a budget decision, not a visible customer move. The situation shows no SEA procurement tender, award, or price action by Vireon, and the recent public events concern US tariffs only. Tightening TKDN or local-service rules now would be a response without a demonstrated threat, and the rival in SEA is itself pursuing service_push, so local-service rules would not clearly favour domestic bidders. Doing nothing keeps the option to act if a specific Vireon bid or pricing move affects our utilities.",
+"evidence": "SITUATION: spearhead_2027 is 'ADOPTED, budget committed: Put the full €6M 2027 spearhead budget into Southeast Asia'. Previous rounds R1 and R2 both list 'Visible customer moves: none' and 'SEA rival: service_push'. Recent public events list only US tariff items (2026-10-21, 2026-11-01, 2026-11-15) and the new US-EU deal, none involving SEA.",
+"assumptions": "No Indonesian TKDN rule change or SEA tender is pending in the window. The €6M budget is a planning allocation whose effect on SEA public procurement is not yet visible. blocked_share_of_sea_growth is 0 because no action is taken. I have no data on Vireon's SEA bid pipeline or pricing, so this judgment could change if such data appears."
+},
+"source": "llm",
+"grounding": {
+"claimed": 3,
+"grounded": 3,
+"literal": 3,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sales_director": {
+"reply": {
+"sea_effort": 0.9,
+"us_effort": 0.35,
+"recommendation": "Commit the bulk of 2027 selling effort to Southeast Asia as the adopted spearhead, and tell leadership that my bonus, accelerator and share-award terms now depend on SEA bookings, so they should weigh my SEA advocacy with that conflict in mind. Hold US effort to group-booking and service-retention levels, not new-market push, until the tariff picture is clearer.",
+"reason": "Under the realigned 2027 plan, my bonus is weighted on SEA and group bookings, the 1.5x new-market accelerator applies only to SEA, and SEA new hires earn commission from day one. Pushing SEA therefore pays me most. US bookings still count toward group bookings, so I keep some US effort, mainly to protect the 3% Harbor Ridge rebate and the renewal base. The US pays less personally and is facing a tariff that the 2027 US-EU deal may reverse from 1 February 2027, which makes heavy US pushing less attractive now.",
+"evidence": "SITUATION new_developments: the 2027 plan weights the sales director's bonus on SEA and group bookings, applies the 1.5x accelerator to SEA, and has SEA hires earn commission from day one; Harbor Ridge's 3% growth rebate is still paid. vireon_decisions: SEA adopted, incentives realigned (incentives_realigned_by_vireon: true). recent_events 2026-10-16: US service renewals Q3 2026 84%, three of 19 customers lapsed. recent_events 2026-10-22: four of eleven open separator customers ask for price protection. recent_events 2026-11-04: US duty rate 15.1%, tariff-end probability 29%. new_developments: US tariff returns to 5% from 1 February 2027 under the US-EU deal. Brno: 410 assembly hours a week for US orders (2026-10-19) and a third fitter resigned (new_developments), limiting US capacity.",
+"assumptions": "The bonus weighting figures are not given, so I assume SEA bookings carry more of my pay than US bookings, which is what the 'weighted on SEA' wording implies. I assume the US-EU deal will be implemented as announced. I assume Brno fitter losses will keep US assembly capacity below the 480-hour target. My effort numbers are judgements, not calculated outputs."
+},
+"source": "llm",
+"grounding": {
+"claimed": 10,
+"grounded": 10,
+"literal": 10,
+"derived": 0,
+"ungrounded": []
+}
+},
+"sea_team": {
+"reply": {
+"hire_fill_rate": 0.8,
+"reason": "The 2027 plan now pays SEA new hires commission from day one and applies the 1.5x new-market accelerator to Southeast Asia, so the Jakarta and Ho Chi Minh City roles carry earnings upside from the first booking. That should make them easier to fill than roles without that feature. I put the fill rate at 0.8, not higher, because the realignment was made by leadership before signing and I have no candidate pipeline data to confirm demand. My own team is not at risk of leaving on pay grounds, since the realigned plan also weights the sales director's and our bonuses toward SEA bookings.",
+"evidence": "New developments: 'SEA new hires earn commission from day one'; '1.5x new-market accelerator applies to Southeast Asia'; 'sales director's bonus is weighted on spearhead-market (Southeast Asia) bookings'. Vireon decisions: 'Southeast Asia' spearhead adopted with 'budget committed'. Role: '€2.5M of the plan is team expansion'.",
+"assumptions": "The 0.8 fill rate is my estimate, not sourced data. I assume the Jakarta and Ho Chi Minh City candidate markets are reasonably deep for pump, dosing and separator sales roles. I have no candidate pipeline or offer-acceptance figures. I assume the realigned plan takes effect as announced and is not changed again before hiring starts."
+},
+"source": "llm",
+"grounding": {
+"claimed": 4,
+"grounded": 4,
+"literal": 4,
+"derived": 0,
+"ungrounded": []
+}
+},
+"customer:C0045": {
+"reply": {
+"action": "delay",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 2,
+"drop_service_contract": false,
+"reason": "We were not price-protected, so the 15% surcharge applies to our order. The new US-EU deal returns the tariff to 5% for shipments from 1 February 2027. A short delay that moves our shipment past that date should cut the tariff we are exposed to from 15% to 5%. If Vireon does not pass the reduction through, we still have a fallback of paying half the surcharge, which is what most peer customers chose. We keep the US lifecycle service contract because dropping it would give up a larger annual relationship.",
+"evidence": "US-SEP-2601 is €606k list value, planned ship 2026-11-30, status 'in final assembly' (us_separator_orders_open.csv). The 15% surcharge on €606k is €90.9k (15% x €606k). Sharing 50% of that surcharge would cost €45.5k (50% x €90.9k). The tariff returns to 5% for shipments from 1 February 2027 (new_developments). We hold a US service contract worth €168k a year. Vireon has not promised early delivery and has not broken any promise (vireon_promised_you_earlier_delivery: false, vireon_promise_broken: false). Harbor Ridge stance is 'conditional' this round. Tallgrass offers 8-week lead times and pays no EU tariff (events_log.csv), so a long delay carries a switching risk.",
+"assumptions": "The surcharge is set by the shipment or import date, so shipping after 1 February 2027 lowers the tariff to 5%. Vireon will pass the lower tariff through to surcharged customers. A two-week delay does not breach any delivery commitment and does not materially hurt our production uptime. The 50% share is a fallback if Vireon does not reduce the surcharge. The planned ship date of 2026-11-30 has already passed, so the order is effectively open for re-timing."
+},
+"source": "llm",
+"grounding": {
+"claimed": 15,
+"grounded": 14,
+"literal": 12,
+"derived": 2,
+"ungrounded": [
+45500.0
+]
+}
+},
+"customer:C0058": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "The 15% US tariff on EU process equipment is now expected to fall back to 5% for shipments from 1 February 2027, so this surcharge is temporary. Sharing half of it keeps US-SEP-2602 with Vireon, which is already in assembly, and avoids a mid-order supplier switch that a water utility on a fixed budget and formal procurement would find slow. Keeping the €100k-a-year lifecycle contract also preserves service continuity. Tallgrass is courting us with an 8-week lead time and no EU tariff, so I keep it as leverage in the negotiation rather than switching now.",
+"evidence": "Order US-SEP-2602 is €506k list with status 'in assembly' (us_separator_orders_open.csv). Our current surcharge is €0 (your_surcharge_share_of_list 0.0). The 15% US tariff took effect 2026-11-01. New development: the US tariff on EU process equipment returns to 5% for shipments from 1 February 2027. Full 15% exposure = 15% × €506k = €75.9k; 50% share = 0.5 × €75.9k = €37.95k. Peers Hollinwick (round 1, 10% effective) and Kestrelmere and Hollinwick (round 2, 50/50) also chose sharing. Hazelwick and Mistlewick, also surcharged, chose sharing. Service contract is worth €100k a year (us_service_contract_renewals.csv). Tallgrass has offered 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv). Water utilities run fixed budgets and formal procurement (given in role). Vireon refused the price-protection request we did not make, and it is not our decision to make now.",
+"assumptions": "Shipment after 1 February 2027 would face the 5% rate, so the surcharge could fall to about 5% (5% × €506k = €25.3k) if the deal holds and applies to our order. The 50% share is a negotiating position and not a Vireon-approved term. Switching to Tallgrass would take longer than the remaining order timeline. The Vireon promise broke flag is false, so no earlier delivery breach gives extra leverage. The ship date of 2026-12-11 has passed while the order is still in assembly, so the exact ship date is uncertain."
+},
+"source": "llm",
+"grounding": {
+"claimed": 17,
+"grounded": 16,
+"literal": 14,
+"derived": 2,
+"ungrounded": [
+37950.0
+]
+}
+},
+"customer:C0006": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our current surcharge is zero, and the US tariff is falling back to 5% from 1 February 2027. Accepting keeps US-SEP-2603 (€619k list) on its current terms, and the lower rate means any future surcharge on the order would be smaller. Switching mid-order to Tallgrass is slow for a water utility under fixed budgets, and Tallgrass is not courting us. Keeping the €108k-a-year service relationship also avoids the lapse pattern seen with other US service customers.",
+"evidence": "SITUATION: your_surcharge_share_of_list 0.0 and your_surcharge_eur 0; your_order_status 'in assembly'; tallgrass_is_courting_you false. new_developments: US tariff on EU process equipment returns to 5% for shipments from 1 February 2027. recent_public_events: 15% tariff took effect 2026-11-01. Calculation: 15% of €619k = €92.85k versus 5% of €619k = €30.95k. Role: Brindlemoor order US-SEP-2603 €619k list; service contract €108k a year; water utilities run fixed budgets and formal procurement; Tallgrass offers 8-week lead times and pays no EU import tariff (events_log.csv).",
+"assumptions": "We are either among the four price-protected accounts or Vireon has otherwise applied no surcharge to our order, since the situation shows €0. The 5% rate applies to our shipment date. The service contract is still active or renewable on acceptable terms, since the 2026-12-04 renewal date has passed and its current status is not given. Vireon will not reapply the 15% surcharge to our order after the deal."
+},
+"source": "llm",
+"grounding": {
+"claimed": 12,
+"grounded": 12,
+"literal": 11,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0059": {
+"reply": {
+"action": "delay",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 3,
+"drop_service_contract": false,
+"reason": "Our surcharge is currently €0, and the new US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027. Moving our 2027-01-15 ship date to about 2027-02-05 would take delivery after that cut, so we avoid the 15% rate. We keep the order and the €85k/yr service contract, since switching supplier mid-order is slow for a water utility and Tallgrass cannot easily replace a fixed-budget procurement.",
+"evidence": "US-SEP-2604 is €496k list and the planned ship date is 2027-01-15 (us_separator_orders_open.csv). Under the 15% tariff, 15% of €496k = €74.4k. Under the 5% rate from 1 Feb 2027, 5% of €496k = €24.8k. Difference = 10% of €496k = €49.6k. Our surcharge is €0 and our surcharge share is 0.0 (SITUATION). The new development states the tariff returns to 5% from 1 Feb 2027. Water utilities run fixed budgets and formal procurement; changing supplier mid-order is slow (situation brief). Our service contract is €85k a year (role).",
+"assumptions": "The tariff is applied at shipment or customs entry date, so a ship date on or after 1 Feb 2027 gets the 5% rate. Vireon will accept a 3-week reschedule without breaking the order or the price. We are not currently on the surcharge list, so the delay simply avoids the 15% rate. The 5% rate holds and the expected end of tariffs on EU pumps does not reverse. Tallgrass's 8-week lead time and no tariff are not practical for our order mid-procurement."
+},
+"source": "llm",
+"grounding": {
+"claimed": 15,
+"grounded": 15,
+"literal": 13,
+"derived": 2,
+"ungrounded": []
+}
+},
+"customer:C0017": {
+"reply": {
+"action": "delay",
+"share_of_surcharge_paid": 0.0,
+"delay_weeks": 1,
+"drop_service_contract": false,
+"reason": "The US-EU deal cuts the tariff on EU process equipment to 5% for shipments from 1 February 2027. My order ships 2027-01-29, three days before that date, so it would carry the 15% rate. Moving the shipment by one week, to about 2027-02-05, puts it under the 5% rate and avoids paying the 15% surcharge on this order. I keep the service contract because the renewal decision is separate and the €183k a year relationship is worth protecting.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2605, list €530k, planned ship 2027-01-29, status scheduled. SITUATION new_developments: tariff returns to 5% for shipments from 1 Feb 2027. recent_public_events: 15% tariff took effect 2026-11-01. Calculation: 15% of €530k = €79.5k; 5% of €530k = €26.5k; difference = €53k. us_service_contract_renewals.csv: €183k a year, renewal 2026-12-20.",
+"assumptions": "The surcharge is charged on the shipment date, so a shipment on or after 1 Feb 2027 pays 5%. A one-week slip is acceptable to Rushholt's production and delivery plans and Vireon will agree to it. The US-EU deal is not reversed before shipment. Harbor Ridge's conditional stance does not block a one-week reschedule. I do not know whether I was among the 4 price-protected accounts, so the delay is chosen as the best option either way. The renewal date of 2026-12-20 has already passed, so I assume the contract status is settled and dropping it is not needed now."
+},
+"source": "llm",
+"grounding": {
+"claimed": 16,
+"grounded": 16,
+"literal": 15,
+"derived": 1,
+"ungrounded": []
+}
+},
+"customer:C0054": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Cancelling would lose the €467k order and the €144k/yr service contract, and Tallgrass offers 8-week lead times with no EU import tariff, so walking away is costly. Vireon has not honoured price protection for us, so paying the full surcharge is unfair. A 50% share keeps the order and the service relationship. The new US-EU deal returns the tariff to 5% from 1 February 2027, before our planned 2027-02-05 ship date, so the surcharge base should fall. Keeping the €144k service contract preserves a steady revenue stream for Vireon and cushions our own uptime risk.",
+"evidence": "Order US-SEP-2606: €467k list value, ship date 2027-02-05, status scheduled. Service contract: €144k a year. Tariff: 15% from 2026-11-01; new development: US tariff on EU process equipment returns to 5% for shipments from 1 February 2027. At 15%, a 50% share is 7.5% of €467k = €35,025. At 5%, a 50% share is 2.5% of €467k = €11,675. Peer Hollinwick Poultry (US-SEP-2611) and Sedgewick Reach also chose to share. Tallgrass has been courting us since May 2026 with 8-week lead times and no EU import tariff.",
+"assumptions": "The surcharge is applied on the tariff in force at shipment or invoicing, so the 5% rate applies to a 2027-02-05 shipment. The 'share' option is available as a negotiated term, not just a reduction, and Vireon will not treat our share as breach. Tariff reversion to 5% goes ahead as announced. Tallgrass could still win us on delivery and price over the longer run, so this is a stay-and-share choice, not a commitment to renew beyond the current contract."
+},
+"source": "llm",
+"grounding": {
+"claimed": 18,
+"grounded": 17,
+"literal": 14,
+"derived": 3,
+"ungrounded": [
+35025.0
+]
+}
+},
+"customer:C0014": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "We were not price-protected, so we would pay a surcharge, but paying the full amount is not necessary. Sharing half keeps the US-SEP-2607 separator order and its 2027-02-19 delivery date, which matters most to a food processor. The announced US-EU deal returns the tariff to 5% for shipments from 1 February 2027, and our shipment falls after that date, so the surcharge base is smaller. Delaying would add risk to the delivery date, and cancelling would give up the order while Tallgrass is already courting us. Dropping the €184k/yr service contract would cost far more than the surcharge, so we keep it.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2607, €476k list value, planned ship 2027-02-19, status scheduled. SITUATION new_developments: US tariff on EU process equipment returns to 5% for shipments from 1 Feb 2027. Calculation: 5% of €476k = €23.8k; 50% of €23.8k = €11.9k. At the earlier 15% rate the full surcharge would have been €71.4k (15% of €476k). Vireon's announced response: honour 4 price-protection requests, surcharge other 7 (we are not among the 4). us_service_contract_renewals.csv: US service customers who asked for a discount and were refused let contracts lapse, so the €184k/yr contract is at risk if we push too hard. us_pipeline_deals.csv: of 89 US deals lost on price since Dec 2024, only 6 were separators, versus 52 dosing pumps and 31 process pumps. Peer Sedgewick-style food processors (Hollinwick Produce Packers, Kestrelmere) chose share in round 2. Harbor Ridge stance is conditional. Tallgrass 8-week lead times since May 2026 and no EU tariff (events_log.csv) are a competing option we can use as leverage.",
+"assumptions": "The surcharge is calculated on the US tariff rate in force at shipment, so a 5% rate applies to our 2027-02-19 shipment. The 50% share is applied to that base, and Vireon accepts a partial payment. The US-EU deal is implemented on schedule. The €184k service contract figure is annual and is not affected by this order decision. Delivery timing is not changed by the surcharge arrangement. Tallgrass would need to match the 2027-02-19 delivery and our specifications to be a real alternative."
+},
+"source": "llm",
+"grounding": {
+"claimed": 19,
+"grounded": 19,
+"literal": 17,
+"derived": 2,
+"ungrounded": []
+}
+},
+"customer:C0099": {
+"reply": {
+"action": "accept",
+"share_of_surcharge_paid": 0,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Our order US-SEP-2608 is €674k list with a planned ship date of 2027-02-26, and the US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027. If the surcharge is applied on the shipment date, the tariff should already be back at 5% when we take delivery, so we should not pay the 15% surcharge. Our surcharge to date is €0, so accepting the order as scheduled keeps the supply on time at no extra cost. Switching to Tallgrass would require mid-order procurement, which water utilities handle slowly, and the tariff relief makes that switch less attractive. Accepting also keeps the option to raise the surcharge question if Vireon applies it at order rather than shipment.",
+"evidence": "us_separator_orders_open.csv: US-SEP-2608, €674k list, ship 2027-02-26, status 'scheduled'. SITUATION new_developments: US tariff on EU process equipment returns to 5% for shipments from 1 February 2027; EU pumps tariffs expected to end. SITUATION your_surcharge_eur: 0 and your_surcharge_share_of_list: 0.0. SITUATION: we did not get price protection and are one of the seven surcharged accounts. Calculation for reference: 15% of €674k = €101.1k at the original rate; 5% of €674k = €33.7k at the restored rate. events_log.csv: Tallgrass offers 8-week lead times and no EU import tariff since May 2026. Procurement context: water utilities run fixed budgets and formal procurement, so mid-order switching is slow.",
+"assumptions": "The surcharge is assessed on the shipment date rather than the order date, and the 5% rate is in force on 2027-02-26. The surcharge would be 15% of list value if applied, consistent with peer examples. The tariff reversal happens as announced. Vireon has not yet billed any surcharge to us. Tallgrass's offer is real and would require a new procurement cycle, so it is not an immediate alternative."
+},
+"source": "llm",
+"grounding": {
+"claimed": 12,
+"grounded": 12,
+"literal": 10,
+"derived": 2,
+"ungrounded": []
+}
+},
+"customer:C0102": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.5,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Keeping US-SEP-2609 with Vireon and splitting the surcharge 50/50 limits our cost while preserving a supplier that is still the only option that fits our order. Cancelling would hand the order to a rival that is courting us, but a water utility on a fixed budget with formal procurement cannot switch mid-order quickly. Delaying does not help, because our 2027-03-12 ship date falls after the 1 February 2027 tariff change, so the delay would not avoid the surcharge. The new US-EU deal also means we should push Vireon to scale the surcharge down to the 5% tariff for our shipment, rather than paying the full 15%.",
+"evidence": "Our order is €481k list (us_separator_orders_open.csv), with planned ship date 2027-03-12 and status 'scheduled'. The 15% surcharge on list would be €72.15k (15% of €481k), so 50% of it is €36.08k (50% of €72.15k). New development: the US tariff on EU process equipment returns to 5% for shipments from 1 February 2027, so at 5% on €481k the tariff would be €24.05k. We are one of the seven surcharged accounts (situation: 'surcharge the other 7'), and we have no Vireon service contract. Peers: Hollinwick (R1) chose share at 10% effective; Jessamine Bend (R2) and Kestrelmere (R2) also chose share. Harbor Ridge stance is 'conditional' this round. Tallgrass has offered 8-week lead times since May 2026 with no EU tariff (events_log.csv), but water utilities run fixed budgets and formal procurement, and changing supplier mid-order is slow.",
+"assumptions": "The surcharge follows the tariff rate, so the 5% tariff from 1 Feb 2027 applies to our March shipment and reduces the surcharge accordingly. Vireon has not yet applied a surcharge amount to our order (your_surcharge_eur is 0), so the 50% share is a negotiating position. The US-EU deal holds and EU pump tariffs end as expected. Tallgrass would require a full re-procurement with a longer timeline than the 2027-03-12 ship date allows. Dropping the service contract is not relevant because we have none."
+},
+"source": "llm",
+"grounding": {
+"claimed": 15,
+"grounded": 15,
+"literal": 13,
+"derived": 2,
+"ungrounded": []
+}
+},
+"customer:C0082": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.33,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "Kestrelmere should keep US-SEP-2610 with Vireon and pay about a third of the 15% surcharge, not the full amount or 50%. The US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027, and our planned ship date is 2027-03-19, after that date. A 15% surcharge therefore overstates the duty we would face. Paying one-third of the 15% surcharge equals the 5% tariff level on our list value (5% of €618k = €30.9k). Cancelling would lose a €618k order that matters for uptime and delivery dates, and Tallgrass is courting us with 8-week lead times and no EU import tariff, so cancelling hands them the business. Paying the full 15% would cost €92.7k (15% of €618k) for a duty that is expected to fall. Delay is unnecessary because the tariff drop and our ship date already line up.",
+"evidence": "SITUATION: your_order_status 'scheduled'; new_developments: 'US tariff on EU process equipment returns to 5% for shipments from 1 February 2027, and tariffs on EU pumps are expected to end'; us_separator_orders_open.csv: US-SEP-2610, €618k list value, planned ship 2027-03-19; calculation: 5% of €618k = €30.9k; 15% of €618k = €92.7k; events_log.csv: Tallgrass offers 8-week lead times since May 2026 and pays no EU import tariff; us_pipeline_deals.csv: only 6 of 89 lost deals were separators, so separator buyers are less price-driven; SITUATION harbor_ridge_this_round: stance 'conditional'; your_surcharge_share_of_list is currently 0.0.",
+"assumptions": "The surcharge applies to shipments as a flat percentage of list value and can be scaled to a share of the 15% rate; the 5% tariff from 1 February 2027 applies to our March shipment and is not reversed; Vireon will accept a partial surcharge; the one-third share approximates 5%/15% and is not an exact contract term; the Hollinwick and Sedgewick 50% share peers do not change our best response; we have no Vireon service contract, so there is nothing to drop; Vireon's 15% surcharge may be retained or refunded at its discretion if the tariff falls."
+},
+"source": "llm",
+"grounding": {
+"claimed": 22,
+"grounded": 22,
+"literal": 20,
+"derived": 2,
+"ungrounded": []
+}
+},
+"customer:C0083": {
+"reply": {
+"action": "share",
+"share_of_surcharge_paid": 0.33,
+"delay_weeks": 0,
+"drop_service_contract": false,
+"reason": "I would keep US-SEP-2611 with Vireon and pay a reduced share of the surcharge. The new US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027, and my planned ship date of 2027-03-26 falls after that. Paying a surcharge sized to the 15% tariff would overcharge me relative to the duty Vireon will actually face. A one-third share matches the 5% tariff against the 15% surcharge base. Keeping the order protects the 2027-03-26 delivery date, which matters most to a food processor, and avoids the switching risk of moving to Tallgrass.",
+"evidence": "SITUATION new_developments: 'the US tariff on EU process equipment returns to 5% for shipments from 1 February 2027'. recent_public_events: 15% US tariff effective 2026-11-01. ROLE: US-SEP-2611 list value €727k, planned ship date 2027-03-26, status 'scheduled'. Calculation: 5% of €727k = €36,350 (a one-third share of the 15% surcharge, i.e. 0.33 x 15% x €727k ≈ €36k). Peer surcharge at 10% of list was €72,700 (round 1 peer note). ROLE: Food and beverage processors care most about uptime and delivery dates. ROLE: Tallgrass offers 8-week lead times and pays no EU import tariff.",
+"assumptions": "The 5% rate applies to shipments dated after 1 February 2027, and Vireon's surcharge will be recalculated to follow the tariff. Vireon may not accept a one-third share and may insist on the full 15% surcharge, in which case I would reconsider. My current surcharge_eur is 0 per the situation, so the €36k figure is my estimate of what I would pay under this proposal, not a billed amount. Tallgrass's lead time and pricing are not known in detail. The share value of 0.33 is my own negotiating position."
+},
+"source": "llm",
+"grounding": {
+"claimed": 17,
+"grounded": 17,
+"literal": 15,
+"derived": 2,
+"ungrounded": []
+}
+},
+"brno": {
+"reply": {
+"hours_per_week": 310,
+"overtime_hours_per_week": 30,
+"overtime_cost_per_hour_eur": 65,
+"position": "Brno can sustain about 310 US assembly hours a week until March, with an optional 30 overtime hours a week, for about 340 in total. That does not reach the 374 hours the schedule check says is needed for every open US order to ship on time, nor the 400-hour tripwire. I will not commit to on-time US shipments at the current staffing level. Before March we should either hire and train replacement fitters or move part of the US orders to another assembly location.",
+"reason": "Three separator fitters have left since September. The most recent report puts US assembly at 310 hours a week, down from 368 in the week of 2026-11-16 and from the 480 hours a week given in September. Losing a further fitter would reduce capacity more. Overtime on the current crew can add some hours, but it does not close the gap to 374 and it will not reach the 400 tripwire, so the decision's own success condition is not being met. Taking European separator hours to cover US work would also hurt European orders, which have already fallen from about 886 to 548 hours a week.",
+"evidence": "brno_hours_now = 310.0 (situation). brno_assembly_hours_weekly.csv: latest actual 368 hours a week for US orders in the week of 2026-11-16, plan 376. Schedule check: at least 374 hours a week is needed for all open US orders to ship on time. decisions.csv: tripwire at 400 hours a week. Recent events: 2026-09-14 Brno gave 480 hours a week (fully staffed); fitters left on 2026-11-06 and 2026-11-20; a third fitter resigned with immediate effect (new developments). Since US work moved in, European separator assembly fell from about 886 to 548 hours a week (role). Gap to required capacity: 374 - 340 = 34 hours a week.",
+"assumptions": "The 310-hour figure in the situation is taken as current and the 368 figure as the last complete week. The 30 overtime hours a week assume the remaining crew can work extra shifts without further losses. The €65 per overtime hour is my estimate; no overtime rate appears in the source files. I assume the European hours lost are not recoverable before March while the US work stays in Brno. The tariff returning to 5% from 1 February 2027 affects the pricing debate, not the hours capacity I can sustain, so I have not counted it as added capacity."
+},
+"source": "llm",
+"grounding": {
+"claimed": 27,
+"grounded": 27,
+"literal": 24,
+"derived": 3,
+"ungrounded": []
+}
+},
+"ceo": {
+"reply": {
+"choice": 2,
+"reason": "All three options show the same computed value (€2.20M) and zero broken promises, so the choice turns on risk and optionality. The US-EU deal changes the picture: the tariff on EU process equipment falls to 5% from 1 February, and EU pump tariffs are expected to end. Waiving the surcharge for seven accounts (option 1) now would give away margin before we know how far the tariff relief goes. Continuing as planned (option 0) would leave the US accounts with no response to a shifting market. Holding €1M as a US option keeps the money available to win back the seven surcharged customers if tariffs end, without committing it to Harbor Ridge's terms or to Brno capacity we cannot deliver. It also lets us respond to the seven accounts Tallgrass is targeting without over-promising.",
+"evidence": "The US-EU deal was announced this round, with the EU process equipment tariff returning to 5% from 1 February and pump tariffs expected to end. Tallgrass is urging us to pitch to the seven surcharged customers before the tariff drops, which creates a competitive window. Brno can supply about 340 US assembly hours a week against the 374 needed for on-time US delivery and the 400-hour tripwire, and it has lost a third separator fitter, so committing to US on-time delivery now would risk broken promises. Harbor Ridge was only conditionally supportive in round 2, and its 3% growth rebate is funded from the international growth budget, so a full waiver is a larger concession than the distributor's support justifies. The 2027 incentive plan rewards SEA bookings and penalises US effort, so the sales director's advocacy for SEA is conflicted and cannot be the sole basis for the spend; holding the €1M keeps the option open while the US tariff picture resolves."
+},
+"source": "llm",
+"grounding": {
+"claimed": 6,
+"grounded": 6,
+"literal": 6,
+"derived": 0,
+"ungrounded": []
+}
+}
+},
+"effects": [
+"Harbor Ridge: conditional (cost_share)",
+"Tallgrass: target_customers ['C0014', 'C0054', 'C0058', 'C0082', 'C0083', 'C0099', 'C0102']",
+"SEA rival: service_push",
+"SEA regulator: none (blocks 0% of SEA growth)",
+"Sales director effort: SEA 90%, US 35%",
+"SEA team fills 80% of planned hires",
+"Juniper Reach Poultry Processing delays 2 weeks",
+"Jessamine Bend Municipal Water District pays 50% of surcharge",
+"Juniper Reach Wastewater Commission delays 3 weeks",
+"Rushholt Produce Packers delays 1 weeks",
+"Hollinwick Produce Packers pays 50% of surcharge",
+"Sedgewick Reach Produce Packers pays 50% of surcharge",
+"Mistlewick Wastewater Commission pays 50% of surcharge",
+"Kestrelmere Beverage Company pays 33% of surcharge",
+"Hollinwick Poultry Processing pays 33% of surcharge",
+"Brno: 310 h/wk, offers 30 h/wk overtime at €65/h"
+],
+"chain": [
+"R3: surprise: tariff-deal",
+"R3: Vireon: Hold €1M of the budget as a US option (deploy only if tariffs end)"
+],
+"options": [
+{
+"label": "Continue as planned",
+"preview": "value €2.20M, broken promises 0"
+},
+{
+"label": "Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+"preview": "value €2.20M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'hold'",
+"preview": "value €2.20M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'surcharge'",
+"preview": "value €2.43M, broken promises 0"
+},
+{
+"label": "Switch tariff response to 'share'",
+"preview": "value €2.31M, broken promises 0"
+},
+{
+"label": "Hold €1M of the budget as a US option (deploy only if tariffs end)",
+"preview": "value €2.20M, broken promises 0"
+},
+{
+"label": "Re-split the spearhead budget €3M SEA / €3M US",
+"preview": "value €2.18M, broken promises 0"
+}
+],
+"response": "Hold €1M of the budget as a US option (deploy only if tariffs end)",
+"evaluation": {
+"value": 2235410.415427896,
+"tariff": {
+"equipment_margin": 1204240.0,
+"overtime_cost": 0.0,
+"service_revenue_lost_per_year": 0,
+"service_margin_lost_horizon": 0.0
+},
+"spearhead": {
+"sea_spend_m": 4.73433875,
+"us_spend_m": 0.94686775,
+"rebate_drain_m": 0.3187935,
+"sea_effective_m": 3.9058294687499995,
+"us_relationship": 1.0,
+"sea_share_gain_pp": 0.49799325726562493,
+"us_share_gain_pp": 0.033803178675,
+"sea_revenue_2027": 2518563.0511333463,
+"us_revenue_2027": 606195.7834966425,
+"margin_gain_2027": 1031170.4154278963
+},
+"late": [
+"US-SEP-2608",
+"US-SEP-2609",
+"US-SEP-2610",
+"US-SEP-2611"
+],
+"broken_promises": [],
+"lost_accounts": []
+},
+"summary": "R3 2027-01-20 [sea_aligned | targeted] customers {'delay': 3, 'share': 6, 'accept': 2}; Harbor Ridge conditional; response: Hold €1M of the budget as a US option (deploy only if tariffs end); value €2.24M; lost accounts 0; broken promises 0",
+"public_summary": "R3 2027-01-20: Vireon's US tariff response: Honour the 4 price-protection requests; surcharge the other 7. Vireon's 2027 spearhead: Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal). Harbor Ridge stance: conditional. Tallgrass: service_push. SEA rival: service_push. Visible customer moves: Juniper Reach Poultry Processing delays, Juniper Reach Wastewater Commission delays, Rushholt Produce Packers delays."
+}
+]
+}
+]

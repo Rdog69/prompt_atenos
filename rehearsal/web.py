@@ -59,12 +59,144 @@ def page(title: str, body: str) -> bytes:
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
 <header><h1>Vireon rehearsal: see the response before you move</h1>
 <p>Atenos challenge · Prompt Strategy Hackathon · code owns the numbers, AI plays the actors</p>
-<nav style="margin-top:8px"><a href="/">Dashboard</a><a href="/run">Rehearse a move</a><a href="/watch">Signpost watcher</a></nav></header>
+<nav style="margin-top:8px"><a href="/">Dashboard</a><a href="/run">Rehearse a move</a><a href="/watch">Signpost watcher</a><a href="/replay">Replay a live run</a></nav></header>
 <main>{body}</main></body></html>""".encode("utf-8")
 
 
 def esc(x) -> str:
     return html.escape(str(x))
+
+
+# ---------------------------------------------------------------- step 6: the options compared, and how to strengthen each
+OPTIONS = [("sea", "hold", "Proposal as drafted: €6M SEA + hold US prices"),
+           ("sea", "targeted", "€6M SEA + targeted surcharge (honour the 4 protection requests)"),
+           ("sea_aligned", "targeted", "€6M SEA, pay plan realigned + targeted surcharge"),
+           ("split", "targeted", "€3M SEA / €3M US + targeted surcharge"),
+           ("us", "targeted", "€6M US + targeted surcharge")]
+_OPT: dict = {}
+
+
+def options_matrix() -> list[dict]:
+    """Distance to failure (breakplan.py) for the headline options; computed once (about 5 s) and cached."""
+    if "rows" not in _OPT:
+        import breakplan as bp
+        A = Assumptions()
+        ev = bp.build_events(W, A)
+        _OPT["rows"] = [dict(label=lab, **bp.analyse_plan(W, A, ev, s, t, 0.25, 4, 3)) for s, t, lab in OPTIONS]
+    return _OPT["rows"]
+
+
+def us_assembly_bound() -> dict:
+    """The case's third tariff option. The files hold no US site, cost or ramp time, so only an upper bound."""
+    rows = [r for r in W.raw["us_equipment_margin_monthly"] if r["product_line"] == "Separators"][-12:]
+    lv = sum(float(r["list_value_eur"] or 0) for r in rows)
+    first = min(o.ship_date for o in W.orders)
+    return {"annual_list": lv, "duty_avoided_max": 0.10 * lv, "from": rows[0]["month"], "to": rows[-1]["month"],
+            "first_ship": first}
+
+
+def options_section() -> str:
+    rows = ""
+    for r in options_matrix():
+        d = r["distance_to_failure"]
+        top = r["top_sets"][0] if r["top_sets"] else None
+        weak = (" + ".join(top["labels"]) + f" (−{eur(top['drop'])})") if top else "nothing breaks it within 4 events"
+        if top and top["hedges"]:
+            h = top["hedges"][0]
+            fix = f"{h['response']} (prevents {eur(h['loss_prevented'])})"
+        else:
+            fix = "no pre-agreeable lever: a decision point" if top else "-"
+        note = "".join(f"<div class='muted'>Beaten even if nothing goes wrong by: {esc(b['change'])}</div>" for b in r["dominated_by"])
+        rows += (f"<tr><td><b>{esc(r['label'])}</b>{note}</td><td>{eur(r['expected_value'])}</td>"
+                 f"<td class='{'fired' if (d or 99) <= 1 else 'ok' if (d or 99) >= 3 else ''}'>{d if d is not None else '> 4'}</td>"
+                 f"<td>{r['share_of_sampled_worlds_broken']:.0%}</td><td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
+    u = us_assembly_bound()
+    rows += (f"<tr><td><b>Bring US final assembly forward</b> (the case's third tariff option)</td><td colspan='3' class='muted'>"
+             f"not modelled: the files hold no US site, cost or ramp time</td><td>Can't help the 11 open orders (the first ships "
+             f"{u['first_ship']:%d %b})</td><td>What would have to be true: setup + ramp cost below about "
+             f"{eur(u['duty_avoided_max'])} a year of tariff life (10 pts on {eur(u['annual_list'])} of US separator list, "
+             f"{u['from']} to {u['to']}; an upper bound)</td></tr>")
+    return f"""<section><h2>Step 6: the options compared, and how to strengthen each</h2>
+<p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
+surprises that break it (robustness, not probability). Values come from the offline model and depend on labelled assumptions;
+read the ranking, not the euros.</p>
+<table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Sampled worlds broken</th>
+<th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table></section>"""
+
+
+def war_room() -> str:
+    opts = options_matrix()
+    best = max(opts, key=lambda r: (r["distance_to_failure"] or 99, -r["share_of_sampled_worlds_broken"]))
+    drafted = opts[0]
+    wr = watcher.check(W)
+    fired = [r for r in wr["instruments"] if r["fired"]]
+    blind = [b for b in wr["branches"] if b["status"] == "blind spot"]
+    hedges = {h["response"] for m in best["top_sets"] for h in m["hedges"][:1]} | {n["response"] for n in best["no_regret_levers"]}
+    chains = "".join(f"<li>{esc(' + '.join(m['labels']))} <b>(−{eur(m['drop'])})</b></li>" for m in drafted["top_sets"][:3])
+    trip = "".join(f"<li><b>{esc(r['instrument_id'])}</b>: {r['now']['value']:g} ({esc(r['now']['outcome'])})"
+                   + (" <span class='fired'>register not updated</span>" if r["unrecorded_change"] else "") + "</li>" for r in fired)
+    trip += "".join(f"<li><span class='fired'>blind spot</span>: {esc(b['name'])} (no instrument)</li>" for b in blind)
+    return f"""<section><h2>War-room brief <span class="tag">30 seconds</span></h2><div class="grid">
+<div class="card"><div class="muted">Most robust option in the rehearsal</div><b>{esc(best['label'])}</b>
+<div class="muted">Breaks only if {best['distance_to_failure'] or '> 4'} things go wrong ({best['share_of_sampled_worlds_broken']:.0%} of
+sampled worlds). The proposal as drafted breaks on {drafted['distance_to_failure']} ({drafted['share_of_sampled_worlds_broken']:.0%}).</div>
+<div style="margin-top:6px"><b>Pre-agree:</b> {esc('; '.join(sorted(hedges)) or 'nothing needed')}</div>
+<div style="margin-top:6px"><b>Before signing in December:</b> realign the 2027 pay plan with the spearhead.</div></div>
+<div class="card"><div class="muted">Top 3 ways the proposal as drafted breaks</div><ol>{chains}</ol></div>
+<div class="card"><div class="muted">Tripwires firing today ({esc(wr['as_of'])})</div><ul>{trip}</ul>
+<div class="muted"><a href="/watch">Which rehearsed branch are we on?</a></div></div></div>
+<p class="muted">Robustness from the offline model with labelled assumptions; not a forecast. The AI actors' behaviour behind it:
+<a href="/replay">replay a live run</a>.</p></section>"""
+
+
+# ---------------------------------------------------------------- replay of a recorded live LLM run (no API calls)
+REPLAY = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demo", "replay_sea_targeted.json")
+INSIDE = {"sales_director", "sea_team", "brno", "ceo"}  # see internal plans; everyone else sees public moves only
+
+
+def _decision(rep: dict) -> str:
+    out = []
+    for k, v in rep.items():
+        if k in ("reason", "evidence", "assumptions", "text", "recommendation", "position"):
+            continue
+        if isinstance(v, dict):
+            v = v.get("type", "")
+        elif isinstance(v, list):
+            v = f"{len(v)} items"
+        elif isinstance(v, str) and len(v) > 40:  # free text (messages, offers) belongs in the reason column
+            continue
+        out.append(f"{k}={v}")
+    return ", ".join(out)
+
+
+def replay_page() -> bytes:
+    if not os.path.exists(REPLAY):
+        return page("Replay", "<section>No recorded run in this build.</section>")
+    rec = json.load(open(REPLAY, encoding="utf-8"))[0]
+    names = {o.customer_id: o.customer for o in W.orders}
+    secs = ""
+    for r in rec["log"]:
+        rows = ""
+        for k, v in r["replies"].items():
+            rep = v.get("reply") or {}
+            who = names.get(k.split(":", 1)[1], k) if k.startswith("customer:") else k.replace("_", " ")
+            vis = ("<span class='tag'>inside: sees internal plans</span>" if k in INSIDE
+                   else "<span class='tag'>outside: sees public moves only</span>")
+            rows += (f"<tr><td><b>{esc(who)}</b> {vis}</td><td>{esc(_decision(rep))}</td>"
+                     f"<td>{esc(str(rep.get('reason', ''))[:420])}</td></tr>")
+        chain = "".join(f"<li>{esc(c)}</li>" for c in r["chain"])
+        rev = f"<p><b>Surprises so far:</b> {esc(', '.join(r['revealed']))}</p>" if r["revealed"] else ""
+        secs += (f"<section><h2>Round {r['round']} · {esc(r['date'])} <span class='tag'>value {eur(r['evaluation']['value'])}</span></h2>"
+                 f"{rev}<p><b>What happened</b> (state changes, in order):</p><ol>{chain or '<li>no change</li>'}</ol>"
+                 f"<p><b>AI CEO's response:</b> {esc(r.get('response') or 'no change')}</p>"
+                 f"<details><summary>All {len(r['replies'])} actor replies</summary><table><tr><th>Actor</th><th>Decision</th>"
+                 f"<th>Reason (as the AI wrote it)</th></tr>{rows}</table></details></section>")
+    body = (f"<section><h2>Replay: a recorded live run</h2><p>Haiku 5.5 plays every actor; an AI CEO chairs Vireon's response. "
+            f"Move under test: <b>{esc(SPEARHEAD_MOVES[rec['spearhead']])}</b> + <b>{esc(TARIFF_MOVES[rec['tariff']])}</b> "
+            f"(seed {rec['seed']}). Replayed from the log, so viewing it makes no API calls.</p>"
+            f"<p class='muted'>Watch round 2: the 2027 pay plan becomes visible inside the company, the AI sales director cuts "
+            f"SEA effort, and the AI CEO finds the remedy itself.</p></section>{secs}")
+    return page("Replay", body)
 
 
 # ---------------------------------------------------------------- dashboard
@@ -89,11 +221,11 @@ def dashboard() -> bytes:
     issue_rows = "".join(f"<tr><td><b>{esc(i.title)}</b><span class='tag'>{esc(i.severity)}</span><div class='muted'>{esc(i.evidence)}</div></td></tr>"
                          for i in issues)
     ratio_rows = "".join(f"<tr><td>{p:.0%}</td><td><b>{r:.2f}×</b></td></tr>" for p, r in ratios)
-    body = f"""<section><h2>The decision on the table</h2>
+    body = war_room() + f"""<section><h2>The decision on the table</h2>
 <p>Vireon's leadership is about to commit the <b>€6M 2027 spearhead budget to Southeast Asia</b> while the <b>US tariff response</b>
 (11 open orders, 4 customers asking for price protection) is still open. This tool rehearses both moves against the people
 who will answer them (customers, the US distributor, rivals, a regulator, the plant, the sales organisation) over several
-rounds, and turns what breaks into signposts with pre-agreed responses.</p>{cards}</section>
+rounds, and turns what breaks into signposts with pre-agreed responses.</p>{cards}</section>{options_section()}
 <section><h2>What would have to be true for Southeast Asia to beat the US</h2>
 <p>Using only market sizes and margins from the data (plus labelled no-tariff assumptions): every euro spent in SEA must win at
 least this many times the market-share points a euro wins in the US.</p>
@@ -231,6 +363,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, rehearsal(q))
             elif u.path == "/watch":
                 self._send(200, watch_page(q))
+            elif u.path == "/replay":
+                self._send(200, replay_page())
             elif u.path == "/api/watch":
                 feed = q.get("feed", ["0"])[0] == "1"
                 as_of = dt.date.fromisoformat(q["asof"][0]) if q.get("asof") else None
@@ -277,6 +411,7 @@ class Handler(BaseHTTPRequestHandler):
 def main() -> None:
     port = int(os.environ.get("PORT", "8080"))
     print(f"serving on 0.0.0.0:{port}", flush=True)
+    threading.Thread(target=options_matrix, daemon=True).start()  # warm the Step 6 cache (about 5 s)
     ThreadingHTTPServer(("0.0.0.0", port), Handler).serve_forever()
 
 
