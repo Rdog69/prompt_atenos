@@ -16,6 +16,19 @@ Frank's Claude went through every page as a judge would. The engine-side fixes a
 - **Wording:** state changes read "sales director's SEA effort falls to 33% of full", "SEA rival cuts prices", "Tallgrass courts accounts on lead time and service". The issue text no longer prints a raw Python dict.
 - **README:** new 3-minute demo script that follows the current page, 89 checks, 20 plans, "synthetic" for the 2025 backtest.
 
+### Make the standouts impossible to miss
+
+A judge spends about five minutes. These are the things most teams won't have. Each should be visible without scrolling far or opening a `<details>`, in this order:
+
+1. **The AI found an inside problem nobody told it about.** The sales director's own words ("My pay is therefore highest when I focus on the US"), effort falling to 30%, the AI CEO realigning, then "356 of 400 live worlds" as proof it holds at scale (`priors.COUNTS`). It should sit right under the hero, quote first.
+2. **The watcher flips branches.** The time leap to 15 Feb flips the watcher from *tariffs stay* to *tariff deal* and flags the pay-plan blind spot. Today that's only on `/watch`. Put a small "Watcher today → 15 Feb" strip on `/` that links there: "rehearse once, recognise the branch later" is the most Atenos-specific idea we have.
+3. **We publish where our AI was wrong.** "Why trust it" sits near the bottom of the story. Keep it a full band and lead with the misses, not after them: rivals held prices when the real ones raised them 1.5 points, and water utilities came out too price-sensitive. Then 3 of 3 directions, 7.7 → 15-16, 4 of 4.
+4. **The register bets both ways.** "No tariff level keeps both decisions safe" is in the hero's fourth number and the graph. Give it one plain sentence next to the graph: "Vireon's register assumes the tariff stays below 10% for one decision and at 12% or more for the other."
+5. **Atenos's own format out.** On `/`, link the register rows with a line like "16 new rows for your decision register, in your CSV columns, each with an owner and holding / weakened / not-holding bands". Today it's only a nav item.
+6. **Code does the maths.** One line in the hero area: "AI plays the people; code computes every euro, hour and date from your 31 files. 98% of the numbers the actors cite match the data." It answers the first question every judge has about LLM demos.
+
+Keep the depth (800 worlds on Roihu, two models, 89 checks, the backtest leakage guard) to one compact line with links. It impresses, but it shouldn't crowd the five-minute path.
+
 ### For you: page content, most visible first
 
 1. **The register graph cuts its finding boxes mid-sentence** (first visual on `/`): "(3.70x at today's", "to break the", "while the pay plan stays as", "€544k/yr". The text is wrapped to 3 lines and the rest dropped. Allow 4 lines, or shorten the text, or show the full text in a `<title>` tooltip.
