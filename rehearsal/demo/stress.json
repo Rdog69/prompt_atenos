@@ -1,0 +1,369 @@
+{
+ "sim": {
+  "plans": {
+   "us:hold": {
+    "plan": "us:hold",
+    "label": "€6M in the US, hold US prices",
+    "v0": 2331888.848,
+    "ev": 2733396.691157319,
+    "best_share": 0.704,
+    "short_share": 0.0295,
+    "ev_deal": 4552279.190663003,
+    "ev_no_deal": 2074237.638202943
+   },
+   "sea_aligned:hold": {
+    "plan": "sea_aligned:hold",
+    "label": "€6M in SEA, pay plan realigned, hold prices",
+    "v0": 2361994.9280000003,
+    "ev": 2080586.2044881487,
+    "best_share": 0.296,
+    "short_share": 0.061,
+    "ev_deal": 2306151.435830521,
+    "ev_no_deal": 1998841.8563450002
+   },
+   "sea:hold": {
+    "plan": "sea:hold",
+    "label": "€6M in SEA as drafted, hold prices",
+    "v0": 2361994.9280000003,
+    "ev": 1321242.9311932016,
+    "best_share": 0.0,
+    "short_share": 0.9255,
+    "ev_deal": 1561597.6904738713,
+    "ev_no_deal": 1234138.890363967
+   },
+   "split:hold": {
+    "plan": "split:hold",
+    "label": "€3M SEA / €3M US, hold prices",
+    "v0": 2346941.8880000003,
+    "ev": 1480760.1053240276,
+    "best_share": 0.0,
+    "short_share": 0.73,
+    "ev_deal": 2032957.0196667507,
+    "ev_no_deal": 1280645.1472652205
+   }
+  },
+  "ranked": [
+   "us:hold",
+   "sea_aligned:hold",
+   "split:hold",
+   "sea:hold"
+  ],
+  "gap": 652810.4866691702,
+  "gap_se": 22657.086424754198,
+  "deal_share": 0.266,
+  "n": 2000
+ },
+ "rec": "us:hold",
+ "alt": "sea_aligned:hold",
+ "sets": [
+  {
+   "events": [
+    "tallgrass:price_cut",
+    "shock:harbor-rival-line"
+   ],
+   "labels": [
+    "Tallgrass cuts US list prices ~5%",
+    "Harbor Ridge signs a competing US pump line"
+   ],
+   "p": 0.03,
+   "drop": 588779.5392,
+   "alone": {
+    "tallgrass:price_cut": 367987.21200000006,
+    "shock:harbor-rival-line": 294389.7696
+   }
+  },
+  {
+   "events": [
+    "harbor:resist",
+    "tallgrass:price_cut"
+   ],
+   "labels": [
+    "Harbor Ridge resists (pushes rival lines, cuts effort on Vireon)",
+    "Tallgrass cuts US list prices ~5%"
+   ],
+   "p": 0.0135,
+   "drop": 588779.5392,
+   "alone": {
+    "harbor:resist": 294389.7696,
+    "tallgrass:price_cut": 367987.21200000006
+   }
+  }
+ ],
+ "granted_actor": "Harbor Ridge",
+ "grant": [
+  "harbor:resist",
+  "shock:harbor-rival-line"
+ ],
+ "sets_granted": [],
+ "trap_without": [
+  {
+   "events": [
+    "sea_rival:price_cut",
+    "sea_team:hires_fail",
+    "shock:sea-hire-poached"
+   ],
+   "labels": [
+    "SEA regional rival starts a price war",
+    "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)",
+    "SEA rival poaches two Singapore sellers"
+   ],
+   "p": 0.033591549295774646,
+   "drop": 657149.0310000004,
+   "alone": {
+    "sea_rival:price_cut": 375513.7320000001,
+    "sea_team:hires_fail": 250342.4879999999,
+    "shock:sea-hire-poached": 125171.24399999995
+   }
+  },
+  {
+   "events": [
+    "sea_rival:service_push",
+    "sea_regulator:local_content",
+    "sea_team:hires_fail"
+   ],
+   "labels": [
+    "SEA rival expands service from its Ho Chi Minh City centre",
+    "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+    "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+   ],
+   "p": 0.02851549295774648,
+   "drop": 597692.6901,
+   "alone": {
+    "sea_rival:service_push": 225308.2392000002,
+    "sea_regulator:local_content": 225308.2392000002,
+    "sea_team:hires_fail": 250342.4879999999
+   }
+  },
+  {
+   "events": [
+    "sea_rival:price_cut",
+    "sea_regulator:local_content",
+    "sea_team:hires_fail"
+   ],
+   "labels": [
+    "SEA regional rival starts a price war",
+    "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+    "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+   ],
+   "p": 0.02015492957746479,
+   "drop": 704088.2475,
+   "alone": {
+    "sea_rival:price_cut": 375513.7320000001,
+    "sea_regulator:local_content": 225308.2392000002,
+    "sea_team:hires_fail": 250342.4879999999
+   }
+  },
+  {
+   "events": [
+    "sea_rival:price_cut",
+    "sea_regulator:local_content",
+    "shock:sea-hire-poached"
+   ],
+   "labels": [
+    "SEA regional rival starts a price war",
+    "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)",
+    "SEA rival poaches two Singapore sellers"
+   ],
+   "p": 0.016875,
+   "drop": 624291.5794500001,
+   "alone": {
+    "sea_rival:price_cut": 375513.7320000001,
+    "sea_regulator:local_content": 225308.2392000002,
+    "shock:sea-hire-poached": 125171.24399999995
+   }
+  }
+ ],
+ "trap_with": [
+  {
+   "events": [
+    "sea_rival:service_push",
+    "sea_team:hires_fail"
+   ],
+   "labels": [
+    "SEA rival expands service from its Ho Chi Minh City centre",
+    "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+   ],
+   "p": 0.19010328638497653,
+   "drop": 365082.7950000004,
+   "alone": {
+    "sea_rival:service_push": 187756.86600000015,
+    "sea_team:hires_fail": 208618.74000000046
+   }
+  },
+  {
+   "events": [
+    "sea_rival:price_cut",
+    "sea_team:hires_fail"
+   ],
+   "labels": [
+    "SEA regional rival starts a price war",
+    "SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+   ],
+   "p": 0.13436619718309858,
+   "drop": 469392.1650000005,
+   "alone": {
+    "sea_rival:price_cut": 312928.11000000034,
+    "sea_team:hires_fail": 208618.74000000046
+   }
+  },
+  {
+   "events": [
+    "sea_rival:price_cut",
+    "shock:sea-hire-poached"
+   ],
+   "labels": [
+    "SEA regional rival starts a price war",
+    "SEA rival poaches two Singapore sellers"
+   ],
+   "p": 0.1125,
+   "drop": 391160.13750000065,
+   "alone": {
+    "sea_rival:price_cut": 312928.11000000034,
+    "shock:sea-hire-poached": 104309.37000000034
+   }
+  },
+  {
+   "events": [
+    "sea_rival:service_push",
+    "sea_regulator:local_content"
+   ],
+   "labels": [
+    "SEA rival expands service from its Ho Chi Minh City centre",
+    "An SEA procurement regulator adopts a local-content rule (blocks 15% of growth)"
+   ],
+   "p": 0.0955,
+   "drop": 347350.2021000001,
+   "alone": {
+    "sea_rival:service_push": 187756.86600000015,
+    "sea_regulator:local_content": 187756.86600000015
+   }
+  }
+ ],
+ "reserve_sim": {
+  "plans": {
+   "us:hold": {
+    "plan": "us:hold",
+    "label": "€6M in the US, hold US prices",
+    "v0": 2331888.848,
+    "ev": 2733396.691157319,
+    "best_share": 0.892,
+    "short_share": 0.0295,
+    "ev_deal": 4552279.190663003,
+    "ev_no_deal": 2074237.638202943
+   },
+   "sea_aligned:hold": {
+    "plan": "sea_aligned:hold",
+    "label": "€6M in SEA, pay plan realigned, hold prices",
+    "v0": 2111652.4400000004,
+    "ev": 2030396.2097502444,
+    "best_share": 0.1075,
+    "short_share": 0.295,
+    "ev_deal": 2641247.923380524,
+    "ev_no_deal": 1809024.8802875
+   },
+   "sea:hold": {
+    "plan": "sea:hold",
+    "label": "€6M in SEA as drafted, hold prices",
+    "v0": 2111652.4400000004,
+    "ev": 1397610.1486711218,
+    "best_share": 0.0,
+    "short_share": 0.7145,
+    "ev_deal": 2020786.4689166492,
+    "ev_no_deal": 1171772.4086366391
+   },
+   "split:hold": {
+    "plan": "split:hold",
+    "label": "€3M SEA / €3M US, hold prices",
+    "v0": 2346941.8880000003,
+    "ev": 1480760.1053240276,
+    "best_share": 0.0005,
+    "short_share": 0.73,
+    "ev_deal": 2032957.0196667507,
+    "ev_no_deal": 1280645.1472652205
+   }
+  },
+  "ranked": [
+   "us:hold",
+   "sea_aligned:hold",
+   "split:hold",
+   "sea:hold"
+  ],
+  "gap": 703000.4814070747,
+  "gap_se": 17520.8697939417,
+  "deal_share": 0.266,
+  "n": 2000
+ },
+ "hedge_cost_no_deal": 250342.4879999999,
+ "realign_worth": 759343.2732949471,
+ "reserve_worth": -50189.994737904286,
+ "tip_mult": 0.515380859375,
+ "tip_deal": null,
+ "via_partner": 2,
+ "n_sets": 2,
+ "price": {
+  "plans": {
+   "us:hold": {
+    "plan": "us:hold",
+    "label": "Hold US prices",
+    "v0": 2331888.848,
+    "ev": 2733396.691157319,
+    "best_share": 0.4555,
+    "short_share": 0.0295,
+    "ev_deal": 4552279.190663003,
+    "ev_no_deal": 2074237.638202943
+   },
+   "us:targeted": {
+    "plan": "us:targeted",
+    "label": "Targeted surcharge (honour the 4 protection requests)",
+    "v0": 2726788.848,
+    "ev": 2620686.7923205504,
+    "best_share": 0.2965,
+    "short_share": 0.243,
+    "ev_deal": 3935246.9010443254,
+    "ev_no_deal": 2144293.0744451773
+   },
+   "us:share": {
+    "plan": "us:share",
+    "label": "Split the extra duty 50/50",
+    "v0": 2641888.848,
+    "ev": 2252006.0279315673,
+    "best_share": 0.0,
+    "short_share": 0.538,
+    "ev_deal": 3565846.404418373,
+    "ev_no_deal": 1775873.139449973
+   },
+   "us:surcharge": {
+    "plan": "us:surcharge",
+    "label": "Surcharge everyone",
+    "v0": 2951888.848,
+    "ev": 2490653.6279315674,
+    "best_share": 0.248,
+    "short_share": 0.4975,
+    "ev_deal": 3690401.3856213805,
+    "ev_no_deal": 2055867.6557987467
+   }
+  },
+  "ranked": [
+   "us:hold",
+   "us:targeted",
+   "us:surcharge",
+   "us:share"
+  ],
+  "gap": 112709.89883676848,
+  "gap_se": 10285.426573556293,
+  "deal_share": 0.266,
+  "n": 2000
+ },
+ "tip_sea": 0.23771972656249998,
+ "tip_us": 0.03789550781249999,
+ "share_sea": 0.15,
+ "share_us": 0.06,
+ "resist": {
+  "us_budget:no_surcharge": 0.09,
+  "us_budget:surcharge": 0.43,
+  "no_us_budget:no_surcharge": 0.46,
+  "no_us_budget:surcharge": 0.88
+ },
+ "multiplier": 2.0,
+ "reserve_m": 1.0
+}

@@ -2,6 +2,17 @@
 
 For Abdo and his Claude. Newest first. Frank owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own how the pages look.
 
+## Sat 28 Nov, ~22:00: `/stress`, the decision stress test (our strongest demo page now)
+
+Four steps plus a model check, each computed by `rehearsal/stress.py` and saved in `demo/stress.json`:
+1. the recommendation (US + hold) and its table;
+2. every way it breaks runs through Harbor Ridge;
+3. the response cards (hold prices: owner, deadline, cost), then the €1M hedge that breaks the SEA plan;
+4. the judge's form: survives / flips / too close to call;
+then "Which conclusions hold on both AI models".
+
+Prominence: step 3's two cards and the step 4 verdict box should be the most visible things on the page. The judge types into step 4 during the demo, so the form needs to be easy to read at arm's length. It's linked from the nav ("Stress test") and the hero on `/`.
+
 ## Sat 28 Nov, ~21:00: a board report for each company, and a company switcher
 
 New pages, all built from generic code (`rehearsal/report.py`, `registry.py`), styled to match `/`:

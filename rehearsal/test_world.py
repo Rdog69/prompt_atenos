@@ -454,6 +454,60 @@ def timing_locks(w: World) -> None:
           E.tariff_at(early, dt.date(2026, 11, 30)) == "us_assembly" and E.tariff_at(sw, dt.date(2026, 12, 11)) == "hold")
 
 
+def stress_test() -> None:
+    """Astra's four-step demonstration (stress.py): the saved story matches the model, and each step's finding holds."""
+    import json
+    import llm
+    import stress as S
+    import web
+    from assumptions import Assumptions
+    print("== Stress test: recommendation, what breaks it, the response, the judge's challenge, both models")
+    s = S.story()
+    saved = S.load()
+    check("demo/stress.json is in step with the model (rerun 'py -3 stress.py --write' if not)",
+          saved["rec"] == s["rec"] and saved["alt"] == s["alt"]
+          and all(abs(saved["sim"]["plans"][k]["ev"] - s["sim"]["plans"][k]["ev"]) < 1 for k in s["sim"]["plans"]),
+          f"{saved['rec']} vs {s['rec']}")
+    p = s["sim"]["plans"]
+    check("step 1: before reactions SEA realigned leads by ~€30k; with reactions the US + hold plan is best most often",
+          s["rec"] == "us:hold" and 25_000 < p["sea_aligned:hold"]["v0"] - p["us:hold"]["v0"] < 35_000
+          and p["us:hold"]["best_share"] > 0.6, str({k: round(v["ev"]) for k, v in p.items()}))
+    check("step 1: the US plan still leads without a tariff deal", p["us:hold"]["ev_no_deal"] > p["sea_aligned:hold"]["ev_no_deal"])
+    check("step 2: every smallest breaking set of the US plan involves Harbor Ridge; granting it leaves none within 3",
+          s["via_partner"] == s["n_sets"] > 0 and not s["sets_granted"])
+    pr = s["price"]["plans"]
+    check("step 3: holding prices forgoes €620k if nobody reacts but beats a full surcharge with reactions",
+          abs(pr["us:surcharge"]["v0"] - pr["us:hold"]["v0"] - 620_000) < 1 and pr["us:hold"]["ev"] > pr["us:surcharge"]["ev"]
+          and pr["us:hold"]["short_share"] < pr["us:surcharge"]["short_share"])
+    check("step 3: the €1M US reserve lets 2 reactions break the realigned SEA plan instead of 3, and costs €250k if tariffs stay",
+          len(s["trap_without"][0]["events"]) == 3 and len(s["trap_with"][0]["events"]) == 2
+          and abs(s["hedge_cost_no_deal"] - 250_000) < 1_000 and s["reserve_worth"] < 0)
+    import breakplan as BP
+    A0 = Assumptions()
+    v_with = BP.value_with(S._w(), "sea_aligned", "hold", A0, (), ("us_reserve",))
+    floor = 0.75 * BP.value_with(S._w(), "sea_aligned", "hold", A0, ())
+    check("step 3: neither reaction in the hedge-trap pair breaks the plan alone (with the reserve held)",
+          all(all(v_with - v >= floor for v in x["alone"].values()) for x in s["trap_with"]),
+          str([(x["events"], [round(v_with - v) for v in x["alone"].values()]) for x in s["trap_with"]]) + f" floor {floor:.0f}")
+    check("step 4: survives 0% deal odds; flips if the SEA share rate is 0.3", 
+          S.challenge({"tariff_deal_p": ["0"]})["verdict"]["verdict"] == "survives"
+          and S.challenge({"share_gain_pp_per_m_sea": ["0.3"]})["verdict"]["verdict"] == "flips")
+    check("step 4: tipping points sit far from our numbers (SEA rate +50% or more, US rate -30% or more)",
+          s["tip_sea"] > 1.5 * Assumptions()["share_gain_pp_per_m_sea"] and s["tip_us"] < 0.7 * Assumptions()["share_gain_pp_per_m_us"])
+    check("step 4: bad input is clamped, not a crash", S.challenge({"share_gain_pp_per_m_sea": ["nan"], "tariff_deal_p": ["500"]}) is not None)
+    m = {x["claim"][:30]: x["holds"] for x in S.models()}
+    check("both models: the pay-plan effect and US + hold robustness hold on both; realigning alone is Qwen only",
+          list(m.values())[:3] == ["both", "both", "Qwen only"], str(m))
+    calls = []
+    real = llm._post
+    llm._post = lambda payload: calls.append(payload) or (_ for _ in ()).throw(llm.LLMError("no calls"))
+    try:
+        html = web.stress_page({}).decode("utf-8")
+    finally:
+        llm._post = real
+    check("the stress page calls no LLM and shows all four steps", not calls and all(f"Step {i}" in html for i in (1, 2, 3, 4)))
+
+
 def company_reports() -> None:
     """Every company in the registry gets the same board report from generic code, with no LLM call."""
     import json
@@ -526,4 +580,5 @@ if __name__ == "__main__":
     parametric_model(world)
     timing_locks(world)
     company_reports()
+    stress_test()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

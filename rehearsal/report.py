@@ -581,6 +581,17 @@ box-shadow:0 12px 30px rgba(0,0,0,.12);padding:8px;width:330px;z-index:20}
 .switch .item small{display:block;color:var(--grey);font-size:12.5px;line-height:1.35}
 .switch .all{display:block;font-size:13px;padding:8px 10px 4px;border-top:1px solid var(--hair);margin-top:4px}
 .brand{display:flex;align-items:center;gap:8px;margin-right:0}.bar .spacer{margin-right:auto}
-@media (max-width:900px){.three{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}}
+.step{font-size:13px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--blue);margin-bottom:8px}
+ul.sets{margin:0;padding-left:20px;font-size:17px}ul.sets li{margin:6px 0}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.card.resp p{font-size:17px;margin:6px 0 10px}table.kv td{padding:7px 10px 7px 0;font-size:14.5px}
+table.kv td:first-child{color:var(--grey);width:96px}
+.band .card.resp{background:var(--mist)}.band.alt .card.resp{background:#fff}
+.big2{font-size:24px;font-weight:600;letter-spacing:-0.01em;line-height:1.2;margin:6px 0}
+.verdict{border-radius:14px;padding:18px 22px;margin:24px 0 14px;background:var(--mist)}
+.verdict .vtag{font-size:28px;font-weight:600}.verdict .vtag:first-letter{text-transform:uppercase}
+.verdict.ok .vtag{color:var(--green)}.verdict.fired .vtag{color:var(--red)}.verdict.warnc .vtag{color:#a05a00}
+.verdict p{margin:6px 0 0}td.warnc{color:#a05a00;font-weight:600}
+@media (max-width:900px){.grid2{grid-template-columns:1fr}.three{grid-template-columns:1fr}.grid.two{grid-template-columns:1fr}}
 @media (max-width:734px){.cohero h1{font-size:34px}.coid .logo{width:48px;height:48px}}
 """

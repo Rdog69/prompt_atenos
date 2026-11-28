@@ -1,0 +1,49 @@
+{
+ "company": "vireon",
+ "model": "anthropic/claude-haiku-5.5",
+ "run_on": "2026-11-28",
+ "cost_usd": 0.0032,
+ "how": "One read of the seven register CSVs with register_check.FRESH_EYES (py -3 rehearsal/register_check.py <folder> --fresh-eyes). Saved so the web page never calls a model.",
+ "findings": [
+  {
+   "title": "Hold US list prices decision is breached and its response is unresolved",
+   "evidence": "decisions.csv row hold-us-prices: tripwire 'Revisit US pricing when the tariff reaches 10 percent', tripwire_status_2026_11_23 = 'Fired: 15% on 2026-10-21; response (hold, surcharge or bring US final assembly forward) still open'. instrument_readings.csv tariff-rate 2026-10-21 = 15, outcome 'not holding'. assumptions.csv us-tariff (load-bearing, owner Mikko Saar) latest_status = 'not holding'. The decision still reads 'adopted' while its load-bearing assumption has failed and the required revisit has not happened. The US tariff response meeting is scheduled 2026-10-26, a month after the trigger fired."
+  },
+  {
+   "title": "Tariff response meeting is scheduled before its own preparation is complete and the required reader is not in the invite",
+   "evidence": "meetings.csv tariff-response starts 2026-10-26T13:00Z; materials say 'Tariff exposure by order (20 min, prepared by the presenter, due 2026-10-25)'. follow_ups.csv tariff-exposure (owner Demo presenter) is still 'in progress' with due 2026-10-25. The share note requires 'Demo presenter, Mikko Saar' to read the tariff brief, but the attendees are Demo presenter, Elina Kallio, Mikko Saar, Jonas Lehto; Mikko is present, but the brief itself is not evidenced as read. The exposure list the meeting depends on is not yet finished."
+  },
+  {
+   "title": "Brno assembly tripwire is armed and the last reading is one hour from breach; capacity is shrinking",
+   "evidence": "decisions.csv brno-assembly: tripwire 'Revisit when Brno's assembly hours for US orders fall below 400 a week', status 'Armed: last instrument reading 410 on 2026-10-19'. instrument_readings.csv brno-assembly-hours 2026-10-19 = 410 (holding) with rationale 'Two fitters leave Brno in November.' The instrument's cadence is every 31 days, so the next reading is not due until about 2026-11-19 and the status is stale against the 2026-11-23 snapshot. The brno-capacity meeting (2026-10-28) is a 30-minute session with no materials, and its attendees do not include Mikko Saar or Jonas Lehto, although the US pricing and margin depend on it."
+  },
+  {
+   "title": "Renewal tripwire has been breached but the decision still reads as adopted and the rate is marked weakened, not triggered",
+   "evidence": "decisions.csv renew-service-contracts: tripwire 'Revisit renewal pricing when fewer than 90 percent of contracts renew', status 'Condition met: 84% on 2026-10-16'. instrument_readings.csv renewals 2026-10-16 = 84, outcome 'weakened'. The instrument definition says below 80 is 'not holding' and 80-90 is 'weakened', so under the defined thresholds 84 is weakened, while the decision's own tripwire (<90) has fired. The two readings of the same measurement disagree about whether action is required. assumptions.csv renewal-rate is 'weakened' but no revisit has been scheduled. Follow-up lapsed-renewals (calling three lapsed accounts) is 'in progress' with due 2026-10-28, and no revisit of the list-price decision is on any agenda."
+  },
+  {
+   "title": "Spearhead proposal rests on assumptions that its own instruments show are not holding, and two load-bearing assumptions have no owner",
+   "evidence": "decisions.csv spearhead-southeast-asia: status 'proposed', tripwire 'Revisit if the effective US duty rate on EU dosing-pump imports falls below 5%', status 'Armed: 15.1% on 2026-11-04'. The proposal's rationale is that 'In the US, the 15% tariff ... makes Vireon more expensive', so the case for Southeast Asia depends on US tariffs staying high (assumption us-tariffs-stay-high, latest_status 'holding'). Yet instrument tariffs-end-probability reads 29 (holding; a 0-40 range), and the instrument's 'holding' band is 'below 40', so a 31% chance of ending is treated as support for a tariffs-stay-high thesis without reconciling the proposal's own 'Above 70%' revisit line. The sea-demand and one-market-focus assumptions are load-bearing but have no owner and no latest_status."
+  },
+  {
+   "title": "Spearhead proposal's lost-on-price figure is inconsistent with its own stated basis and is trending the wrong way",
+   "evidence": "assumptions.csv us-tariffs-stay-high basis: 'Spearhead proposal: 15% tariff, 12% surcharge, 40-45% of lost US deals lost on price'. But instrument_readings.csv lost-on-price 2026-11-04 = 30 (weakened), and the instrument's 'holding' band is '35 or more'. So the proposal's 40-45% figure is not supported by the instrument reading of 30%, which is below the holding band and reads as 'weakened'. The source of the 40-45% figure is not in the data, and the reading the proposal cites is the reverse of what the instrument shows. The proposal also cites a 12% surcharge that appears nowhere in the decision register."
+  },
+  {
+   "title": "Spearhead proposal's financial case is unsupported: a EUR 6 million budget is attached without a stated return or cost basis",
+   "evidence": "decisions.csv spearhead-southeast-asia description: 'Invest next year's EUR 6 million spearhead market budget in Southeast Asia'. expected_outcome: 'Faster revenue growth from one focused market.' No revenue target, payback, margin or comparison figure appears. The alternative is characterised as 'Market is growing 5-6% a year' in alternative_reason, but the assumption sea-demand states 'Demand ... keeps growing at least 8% a year' and cites 'market growth 8-11% a year'. The growth rate used to justify the Southeast Asia choice is internally inconsistent (5-6% vs 8-11%) and the budget is not tied to any measured return."
+  },
+  {
+   "title": "Proposal is pending with no owner for the load-bearing assumptions and no decision date",
+   "evidence": "decisions.csv spearhead-southeast-asia status = 'proposed', decided_on = '2026-11' (no day). Its assumptions sea-demand and one-market-focus have blank owner and blank latest_status. Its instruments us-duty-rate, tariffs-end-probability and lost-on-price have no linked meeting or follow-up in meetings.csv or follow_ups.csv. The proposal is in the decision register for a 2027 budget but no leadership meeting in the register reviews it."
+  },
+  {
+   "title": "Instrument data is stale and the cadence does not match the decision timeline",
+   "evidence": "instruments.csv sets cadence 'every 31 days' for tariff-rate, brno-assembly-hours and renewals, but the most recent readings are tariff-rate 2026-10-21, brno-assembly-hours 2026-10-19 and renewals 2026-10-16. As of the 2026-11-23 snapshot, tariff-rate has been unread for over 30 days despite being the trigger for the breached decision. tariffs-end-probability has a daily cadence but its only readings are 2026-11-04 and 2026-11-15, roughly 8 days apart with no reading in the following week. The lost-on-price reading (2026-11-04) reports October data, so the instrument lags a month."
+  },
+  {
+   "title": "Two follow-ups are in progress with owner Demo presenter and both are due before or during the same week as the decisions they support, with no assigned owner for the pricing response",
+   "evidence": "follow_ups.csv: tariff-exposure (owner Demo presenter, due 2026-10-25, 'in progress') and lapsed-renewals (owner Demo presenter, due 2026-10-28, 'in progress'). Both are owned by the presenter and both feed decisions in breach (hold-us-prices and renew-service-contracts). The pricing response that the breached tripwire requires has no follow-up row at all, so no one is named to produce the decision."
+  }
+ ]
+}

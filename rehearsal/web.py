@@ -115,7 +115,7 @@ section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32
 """
 
 
-NAV = {"vireon": [("/", "Overview"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
+NAV = {"vireon": [("/", "Overview"), ("/stress", "Stress test"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
                   ("/memo", "Memo"), ("/prereads", "Pre-reads"), ("/register", "Register rows"), ("/run", "Try a move")],
        "linden-quay": [("/c/linden-quay", "Board report")] + [(f"/c/linden-quay#{a}", t) for a, t in
                                                                report.SECTIONS if a != "method"],
@@ -165,6 +165,158 @@ def company_page(slug: str) -> bytes | None:
                  f"<a href='/#risks'>overview</a>.</p></div>")
     hero, body = report.render(slug, extra)
     return page(f"{c.name}: board report", "", hero + body, slug)
+
+
+def stress_page(q: dict) -> bytes:
+    """Stress-test the decision (stress.py): the recommendation, what it rests on, what breaks it, the cheapest response
+    with an owner and a deadline, and whether it survives the judge's own assumptions and the other AI model."""
+    import leadership as L
+    import priors as PR
+    import stress as S
+    d = S.load()
+    sim = d["sim"]["plans"]
+    rec, alt = d["rec"], d["alt"]
+    r, a = sim[rec], sim[alt]
+    pct = lambda x: f"{x:.0%}"
+    head = ("<tr><th>Plan</th><th>If nobody reacts</th><th>Expected, with reactions</th><th>Best of the four in</th>"
+            "<th>Falls 25% short in</th><th>If a tariff deal comes</th><th>If it doesn't</th></tr>")
+
+    def table_rows(plans, order):
+        return "".join(f"<tr><td><b>{esc(plans[k]['label'])}</b></td><td>{eur(plans[k]['v0'])}</td>"
+                       f"<td><b>{eur(plans[k]['ev'])}</b></td><td>{pct(plans[k]['best_share'])}</td>"
+                       f"<td>{pct(plans[k]['short_share'])}</td><td>{eur(plans[k]['ev_deal'])}</td>"
+                       f"<td>{eur(plans[k]['ev_no_deal'])}</td></tr>" for k in order)
+
+    def sets(xs):
+        return "".join(f"<li>{' + '.join(esc(l) for l in x['labels'])} <span class='muted'>(both happen in "
+                       f"{x['p']:.1%} of worlds; -{eur(x['drop'])})</span></li>" for x in xs)
+
+    def card(what, owner, when, cost, watch):
+        return (f"<div class='card resp'><div class='muted'>Pre-agreed response</div><p><b>{what}</b></p><table class='kv'>"
+                f"<tr><td>Owner</td><td>{owner}</td></tr><tr><td>Decide by</td><td>{when}</td></tr>"
+                f"<tr><td>What it costs</td><td>{cost}</td></tr><tr><td>Watch</td><td>{watch}</td></tr></table></div>")
+
+    pts = L.decision_points(W)
+    tariff_pt = next((p for p in pts if "tariff response" in p.get("decide", "")), {})
+    realign_pt = next((p for p in pts if "incentive plan" in p.get("decide", "")), {})
+    price = d["price"]["plans"]
+    hold, full, tgt = price["us:hold"], price["us:surcharge"], price["us:targeted"]
+    res = d["resist"]
+    price_rows = "".join(f"<tr><td>{esc(price[k]['label'])}</td><td>{eur(price[k]['v0'])}</td>"
+                         f"<td><b>{eur(price[k]['ev'])}</b></td><td>{pct(price[k]['short_share'])}</td></tr>"
+                         for k in d["price"]["ranked"])
+    # step 4: the judge's own assumptions
+    ch = S.challenge(q)
+    A0 = Assumptions()
+    defaults = {"us_gain_multiplier_no_tariff": A0["us_gain_multiplier_no_tariff"], "tariff_deal_p": 27,
+                "share_gain_pp_per_m_sea": A0["share_gain_pp_per_m_sea"],
+                "share_gain_pp_per_m_us": A0["share_gain_pp_per_m_us"],
+                "sea_effort_misaligned": A0["sea_effort_misaligned"]}
+    val = lambda k: esc((q.get(k) or [""])[0] or f"{defaults[k]:g}")
+    inputs = "".join(f"<label>{esc(lbl)} <span class='muted'>ours: {defaults[k]:g}</span><input name='{k}' size='6' "
+                     f"value='{val(k)}'></label>" for k, (lbl, lo, hi) in S.CHALLENGE.items())
+    ceo = (q.get("ceo") or [""])[0]
+    form = (f"<form method='get' action='/stress#challenge'>{inputs}<label>The AI CEO's behaviour<select name='ceo'>"
+            f"<option value='full' {'selected' if ceo != 'haiku' else ''}>Commits the full budget</option>"
+            f"<option value='haiku' {'selected' if ceo == 'haiku' else ''}>Holds €1M back for the US (as Haiku did)</option>"
+            f"</select></label><button>Test it</button></form>")
+    result = ""
+    if ch:
+        v = ch["verdict"]
+        cls = {"survives": "ok", "flips": "fired", "too close to call": "warnc"}[v["verdict"]]
+        cs = ch["sim"]["plans"]
+        what = {"survives": f"{esc(cs[v['plan']]['label'])} is still worth most.",
+                "flips": f"{esc(cs[v['plan']]['label'])} is now worth most.",
+                "too close to call": (f"{esc(cs[v['plan']]['label'])} and {esc(cs[v['runner_up']]['label'])} are within "
+                                      f"{eur(ch['sim']['gap'])}, so the choice rests on judgement, not the model.")}[v["verdict"]]
+        result = (f"<div class='verdict {cls}'><div class='vtag'>{esc(v['verdict'])}</div><p>{what}</p></div>"
+                  f"<div class='chartwrap'><table>{head}{table_rows(cs, ch['sim']['ranked'])}</table></div>"
+                  f"<p class='note'>{ch['sim']['n']:,} sampled worlds, the same draws for every plan. "
+                  f"<a href='/stress#challenge'>Back to our assumptions</a>.</p>")
+    tips = [("Odds of a tariff deal", "survives even at 0%" if d["tip_deal"] is None else f"flips below {d['tip_deal']:.0%}",
+             "ours: 27%, from the prediction market (data)"),
+            ("US selling once tariffs end",
+             f"flips only below {d['tip_mult']:.2f}×" if d["tip_mult"] is not None else "survives from 0.5× to 4×",
+             f"ours: {d['multiplier']:g}× (an assumption)"),
+            ("SEA share points per €1M", f"flips above {d['tip_sea']:.2f}" if d["tip_sea"] is not None else "survives",
+             f"ours: {d['share_sea']:g} (invented)"),
+            ("US share points per €1M", f"flips below {d['tip_us']:.3f}" if d["tip_us"] is not None else "survives",
+             f"ours: {d['share_us']:g} (invented)")]
+    tip_cards = "".join(f"<div class='card'><div class='muted'>{esc(k)}</div><div class='big2'>{esc(v)}</div>"
+                        f"<div class='muted'>{esc(src)}</div></div>" for k, v, src in tips)
+    mrows = "".join(f"<tr><td><b>{esc(m['claim'])}</b>"
+                    + (f"<div class='muted'>{esc(m['why'])}</div>" if m.get("why") else "")
+                    + f"</td><td>{esc(m['qwen'])}</td><td>{esc(m['haiku'])}</td>"
+                    f"<td class='{'ok' if m['holds'] == 'both' else 'warnc'}'>"
+                    f"{esc('Both models' if m['holds'] == 'both' else m['holds'])}</td></tr>" for m in S.models())
+    hres, hshort = PR.HAIKU_CEO_RESERVE["sea_aligned:hold"], PR.LIVE_BROKEN_HAIKU["sea_aligned:hold"]
+    lead0 = a["v0"] - r["v0"]
+    sea_off = d["tip_sea"] / d["share_sea"] - 1 if d["tip_sea"] else float("nan")
+    us_off = 1 - d["tip_us"] / d["share_us"] if d["tip_us"] else float("nan")
+    hero = f"""<div class="hero"><h1>Stress-test the decision.</h1>
+<p class="lede">One decision, four steps: what we recommend and why, what breaks it, the cheapest response that protects
+it, and whether it survives your objections. Each step is computed by the model; the page reads it out.</p>
+<p class="lede small">{d['sim']['n']:,} sampled worlds per plan, with every reaction at the odds measured in live AI runs where
+we have them. Every plan meets the same draws, so the differences between plans aren't sampling noise.</p></div>
+<div class="band"><div class="inner"><div class="step">Step 1 · The recommendation</div>
+<h2>Put the €6M in the US and hold US prices.</h2>
+<p class="lede2">Before anyone reacts, SEA with the pay plan realigned is worth {eur(lead0)} more ({eur(a['v0'])} against
+{eur(r['v0'])}). Once customers, rivals, the distributor and the sales team react at their measured odds, the US plan is the
+best of the four in {pct(r['best_share'])} of worlds and falls 25% short in only {pct(r['short_share'])}.</p>
+<div class="chartwrap"><table>{head}{table_rows(sim, d['sim']['ranked'])}</table></div>
+<p class="note">It doesn't rest on a tariff deal: without one, the US plan is still worth {eur(r['ev_no_deal'])} against
+{eur(a['ev_no_deal'])}. A deal widens the gap.</p></div></div>
+<div class="band alt"><div class="inner"><div class="step">Step 2 · Grant the friendly assumption</div>
+<h2>Every way the US plan breaks runs through Harbor Ridge.</h2>
+<p class="lede2">The smallest sets of reactions that make the US plan fall 25% short:</p><ul class="sets">{sets(d['sets'])}</ul>
+<p class="lede2" style="margin-top:18px">All {d['via_partner']} of {d['n_sets']} involve the distributor. Grant that Harbor Ridge
+cooperates, and no combination of up to three reactions breaks the plan. Its robustness is borrowed from one partner, so the
+question becomes what keeps Harbor Ridge on side.</p></div></div>
+<div class="band"><div class="inner"><div class="step">Step 3 · The cheapest response that protects it</div>
+<h2>Keeping Harbor Ridge on side means holding US prices, and that has a price.</h2>
+<p class="lede2">In the live Qwen runs, Harbor Ridge resisted in {pct(res['us_budget:no_surcharge'])} of worlds when Vireon put the
+budget in the US and held prices, and in {pct(res['us_budget:surcharge'])} when it surcharged. Holding gives up
+{eur(full['v0'] - hold['v0'])} of surcharge revenue if nobody reacts ({eur(tgt['v0'] - hold['v0'])} against the targeted
+surcharge). Across the sampled worlds it is worth {eur(hold['ev'] - full['ev'])} more than a full surcharge, and falls short in
+{pct(hold['short_share'])} of worlds instead of {pct(full['short_share'])}.</p>
+<div class="grid2"><div class="chartwrap"><table><tr><th>Tariff response, €6M in the US</th><th>If nobody reacts</th>
+<th>Expected</th><th>Falls short in</th></tr>{price_rows}</table></div>
+{card("Hold US list prices through the tariff, and tell Harbor Ridge before the first order ships.",
+      esc(tariff_pt.get('owner', 'Jonas Lehto + Mikko Saar')),
+      f"{esc(tariff_pt.get('date', '2026-11-30'))}, when the first order ships to a customer that asked for price protection",
+      f"Up to {eur(full['v0'] - hold['v0'])} of surcharge revenue, if nobody reacts",
+      "Harbor Ridge's stance and any rival line it signs; Tallgrass list prices")}</div></div></div>
+<div class="band alt"><div class="inner"><div class="step">Step 3, continued · The interaction nobody planned for</div>
+<h2>If you still choose Southeast Asia, the cautious hedge is what breaks it.</h2>
+<p class="lede2">Holding €{d['reserve_m']:g}M back for the US in case tariffs end looks prudent. In the model it costs
+{eur(d['hedge_cost_no_deal'])} if tariffs stay, {'loses' if d['reserve_worth'] < 0 else 'gains'} {eur(abs(d['reserve_worth']))}
+on expectation even counting the upside, and lets two common reactions break the realigned SEA plan instead of three:</p>
+<ul class="sets">{sets(d['trap_with'])}</ul>
+<p class="lede2" style="margin-top:18px">Neither reaction breaks it alone. We didn't write this scenario: the AI CEO chose this
+hedge in {hres[0]} of {hres[1]} live Haiku worlds, and the realigned plan then fell short in {hshort[0]} of {hshort[1]}. That's
+why realigning didn't help on Haiku.</p>
+{card("Commit the full €6M to Southeast Asia, and realign the 2027 pay plan before it is signed.",
+      esc(realign_pt.get('owner', 'Elina Kallio + the sales director')),
+      "December 2026, before the pay plan is signed (the day isn't in the data)",
+      f"Realigning has no cost in the data. It pays as long as it costs less than {eur(d['realign_worth'])}, its expected "
+      f"gain over the drafted plan. Dropping the reserve costs nothing if tariffs stay.",
+      "SEA hiring against plan; the regional rival's prices and its service centre")}</div></div>
+<div class="band" id="challenge"><div class="inner"><div class="step">Step 4 · Your turn</div>
+<h2>Dispute the weakest assumption.</h2>
+<p class="lede2">How far each assumption would have to move for the recommendation to flip. The two share-gain rates are the
+weakest numbers in the model, because we invented them. The recommendation flips if the US rate is
+{us_off:.0%} lower than ours or the SEA rate {sea_off:.0%} higher.</p>
+<div class="grid">{tip_cards}</div>
+<p class="lede2" style="margin-top:28px">Change any of them, or switch the AI CEO's behaviour, and the same worlds are re-run.</p>
+{form}{result}</div></div>
+<div class="band alt"><div class="inner"><div class="step">What if your AI is wrong?</div>
+<h2>Which conclusions hold on both AI models.</h2>
+<p class="lede2">We ran the rehearsal on two model families: Qwen (800 worlds on CSC's Roihu supercomputer) and Claude Haiku
+(150 worlds on the current engine). A conclusion worth acting on should hold on both.</p>
+<div class="chartwrap"><table><tr><th>Conclusion</th><th>Qwen</th><th>Haiku</th><th>Holds on</th></tr>{mrows}</table></div>
+<p class="note">So: prefer the US and hold prices. If you choose SEA, realign the pay plan and commit the full budget. Whether
+realigning alone rescues SEA depends on which model plays the CEO.</p></div></div>"""
+    return page("Stress-test the decision", "", hero)
 
 
 def companies_page() -> bytes:
@@ -651,7 +803,7 @@ def _story(story, drop: float, base: float, tl: str, chips: str) -> str:
 both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
 <p class="lede small">AI plays the people. Code computes every euro, hour and date from the 31 case files, and 98% of the
 numbers the AI actors cite match the data.</p>
-<div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/memo">Take the decision memo into the meeting</a>
+<div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/stress">Stress-test the decision</a><a href="/memo">Take the decision memo into the meeting</a>
 <a href="/watch">See what's firing today</a></div>
 {story.key_numbers(W, drop, base)}</div>
 <div class="band"><div class="inner"><h2>The AI found a problem nobody told it about: the proposal's own pay plan.</h2>
@@ -837,6 +989,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
+            elif u.path == "/stress":
+                self._send(200, stress_page(q))
             elif u.path == "/companies":
                 self._send(200, companies_page())
             elif u.path.startswith("/c/"):

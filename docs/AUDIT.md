@@ -10,6 +10,8 @@ Astra scored the build 8.5/10 and found two bugs that could distort a recommenda
 
 Astra also asked us to show the range of effort assumptions the pay-plan finding holds over. `breakplan.effort_range` computes it: the pay plan is the single biggest risk while SEA effort falls below 74%, and breaks the drafted plan on its own below 61%. The AI runs measured about 33%. The range is on the home page under the headline number.
 
+Astra's follow-up asked for one decision demonstrated end to end, and for an answer to "what if your AI is wrong?". Both are built at `/stress` (`rehearsal/stress.py`, `stress_test` in the tests). The search didn't confirm Astra's illustrative story (SEA realigned is not the recommendation once reactions count), so the page follows what the model found. Every way the US plan breaks runs through Harbor Ridge. Holding prices keeps it on side at a stated price. The €1M US reserve is what makes the SEA alternative fragile.
+
 ## Fixed in this audit
 
 | Hole | Found by | Fix |
