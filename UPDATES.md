@@ -1,6 +1,13 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov, ~03:30**.
+For Frank. Newest first. Last updated **Sun 29 Nov, ~04:00**.
+
+### Sun 04:00: demo preset for chapter 03, `/game/?demo`
+
+**Use https://rehearse-styles.vercel.app/game/?demo in the second tab.** It opens straight on "pick a move" (Make the call), at 4× speed with auto rounds on, so there's no setup before handing over the laptop.
+- **Rounds are condensed.** The board reacts at once, one "at a glance" panel lists every actor's move, and only the key voices speak in full: the AI CEO's reasoning, and the sales director in rounds 2 and 3, where the pay-plan quote lands.
+- **Timing:** about 22 s from the move to the round-2 call, and about 16 s from the call to the result. That leaves time inside 1:30 for picking, deciding and reading the end screen.
+- The plain URL without `?demo` keeps the full-length version. You may want to update the URL in `DEMO_SCRIPT.md` and `storypage.GAME_URL`. That's your call; both work.
 
 ### Sun 03:30: the game, everything you need for the demo
 

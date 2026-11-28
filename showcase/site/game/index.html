@@ -571,7 +571,7 @@ const HAIKU = {'us:hold': [1, 30], 'sea:hold': [19, 30], 'sea_aligned:hold': [21
 const store = JSON.parse(localStorage.getItem('rehearse-board') || '{"score":0,"played":{},"revealed":false}');
 const save = () => localStorage.setItem('rehearse-board', JSON.stringify(store));
 let MODE = 'play', sel = {b: null, t: null}, cur = null, guess = 25, playing = false, auto = false, nextRes = null, lastWorld = {}, flown = false, BR = null;
-const branchCache = {};
+const branchCache = {}, DEMO = new URLSearchParams(location.search).has('demo');  // ?demo: the 90-second version for a judge
 const APP = 'https://rehearse-ochre.vercel.app';
 function prettyResp(s) { if (!s) return s; const m = s.match(/^Switch tariff response to '(\w+)'/); if (m) return 'Switch to: ' + (TL[m[1]] || m[1]);
   return s.replace('Realign the 2027 incentive plan with the spearhead market', 'Realign the 2027 pay plan with the spearhead market').replace('Re-split the spearhead budget', 'Re-split the budget')
@@ -600,7 +600,7 @@ $('modeWatch').onclick = () => { setMode('watch'); show('ovChoose'); flyIn(); };
 $('chooseBtn').onclick = () => startMove(sel.b + ':' + sel.t);
 $('pRange').oninput = e => { guess = +e.target.value; $('pVal').textContent = guess; };
 $('predictBtn').onclick = () => { show(null, false); playWatch(); };
-$('newBtn').onclick = () => { if (!playing) show('ovIntro'); };
+$('newBtn').onclick = () => { if (!playing) show(DEMO ? 'ovChoose' : 'ovIntro'); };
 $('revealBtn').onclick = () => { store.revealed = true; save(); openCompare(); }; $('cmpClose').onclick = () => show(null, false);
 $('speedBtn').onclick = () => { SPEED = SPEED === 1 ? 2 : SPEED === 2 ? 4 : 1; $('speedBtn').textContent = `Speed ${SPEED}×`; };
 $('autoBtn').onclick = () => { auto = !auto; $('autoBtn').textContent = 'Auto rounds: ' + (auto ? 'on' : 'off'); if (auto && nextRes) { const r = nextRes; nextRes = null; r(); } };
@@ -635,10 +635,23 @@ async function speak(id, rep, r, rl) {
     list: r ? '' : '<div><span>The AI regulator behaves differently in two models (Qwen acted almost always, Haiku almost never), so its effect is switched off here.</span></div>'}); return; }
   await say({kind: A.side, who: A.name, role: A.role, round: rl, act: rep[0], mood: rep[1], quote: rep[2]});
 }
-async function playActors(R_, r, rl, seen) {
+async function quickRound(R_, r, rl, keys) {
+  focus(null);
+  const named = ['harbor_ridge', 'tallgrass', 'sea_rival', 'sea_regulator', 'sales_director', 'sea_team', 'brno'].filter(id => R_.replies[id] && pieces[id]);
+  const cust = Object.keys(R_.replies).filter(k => k.startsWith('customer:') && pieces[k]);
+  [...named.slice(0, 2), ...cust, ...named.slice(2)].forEach((id, i) => setTimeout(() => react(id, R_.replies[id], r), RM ? 0 : i * 70 / SPEED));
+  const tally = {g: 0, a: 0, r: 0, n: 0}; cust.forEach(k => tally[R_.replies[k][1]]++);
+  const line = (name, lab, mood) => `<div class="${mood}"><b>${esc(name)}</b><span>${esc(lab)}</span></div>`;
+  const list = named.map(id => line(ACT[id].name, R_.replies[id][0], R_.replies[id][1])).join('')
+    + line('US customers', `${tally.g} accept · ${tally.a} push back · ${tally.r} cancel`, tally.r ? 'r' : tally.a ? 'a' : 'g');
+  await say({kind: 'code', who: 'Everyone reacts', role: '18 AI actors, each in its own role', round: rl, act: `Round ${r + 1} at a glance`, mood: 'n', list, ms: 12000});
+  for (const id of keys) if (R_.replies[id]) await speak(id, R_.replies[id], r, rl);
+}
+async function playActors(R_, r, rl, seen, quick = null) {
   const fresh = R_.rev.filter(x => !seen.includes(x));
   for (let i = 0; i < fresh.length; i++) { const [t, b] = D.surprises[fresh[i]] || [fresh[i], ''];
     dropCard(fresh[i], i); await say({kind: 'event', who: 'Surprise', role: 'Something nobody planned for', round: rl, act: t, mood: 'r', listCls: 'chain', list: `<div><span>${esc(b)}</span></div>`, ms: readMs(t, b) + 600}); }
+  if (quick) { await quickRound(R_, r, rl, quick); return R_.rev.slice(); }
   for (const id of ['harbor_ridge', 'tallgrass']) if (R_.replies[id]) await speak(id, R_.replies[id], r, rl);
   const cust = Object.keys(R_.replies).filter(k => k.startsWith('customer:') && pieces[k]); focus(null);
   cust.forEach((id, i) => setTimeout(() => react(id, R_.replies[id], r), RM ? 0 : i * 110 / SPEED));
@@ -673,10 +686,10 @@ async function playBranch(B, rewind = false) {
   if (!rewind) {
     trHead('Your move'); await say({kind: 'code', who: 'Your move', role: NAME(cur), act: `If nobody reacts, this plan is worth ${eur(B.v0)}.`, mood: 'n', listCls: 'chain',
       list: `<div><span>It falls 25% short below ${eur(B.floor)}. The AI CEO plays round 1. Round 2 is your call.</span></div>`, ms: 4600});
-    await roundStart(0, r1.date); seen = await playActors(r1, 0, rl(0), seen);
+    await roundStart(0, r1.date); seen = await playActors(r1, 0, rl(0), seen, DEMO ? [] : null);
     await ceoTurn({act: prettyResp(r1.resp), quote: r1.why, r: 0, rl: rl(0), role: 'Plays round 1 for you'});
     await numbers(rl(0), r1.value, prev, r1.chain, r1.late, r1.lost); prev = r1.value; await between();
-    await roundStart(1, r2.date, true); seen = await playActors(r2, 1, rl(1), seen);
+    await roundStart(1, r2.date, true); seen = await playActors(r2, 1, rl(1), seen, DEMO ? ['sales_director'] : null);
   } else {
     for (const [r, R_] of [[0, r1], [1, r2]]) for (const [id, rep] of Object.entries(R_.replies)) if (pieces[id]) { setMood(id, rep[1]); pieces[id].hist[r] = rep; }
     pieces.ceo.hist[0] = [prettyResp(r1.resp), 'g', r1.why]; $('rd0').className = 'rd done'; $('rd1').className = 'rd you'; season(1); seen = r2.rev.slice(); prev = r1.value;
@@ -686,7 +699,7 @@ async function playBranch(B, rewind = false) {
   const c = await decide(B, now);
   await ceoTurn({act: c.pretty, r: 1, rl: rl(1), you: true});
   await numbers(rl(1), c.after, prev, r2.chain, r2.late, r2.lost); prev = c.after; await between();
-  const r3 = c.r3; await roundStart(2, r3.date); seen = await playActors(r3, 2, rl(2), seen);
+  const r3 = c.r3; await roundStart(2, r3.date); seen = await playActors(r3, 2, rl(2), seen, DEMO ? ['sales_director'] : null);
   await ceoTurn({act: prettyResp(r3.resp), quote: r3.why, r: 2, rl: rl(2), role: 'Takes the chair again for round 3'});
   await numbers(rl(2), r3.value, prev, r3.chain, r3.late, r3.lost);
   $('rd2').className = 'rd done'; focus(null); await sleep(800); playing = false; resultBranch(B, c);
@@ -835,6 +848,8 @@ renderer.setAnimationLoop(() => {
   pick(); controls.update(); composer.render(); css.render(scene, camera);
 });
 setMode('play');
+if (DEMO) { SPEED = 4; auto = true; $('speedBtn').textContent = 'Speed 4×'; $('autoBtn').textContent = 'Auto rounds: on';
+  $('chooseEyb').textContent = "You are Vireon's CEO · pick a move · in round 2 you make the call"; show('ovChoose'); flyIn(); }
 document.fonts.ready.then(async () => {
   const bt = boardTexture(); renderer.initTexture(bt); boardTop.material.map = bt; boardTop.material.color.set(0xffffff); boardTop.material.needsUpdate = true;
   for (const id of Object.keys(D.surprises)) renderer.initTexture(cardTex(id));

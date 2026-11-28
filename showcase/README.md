@@ -9,6 +9,10 @@ Everything here is static HTML built from the engine's own outputs. No LLM calls
 **Two modes (Sun 29 Nov):**
 - **Make the call** is the default: Frank's recorded Claude Haiku branches, all 20 moves including US final assembly. The AI CEO plays round 1; round 2 is the player's call; round 3 is the recorded branch for that call. The end screen charts every call: where it ended, what it looked like before anyone reacted, and the floor. You can rewind to round 2 and try another call. Data comes from `src/export_branches.py`, one compact file per move in `site/game/branches/`, about 30 KB each.
 - **Beat the odds** is the 800 Qwen worlds with the guess, as before.
+- **Demo preset: `/game/?demo`** for the judge's 1:30 slot.
+  - It opens straight on "pick a move" (Make the call), at 4× speed with auto rounds on.
+  - Rounds are condensed: the board reacts at once and one "at a glance" panel lists every actor's move. Only the key voices speak in full: the AI CEO's reasoning and the sales director in rounds 2 and 3.
+  - Measured: about 22 s from the move to the round-2 call, and about 16 s from the call to the result.
 
 **3D:**
 - A miniature diorama: figurines for people, buildings for organisations, one model per customer sector. The regulator is a see-through hologram while its effect is switched off.
