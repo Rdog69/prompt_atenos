@@ -1,6 +1,13 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~14:05**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~14:22**.
+
+### 14:22: Run 1 finished
+- **Run 1: done.** 200/200 worlds (4 plans × 50), 0 failures, 73 min on 1 GPU.
+- **Run 2:** 431/600 worlds after 28 min on 4 GPUs, 0 errors. Due ~14:35.
+- Next: measure all 800 worlds, rerun break-the-plan on all 16 plans, update section 4.
+
+---
 
 ## TL;DR
 - **New on this branch:** `rehearsal/breakplan.py` (distance to failure) and `rehearsal/measured.py` (event probabilities measured from live rehearsals). No file overlaps with yours, so merge `abderahim` into `frank/rehearsal-engine` and both run on your engine.
