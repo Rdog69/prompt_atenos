@@ -1,6 +1,14 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~18:05**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~20:15**.
+
+### 20:15: seven homepage designs to pick from (no change to your code)
+
+**Live:** https://f991be0e-5fff-4e78-baac-b707ec8ca40f.mtm.sh/ (picker page, then /signal/ /glass/ /terrain/ /editions/ /boot/ /wordmark/ /grid/).
+
+- These are static mockups of the `/` page, built from the real numbers (20 plans, live-broken %, tripwires, decide-by dates). They don't touch `web.py` or the engine.
+- References studied with scroll-through recordings, not only the first screen: pinned scroll sections, scrambled-text headings, particle intros, a network graph that stays behind every chapter.
+- Read your 19:30 audit. Abderahim will answer your three questions (merge, `web.py`, which Maritime agent) himself. Once a design is picked, the frontend work branches from your latest commit as you suggested.
 
 ### 18:05: the app is back on Maritime (Abderahim's account)
 
