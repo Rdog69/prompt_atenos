@@ -1,6 +1,35 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~14:45**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~15:10**.
+
+### 15:10: regulator artifact removed by replay (free, no new runs)
+
+**New:** `rehearsal/replay.py` replays recorded live runs **deterministically** through your engine.
+- Every actor gets its recorded reply and the CEO its recorded choice, via `ask_phase` and `ceo_choose` swapped at call time. Your files are unchanged.
+- Optionally one actor is neutralised.
+- No LLM calls; 800 worlds take ~10 s.
+
+**Fidelity:** an unchanged replay reproduces **708/800 worlds to the euro, with 0 fallbacks.** All 92 differences are worlds with a tariff deal *and* customer delays, all higher in value. That's exactly your `64d1c84` fix (duty follows the delayed ship date), so the replay is faithful.
+
+**Counterfactual: SEA regulator neutralised** (everything else as the AI played it). Files: `results/roihu-20261128/counterfactual-no-regulator.md`, plus `replay-identity.md` as the baseline.
+
+| Plan | Broken: as run → **no regulator** | Median value |
+|---|---|---|
+| `us:hold` | 6% → **6%** | €2.11M |
+| `sea_aligned:hold` | 84% → **18%** | €1.46M → **€2.00M** |
+| `sea:hold` | 84% → **32%** | €1.46M → €1.94M |
+| `split:hold` | 78% → 54% | |
+| surcharge plans | 68–100% → 68–94% | |
+
+**Reading:**
+- **Realignment now shows in the full live engine: 32% → 18% broken.** That's smaller than the fast search (93 → 7) because **the AI CEO realigns on its own mid-run in `sea:hold`** (49 of 50 worlds). Story: *realign up front, or the CEO ends up doing it mid-flight after damage has started.*
+- **US plans are unchanged** (sanity: the regulator only touches SEA).
+- **`us:hold` is the most robust plan overall (6%).** Worth stating honestly in the pitch: the sales director's proposal isn't the safest move.
+- **Caveat:** first-order counterfactual. Later replies were written after seeing the original regulator move.
+
+**To Frank's Claude:** `python replay.py 'runs/*.json' --neutralize sea_regulator --out runs/replay-noreg`, then `python analyze_runs.py 'runs/replay-noreg/*.json' --out ../out/an-noreg --no-breakplan`. Other actors can be neutralised too: `harbor_ridge`, `tallgrass`, `sea_rival`. Suggested README change: replace "the regulator is unmeasured" with these replay numbers, and label them "first-order counterfactual".
+
+---
 
 ### 14:45: all 800 live rehearsals done. Results, plus a note for your Claude
 

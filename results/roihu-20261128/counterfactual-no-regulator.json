@@ -1,0 +1,1159 @@
+{
+ "worlds": 800,
+ "events": [
+  {
+   "event": "cancel",
+   "condition": "no_protection",
+   "p": 0.08976190476190476,
+   "hits": 377,
+   "worlds": 4200,
+   "ci95": [
+    0.08148781508090408,
+    0.09878577086962273
+   ],
+   "half_a": 0.08761904761904762,
+   "half_b": 0.0919047619047619,
+   "half_diff": 0.004285714285714282,
+   "severity_median": null
+  },
+  {
+   "event": "cancel",
+   "condition": "protection",
+   "p": 0.10625,
+   "hits": 170,
+   "worlds": 1600,
+   "ci95": [
+    0.09208205441310328,
+    0.1223042041800146
+   ],
+   "half_a": 0.10375,
+   "half_b": 0.10875,
+   "half_diff": 0.0050000000000000044,
+   "severity_median": null
+  },
+  {
+   "event": "harbor:resist",
+   "condition": "no_us_budget",
+   "p": 0.7725,
+   "hits": 309,
+   "worlds": 400,
+   "ci95": [
+    0.7289382239883379,
+    0.8108773868848361
+   ],
+   "half_a": 0.79,
+   "half_b": 0.755,
+   "half_diff": 0.03500000000000003,
+   "severity_median": null
+  },
+  {
+   "event": "harbor:resist",
+   "condition": "us_budget",
+   "p": 0.3475,
+   "hits": 139,
+   "worlds": 400,
+   "ci95": [
+    0.30248524680204364,
+    0.3954161085808589
+   ],
+   "half_a": 0.35,
+   "half_b": 0.345,
+   "half_diff": 0.0050000000000000044,
+   "severity_median": null
+  },
+  {
+   "event": "sales:sea_effort_cut",
+   "condition": "aligned",
+   "p": 0.0,
+   "hits": 0,
+   "worlds": 355,
+   "ci95": [
+    0.0,
+    0.010705559221673296
+   ],
+   "half_a": 0.0,
+   "half_b": 0.0,
+   "half_diff": 0.0,
+   "severity_median": null
+  },
+  {
+   "event": "sales:sea_effort_cut",
+   "condition": "misaligned",
+   "p": 0.89,
+   "hits": 356,
+   "worlds": 400,
+   "ci95": [
+    0.8555483868341889,
+    0.9170317534980603
+   ],
+   "half_a": 0.9,
+   "half_b": 0.88,
+   "half_diff": 0.020000000000000018,
+   "severity_median": 0.2
+  },
+  {
+   "event": "sea_regulator:local_content",
+   "condition": "sea_budget",
+   "p": 0.0,
+   "hits": 0,
+   "worlds": 600,
+   "ci95": [
+    0.0,
+    0.006361933328210577
+   ],
+   "half_a": 0.0,
+   "half_b": 0.0,
+   "half_diff": 0.0,
+   "severity_median": null
+  },
+  {
+   "event": "sea_rival:price_cut",
+   "condition": "sea_budget",
+   "p": 0.45,
+   "hits": 270,
+   "worlds": 600,
+   "ci95": [
+    0.4106358628051308,
+    0.4900003305276904
+   ],
+   "half_a": 0.43333333333333335,
+   "half_b": 0.4666666666666667,
+   "half_diff": 0.033333333333333326,
+   "severity_median": null
+  },
+  {
+   "event": "sea_rival:service_push",
+   "condition": "sea_budget",
+   "p": 0.6366666666666667,
+   "hits": 382,
+   "worlds": 600,
+   "ci95": [
+    0.5974251745713952,
+    0.674169230318894
+   ],
+   "half_a": 0.6066666666666667,
+   "half_b": 0.6666666666666666,
+   "half_diff": 0.05999999999999994,
+   "severity_median": null
+  },
+  {
+   "event": "sea_team:hires_fail",
+   "condition": "aligned",
+   "p": 0.29859154929577464,
+   "hits": 106,
+   "worlds": 355,
+   "ci95": [
+    0.2533476966252587,
+    0.3481477821598098
+   ],
+   "half_a": 0.30994152046783624,
+   "half_b": 0.28804347826086957,
+   "half_diff": 0.021898042206966672,
+   "severity_median": 0.6
+  },
+  {
+   "event": "sea_team:hires_fail",
+   "condition": "misaligned",
+   "p": 0.9325,
+   "hits": 373,
+   "worlds": 400,
+   "ci95": [
+    0.9035727207806045,
+    0.9531988451006718
+   ],
+   "half_a": 0.935,
+   "half_b": 0.93,
+   "half_diff": 0.0050000000000000044,
+   "severity_median": 0.3
+  },
+  {
+   "event": "service",
+   "condition": "no_protection",
+   "p": 0.10285714285714286,
+   "hits": 432,
+   "worlds": 4200,
+   "ci95": [
+    0.09402997274352999,
+    0.11241015573324233
+   ],
+   "half_a": 0.10380952380952381,
+   "half_b": 0.1019047619047619,
+   "half_diff": 0.001904761904761909,
+   "severity_median": null
+  },
+  {
+   "event": "service",
+   "condition": "protection",
+   "p": 0.2675,
+   "hits": 428,
+   "worlds": 1600,
+   "ci95": [
+    0.24638561935601028,
+    0.28972817143230695
+   ],
+   "half_a": 0.2475,
+   "half_b": 0.2875,
+   "half_diff": 0.03999999999999998,
+   "severity_median": null
+  },
+  {
+   "event": "tallgrass:price_cut",
+   "condition": "no_surcharge",
+   "p": 0.15,
+   "hits": 30,
+   "worlds": 200,
+   "ci95": [
+    0.107135265876273,
+    0.20605693826655166
+   ],
+   "half_a": 0.15,
+   "half_b": 0.15,
+   "half_diff": 0.0,
+   "severity_median": null
+  },
+  {
+   "event": "tallgrass:price_cut",
+   "condition": "surcharged",
+   "p": 0.26666666666666666,
+   "hits": 160,
+   "worlds": 600,
+   "ci95": [
+    0.23284793093030254,
+    0.3034543046228625
+   ],
+   "half_a": 0.29333333333333333,
+   "half_b": 0.24,
+   "half_diff": 0.053333333333333344,
+   "severity_median": null
+  },
+  {
+   "event": "tallgrass:service_push",
+   "condition": "no_surcharge",
+   "p": 0.695,
+   "hits": 139,
+   "worlds": 200,
+   "ci95": [
+    0.6280132012185453,
+    0.7546368564733095
+   ],
+   "half_a": 0.69,
+   "half_b": 0.7,
+   "half_diff": 0.010000000000000009,
+   "severity_median": null
+  },
+  {
+   "event": "tallgrass:service_push",
+   "condition": "surcharged",
+   "p": 0.9783333333333334,
+   "hits": 587,
+   "worlds": 600,
+   "ci95": [
+    0.9632853794080659,
+    0.9872950377079462
+   ],
+   "half_a": 0.98,
+   "half_b": 0.9766666666666667,
+   "half_diff": 0.0033333333333332993,
+   "severity_median": null
+  }
+ ],
+ "plans": [
+  {
+   "plan": "sea:hold",
+   "worlds": 50,
+   "no_reaction_value": 2361994.9280000003,
+   "final_mean": 1913067.0020971668,
+   "p10": 1511347.06172375,
+   "p50": 1935816.5266588263,
+   "p90": 2342880.481298855,
+   "live_broken": 0.32,
+   "live_broken_ci95": [
+    0.20758044093999403,
+    0.45810557136276076
+   ],
+   "lost_accounts_mean": 0.24,
+   "ceo_responses": [
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     49
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     25
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     25
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     8
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.9
+    ],
+    [
+     "# US orders now ship late (worst Hollinwick Poultry Processing, +#d)",
+     0.88
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.8
+    ],
+    [
+     "SEA rival: service_push",
+     0.78
+    ]
+   ],
+   "grounding": 0.9868271263620101
+  },
+  {
+   "plan": "sea:share",
+   "worlds": 50,
+   "no_reaction_value": 2671994.9280000003,
+   "final_mean": 1718474.9258553928,
+   "p10": 1049352.209458,
+   "p50": 1756011.6463750002,
+   "p90": 2283063.9450000008,
+   "live_broken": 0.68,
+   "live_broken_ci95": [
+    0.5418944286372394,
+    0.792419559060006
+   ],
+   "lost_accounts_mean": 1.24,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     48
+    ],
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     43
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     16
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     11
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     1.0
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.86
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.84
+    ]
+   ],
+   "grounding": 0.9877597412059569
+  },
+  {
+   "plan": "sea:surcharge",
+   "worlds": 50,
+   "no_reaction_value": 2981994.9280000003,
+   "final_mean": 1269480.5772044472,
+   "p10": 447545.69971650006,
+   "p50": 1366660.7766840914,
+   "p90": 2049919.8521065,
+   "live_broken": 0.94,
+   "live_broken_ci95": [
+    0.8378265662912299,
+    0.9793854036353695
+   ],
+   "lost_accounts_mean": 3.44,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     35
+    ],
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     33
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     20
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     15
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.96
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.92
+    ],
+    [
+     "SEA rival: service_push",
+     0.8
+    ]
+   ],
+   "grounding": 0.9880609152066238
+  },
+  {
+   "plan": "sea:targeted",
+   "worlds": 50,
+   "no_reaction_value": 2756894.9280000003,
+   "final_mean": 1664182.2772781341,
+   "p10": 1069680.14524125,
+   "p50": 1757570.1779375002,
+   "p90": 2268650.022852414,
+   "live_broken": 0.78,
+   "live_broken_ci95": [
+    0.6475818431054045,
+    0.8724621377569771
+   ],
+   "lost_accounts_mean": 1.92,
+   "ceo_responses": [
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     49
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     29
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 7 accounts",
+     26
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     8
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.98
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.94
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.82
+    ]
+   ],
+   "grounding": 0.9896899254739931
+  },
+  {
+   "plan": "sea_aligned:hold",
+   "worlds": 50,
+   "no_reaction_value": 2361994.9280000003,
+   "final_mean": 2008765.7753049275,
+   "p10": 1677855.8475125,
+   "p50": 2000367.3808812501,
+   "p90": 2302538.5871,
+   "live_broken": 0.18,
+   "live_broken_ci95": [
+    0.0977008273245379,
+    0.3079631945470261
+   ],
+   "lost_accounts_mean": 0.3,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     30
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     18
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 1 accounts",
+     8
+    ],
+    [
+     "Accept Harbor Ridge: waive 75% of the surcharge for 4 accounts",
+     3
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "# US orders now ship late (worst Hollinwick Poultry Processing, +#d)",
+     0.9
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.84
+    ],
+    [
+     "SEA rival: service_push",
+     0.82
+    ],
+    [
+     "Tallgrass: service_push",
+     0.72
+    ]
+   ],
+   "grounding": 0.9880618832988184
+  },
+  {
+   "plan": "sea_aligned:share",
+   "worlds": 50,
+   "no_reaction_value": 2671994.9280000003,
+   "final_mean": 1897224.9041380882,
+   "p10": 1460785.1829305,
+   "p50": 1891705.4073125003,
+   "p90": 2354846.97286306,
+   "live_broken": 0.64,
+   "live_broken_ci95": [
+    0.5014076201030195,
+    0.7586143703281711
+   ],
+   "lost_accounts_mean": 1.18,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     56
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     16
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     16
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     15
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     0.98
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.92
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.78
+    ],
+    [
+     "SEA rival: service_push",
+     0.74
+    ]
+   ],
+   "grounding": 0.9887471867966992
+  },
+  {
+   "plan": "sea_aligned:surcharge",
+   "worlds": 50,
+   "no_reaction_value": 2981994.9280000003,
+   "final_mean": 1493036.2107293562,
+   "p10": 896596.9496125001,
+   "p50": 1568281.4021875004,
+   "p90": 2109726.2955427854,
+   "live_broken": 0.94,
+   "live_broken_ci95": [
+    0.8378265662912299,
+    0.9793854036353695
+   ],
+   "lost_accounts_mean": 3.5,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     32
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     27
+    ],
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     20
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     16
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.96
+    ],
+    [
+     "SEA rival: service_push",
+     0.84
+    ],
+    [
+     "Rushholt Produce Packers drops service contract",
+     0.74
+    ]
+   ],
+   "grounding": 0.9865509276506966
+  },
+  {
+   "plan": "sea_aligned:targeted",
+   "worlds": 50,
+   "no_reaction_value": 2756894.9280000003,
+   "final_mean": 1764163.1183923895,
+   "p10": 1021391.6905875,
+   "p50": 1846746.144110809,
+   "p90": 2293924.0272256657,
+   "live_broken": 0.74,
+   "live_broken_ci95": [
+    0.6044657801100008,
+    0.8412862034863262
+   ],
+   "lost_accounts_mean": 1.78,
+   "ceo_responses": [
+    [
+     "Hold \u20ac1M of the budget as a US option (deploy only if tariffs end)",
+     29
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 7 accounts",
+     27
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 6 accounts",
+     7
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     6
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     0.96
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.92
+    ],
+    [
+     "SEA rival: service_push",
+     0.82
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.74
+    ]
+   ],
+   "grounding": 0.9914374273537389
+  },
+  {
+   "plan": "split:hold",
+   "worlds": 50,
+   "no_reaction_value": 2346941.8880000003,
+   "final_mean": 1868741.2376925386,
+   "p10": 1482111.9351782002,
+   "p50": 1751701.7256200002,
+   "p90": 2682864.2188422712,
+   "live_broken": 0.54,
+   "live_broken_ci95": [
+    0.40398634328388083,
+    0.6703056539821737
+   ],
+   "lost_accounts_mean": 0.26,
+   "ceo_responses": [
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     50
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     25
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     9
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 1 accounts",
+     4
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.96
+    ],
+    [
+     "# US orders now ship late (worst Hollinwick Poultry Processing, +#d)",
+     0.94
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.8
+    ],
+    [
+     "Tallgrass: service_push",
+     0.64
+    ]
+   ],
+   "grounding": 0.9856128835292322
+  },
+  {
+   "plan": "split:share",
+   "worlds": 50,
+   "no_reaction_value": 2656941.8880000003,
+   "final_mean": 1846403.4730623781,
+   "p10": 1336121.9942095003,
+   "p50": 1709946.747826,
+   "p90": 2592437.7454564963,
+   "live_broken": 0.74,
+   "live_broken_ci95": [
+    0.6044657801100008,
+    0.8412862034863262
+   ],
+   "lost_accounts_mean": 0.7,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     44
+    ],
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     40
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     15
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     12
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.98
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.98
+    ],
+    [
+     "Tallgrass: service_push",
+     0.94
+    ],
+    [
+     "Brno capacity falls to # h/wk",
+     0.78
+    ]
+   ],
+   "grounding": 0.9872364511107966
+  },
+  {
+   "plan": "split:surcharge",
+   "worlds": 50,
+   "no_reaction_value": 2966941.8880000003,
+   "final_mean": 1529657.4201286926,
+   "p10": 965104.6738880001,
+   "p50": 1480009.0347775002,
+   "p90": 2017173.6952290002,
+   "live_broken": 0.92,
+   "live_broken_ci95": [
+    0.8116149745493629,
+    0.9684509967442093
+   ],
+   "lost_accounts_mean": 2.38,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     50
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     30
+    ],
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     20
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     12
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     1.0
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.94
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.7
+    ]
+   ],
+   "grounding": 0.9806134259259259
+  },
+  {
+   "plan": "split:targeted",
+   "worlds": 50,
+   "no_reaction_value": 2741841.8880000003,
+   "final_mean": 1869059.692547142,
+   "p10": 1342245.067122,
+   "p50": 1831637.751811125,
+   "p90": 2393269.9712449615,
+   "live_broken": 0.74,
+   "live_broken_ci95": [
+    0.6044657801100008,
+    0.8412862034863262
+   ],
+   "lost_accounts_mean": 0.56,
+   "ceo_responses": [
+    [
+     "Realign the 2027 incentive plan with the spearhead market",
+     44
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 7 accounts",
+     29
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     11
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 1 accounts",
+     8
+    ]
+   ],
+   "top_events": [
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "sales director cuts SEA effort to #%",
+     0.94
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.94
+    ],
+    [
+     "Brno capacity falls to # h/wk",
+     0.76
+    ]
+   ],
+   "grounding": 0.9868064952638701
+  },
+  {
+   "plan": "us:hold",
+   "worlds": 50,
+   "no_reaction_value": 2331888.848,
+   "final_mean": 2621137.801391638,
+   "p10": 1819285.9208648,
+   "p50": 2111096.5208,
+   "p90": 5238753.11369194,
+   "live_broken": 0.06,
+   "live_broken_ci95": [
+    0.020614596364630478,
+    0.16217343370877002
+   ],
+   "lost_accounts_mean": 0.16,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     13
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     5
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 1 accounts",
+     2
+    ],
+    [
+     "Accept Harbor Ridge and buy 34 h/wk Brno overtime",
+     1
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "# US orders now ship late (worst Hollinwick Poultry Processing, +#d)",
+     0.92
+    ],
+    [
+     "Brno capacity falls to # h/wk",
+     0.82
+    ],
+    [
+     "Tallgrass: service_push",
+     0.74
+    ]
+   ],
+   "grounding": 0.9919061108862809
+  },
+  {
+   "plan": "us:share",
+   "worlds": 50,
+   "no_reaction_value": 2641888.848,
+   "final_mean": 2485011.232177591,
+   "p10": 1749937.798084,
+   "p50": 2178826.1947600003,
+   "p90": 4463119.939306242,
+   "live_broken": 0.3,
+   "live_broken_ci95": [
+    0.1910338908960936,
+    0.4375061227736339
+   ],
+   "lost_accounts_mean": 0.58,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     47
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     24
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     18
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 1 accounts",
+     9
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     0.98
+    ],
+    [
+     "Brno capacity falls to # h/wk",
+     0.72
+    ]
+   ],
+   "grounding": 0.9889918190567853
+  },
+  {
+   "plan": "us:surcharge",
+   "worlds": 50,
+   "no_reaction_value": 2951888.848,
+   "final_mean": 2089258.7803232393,
+   "p10": 883190.8602920001,
+   "p50": 1757676.9557000003,
+   "p90": 4374734.409306242,
+   "live_broken": 0.68,
+   "live_broken_ci95": [
+    0.5418944286372394,
+    0.792419559060006
+   ],
+   "lost_accounts_mean": 2.52,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     41
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 4 accounts",
+     29
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 3 accounts",
+     11
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 3 accounts",
+     10
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Tallgrass: service_push",
+     1.0
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.9
+    ],
+    [
+     "Harbor Ridge turns resist",
+     0.68
+    ]
+   ],
+   "grounding": 0.9869722830601918
+  },
+  {
+   "plan": "us:targeted",
+   "worlds": 50,
+   "no_reaction_value": 2726788.848,
+   "final_mean": 2575859.7716768007,
+   "p10": 1622649.1331188,
+   "p50": 2252164.10778,
+   "p90": 4661406.146638149,
+   "live_broken": 0.3,
+   "live_broken_ci95": [
+    0.1910338908960936,
+    0.4375061227736339
+   ],
+   "lost_accounts_mean": 0.64,
+   "ceo_responses": [
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 7 accounts",
+     14
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 4 accounts",
+     8
+    ],
+    [
+     "Accept Harbor Ridge: waive 50% of the surcharge for 1 accounts",
+     6
+    ],
+    [
+     "Accept Harbor Ridge: waive 100% of the surcharge for 1 accounts",
+     6
+    ]
+   ],
+   "top_events": [
+    [
+     "sales director cuts SEA effort to #%",
+     1.0
+    ],
+    [
+     "SEA hiring falls to #% of plan",
+     1.0
+    ],
+    [
+     "Harbor Ridge turns conditional",
+     0.98
+    ],
+    [
+     "Tallgrass: service_push",
+     0.96
+    ],
+    [
+     "Brno capacity falls to # h/wk",
+     0.66
+    ]
+   ],
+   "grounding": 0.9904597747224115
+  }
+ ],
+ "breakplan": {}
+}

@@ -166,7 +166,11 @@ This measures robustness, not a forecast, which matches "not to predict".
 - **The SEA regulator is the weak actor.** With Qwen it imposes a local-content rule in 99% of worlds (blocking 50% of SEA growth); with Haiku, never. So we treat it as **unmeasured**.
   - In the live 800-world runs it dominates every SEA plan: the proposal and the realigned version end up looking the same.
   - It points to a real question (Indonesia has local-content rules for public procurement), so it belongs in the brief as a **decision point**, not a measurement.
-  - **Fix in progress:** calibrate the regulator's brief, and re-score the runs without it.
+  - **Removed by replay:** because code computes every euro, we replayed all 800 recorded worlds with the same AI replies, the regulator neutralised (`rehearsal/replay.py`, no new AI calls). An unchanged replay reproduces 708/800 worlds exactly; the other 92 differ only through a later bug fix.
+    - Without the regulator: realigned SEA breaks in **18%** of worlds (median €2.00M) vs **32%** as proposed (€1.94M).
+    - The gap is smaller than the fast search suggests because the AI CEO realigns on its own mid-run.
+    - **US + hold prices is the most robust plan (6%).**
+    - Next: calibrate the regulator's brief and rerun the SEA plans for a clean measurement.
 - **Share-gain rates per € are invented** (and labelled). That's why we show ratios ("what would have to be true") and robustness rather than absolute euros.
 - **Known actor biases from the backtest:** AI rivals under-react on price, and AI segments are too alike.
 - **Small validation samples:** 5 backtest seeds, 3 baseline seeds, 4 hidden anomalies. Read them as direction.
