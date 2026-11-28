@@ -529,7 +529,7 @@ def companies_body() -> tuple[str, str]:
         if c.live_rehearsal:
             links += " <a href='/'>Live rehearsal</a>"
         cards += (f"<div class='card cocard' style='--accent:{c.accent}'><div class='coid'>{REG.logo(s, 48)}<div>"
-                  f"<h3>{esc(c.name)}</h3><div class='muted'>{esc(c.tagline)}</div></div></div><p>{esc(c.description)}</p>"
+                  f"<h2 class='coname'>{esc(c.name)}</h2><div class='muted'>{esc(c.tagline)}</div></div></div><p>{esc(c.description)}</p>"
                   f"<p class='muted'><b>On the table:</b> {esc(c.on_the_table)}</p><div class='cta2'>{links}</div></div>")
     cos = list(REG.COMPANIES.values())
     head = "<tr><th></th>" + "".join(f"<th>{REG.logo(c.slug, 20)} {esc(c.name)}</th>" for c in cos) + "</tr>"
@@ -555,7 +555,7 @@ footer{padding-top:28px}
 .cohero h1{font-size:48px;margin:0;max-width:none}.eyebrow{font-size:13px;color:var(--accent,var(--grey));font-weight:600;letter-spacing:.02em;text-transform:uppercase}
 .tag2{font-size:19px;color:var(--grey);margin:4px 0 0}
 .cohero .lede{margin:22px auto 0;max-width:1000px;font-size:19px;color:var(--ink)}
-.ontable{background:var(--mist);border-left:3px solid var(--accent,var(--blue));border-radius:0 12px 12px 0;padding:14px 18px;margin-top:18px!important;font-size:16px}
+.ontable{background:color-mix(in srgb,var(--accent,var(--blue)) 8%,#fff);border-radius:12px;padding:14px 18px;margin-top:18px!important;font-size:16px}
 .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px 26px;margin-top:22px!important;font-size:15px}
 .fact .muted{font-size:12.5px}
 .src2{font-size:12.5px;color:var(--grey);margin-top:10px!important}
@@ -567,7 +567,7 @@ footer{padding-top:28px}
 .bandtag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);white-space:nowrap}
 .bandtag i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
 .flag{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
-.card h3{margin:0;font-size:24px}.cocard p{font-size:15.5px}.cta2{display:flex;gap:20px;align-items:center;margin-top:12px}
+.card .coname{margin:0;font-size:24px;line-height:1.2}.cocard p{font-size:15.5px}.cta2{display:flex;gap:20px;align-items:center;margin-top:12px}
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}.grid.four{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 table.cmp td{font-size:14.5px}table.cmp td:first-child{width:22%}
 .switch{position:relative}.switch summary{list-style:none;display:flex;align-items:center;gap:8px;cursor:pointer;font-size:14px;
