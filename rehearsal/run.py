@@ -17,7 +17,7 @@ from collections import Counter
 
 from assumptions import Assumptions
 from econ import SPEARHEAD_MOVES, TARIFF_MOVES, required_effectiveness_ratio
-from engine import grounding_report, parse_schedule, run
+from engine import grounding_report, parse_schedule, run, sample_schedule
 from llm import spend_line
 from world import World, eur
 
@@ -35,9 +35,11 @@ def main() -> None:
     g.add_argument("--offline", action="store_true")
     g.add_argument("--live", action="store_true")
     ap.add_argument("--judge", default=None)
-    ap.add_argument("--company", choices=["auto", "manual"], default="auto")
+    ap.add_argument("--company", choices=["auto", "manual", "llm"], default="auto",
+                    help="who makes Vireon's responses: code policy, you, or the LLM CEO chair")
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--seeds", type=int, default=1)
+    ap.add_argument("--sample", type=int, default=0, help="run each move across N sampled shock worlds")
     ap.add_argument("--set", nargs="*", default=[])
     a = ap.parse_args()
     if not (a.offline or a.live):
@@ -53,7 +55,11 @@ def main() -> None:
 
     combos = [(s, t) for s in SPEARHEAD_MOVES for t in TARIFF_MOVES] if a.compare else [(a.spearhead, a.tariff)]
     # compare in BOTH worlds so no move wins just because the schedule favoured it
-    worlds = {"given": sched} if a.schedule or not a.compare else WORLDS
+    if a.sample:
+        worlds = {f"world {i}": sample_schedule(i) for i in range(a.sample)}
+        print("Sampled shock worlds:", {k: v for k, v in list(worlds.items())[:5]}, "..." if a.sample > 5 else "")
+    else:
+        worlds = {"given": sched} if a.schedule or not a.compare else WORLDS
     results = []
     for wname, wsched in worlds.items():
         for s, t in combos:
@@ -71,12 +77,18 @@ def main() -> None:
         for wname, s, t, seed, st in results:
             by.setdefault((s, t), {}).setdefault(wname, []).append(st.log[-1]["evaluation"]["value"])
         names = list(worlds)
-        print("  " + " " * 24 + "".join(f"{n:>16s}" for n in names) + ("      worst case" if len(names) > 1 else ""))
         rows = sorted(by.items(), key=lambda kv: -min(sum(v) / len(v) for v in kv[1].values()))
-        for (s, t), vals in rows:
-            means = [sum(vals[n]) / len(vals[n]) for n in names]
-            print(f"  {s:12s} {t:10s}  " + "".join(f"{eur(m):>16s}" for m in means)
-                  + (f"{eur(min(means)):>16s}" if len(names) > 1 else ""))
+        if len(names) <= 3:
+            print("  " + " " * 24 + "".join(f"{n:>16s}" for n in names) + ("      worst case" if len(names) > 1 else ""))
+            for (s, t), vals in rows:
+                means = [sum(vals[n]) / len(vals[n]) for n in names]
+                print(f"  {s:12s} {t:10s}  " + "".join(f"{eur(m):>16s}" for m in means)
+                      + (f"{eur(min(means)):>16s}" if len(names) > 1 else ""))
+        else:
+            print(f"  across {len(names)} sampled shock worlds" + " " * 6 + f"{'mean':>10s}{'worst':>10s}{'best':>10s}")
+            for (s, t), vals in rows:
+                means = [sum(vals[n]) / len(vals[n]) for n in names]
+                print(f"  {s:12s} {t:10s}{'':22s}{eur(sum(means)/len(means)):>10s}{eur(min(means)):>10s}{eur(max(means)):>10s}")
         print("\n== Failure chains (coverage, not probability)")
         chains = Counter(" -> ".join(c.split(": ", 1)[1] for r in st.log for c in r["chain"]) or "(no notable events)"
                          for *_, st in results)

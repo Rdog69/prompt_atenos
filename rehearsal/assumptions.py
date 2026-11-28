@@ -24,6 +24,7 @@ DEFAULTS: dict[str, A] = {
     "progress_final_assembly": A(0.90, "share done", "Orders 'in final assembly' are this far along", "assumption"),
     "progress_in_assembly": A(0.50, "share done", "Orders 'in assembly' are this far along", "assumption"),
     "overtime_cost_per_hour": A(60.0, "€/h", "Brno overtime cost per hour", "assumption"),
+    "christmas_capacity_factor": A(0.5, "share", "Brno capacity during 21 Dec-3 Jan relative to a normal week", "assumption"),
     "fitter_loss_hours": A(40.0, "h/week", "Capacity lost if a third fitter leaves", "scenario"),
     "tariff_deal_duty": A(0.05, "rate", "Duty on process equipment after a tariff deal", "scenario"),
     # --- horizon (fixes one-off vs annual mixing)
@@ -46,6 +47,7 @@ DEFAULTS: dict[str, A] = {
     "rival_price_cut_factor": A(0.75, "x gain", "Share gain kept in a market where the rival cuts price", "assumption"),
     "rival_service_push_factor": A(0.85, "x gain", "Share gain kept where the rival pushes service/lead time", "assumption"),
     "us_reserve_m": A(1.0, "€M", "Reserve held back for the US in the 'SEA + US option' response", "assumption"),
+    "poached_hire_loss": A(0.2, "share of hires", "SEA hiring lost if the regional rival poaches sellers", "scenario"),
 }
 
 

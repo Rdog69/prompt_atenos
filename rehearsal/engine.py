@@ -32,8 +32,44 @@ SURPRISES = {
     "tariff-deal": {"source": "scenario (README: the demo env scripts a January 2027 tariff deal)",
                     "text": "A US-EU deal is announced: the US tariff on EU process equipment returns to 5% for shipments "
                             "from 1 February 2027, and tariffs on EU pumps are expected to end."},
+    "harbor-rival-line": {"source": "scenario (assumption)",
+                          "text": "Harbor Ridge signs a distribution agreement for a US pump maker's competing line."},
+    "sea-hire-poached": {"source": "scenario (assumption; the SEA rival runs a service centre in Ho Chi Minh City)",
+                         "text": "The regional SEA rival hires away two experienced Vireon sellers in Singapore."},
+    "tallgrass-price-cut": {"source": "scenario (assumption)",
+                            "text": "Tallgrass Pump Works cuts US list prices by 5% on separators and dosing pumps."},
 }
 DEFAULT_SCHEDULE = {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}
+
+# Shock library for sampled rehearsals: (round, probability, source of the probability)
+SHOCK_LIBRARY = {
+    "incentive-plan": (2, 1.00, "data: the plan is dated December 2026"),
+    "fitter-3": (2, 0.30, "assumption"),
+    "tariff-deal": (3, 0.27, "prediction market: 27% that tariffs end within 12 months (proxy)"),
+    "harbor-rival-line": (3, 0.20, "assumption"),
+    "sea-hire-poached": (3, 0.25, "assumption"),
+    "tallgrass-price-cut": (2, 0.20, "assumption"),
+}
+
+
+def sample_schedule(seed: int) -> dict[int, list[str]]:
+    import random
+    rng = random.Random(10_000 + seed)
+    out: dict[int, list[str]] = {}
+    for name, (rnd, p, _) in SHOCK_LIBRARY.items():
+        if rng.random() < p:
+            out.setdefault(rnd, []).append(name)
+    return out
+
+
+def apply_shock(st: State, name: str, A: Assumptions) -> None:
+    """Direct state effects of a shock (everything else is left to the actors' reactions)."""
+    # harbor-rival-line and sea-hire-poached act persistently inside econ.spearhead_value (so an actor's
+    # same-round reply cannot silently undo them)
+    if name == "fitter-3":
+        st.brno_hours = max(0.0, st.brno_hours - A["fitter_loss_hours"])
+    elif name == "tallgrass-price-cut":
+        st.us_rival = "price_cut"
 
 
 def parse_schedule(s: str | None) -> dict[int, list[str]]:
@@ -166,6 +202,31 @@ def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
     return opts
 
 
+CEO_SYSTEM = """You are Elina Kallio, President and CEO of Vireon (people.csv), chairing the leadership team.
+Each round you see what customers, the US distributor, rivals, regulators and your own organisation just did,
+and a menu of responses. Every option's consequence was computed by finance from the data (value in euros =
+equipment margin - overtime - service margin lost over the horizon + 2027 spearhead margin; broken promises =
+delivery dates promised to customers that Brno can no longer meet).
+Pick ONE option by index. Weigh relationships, credibility and risk, not only the euro figure.
+Reply with ONE JSON object: {"choice": int, "reason": "...", "evidence": "..."}"""
+
+
+def ceo_choose(options: list[dict], st: State, rec: dict, seed: int) -> tuple[dict, dict | None]:
+    """LLM CEO picks among code-previewed options; falls back to the auto policy."""
+    menu = [{"index": i, "option": o["label"], "computed_consequence": o["preview"]} for i, o in enumerate(options)]
+    situation = {"date": rec["date"], "round": rec["round"], "current_moves": {"spearhead": SPEARHEAD_MOVES[st.spearhead],
+                 "tariff": TARIFF_MOVES[st.tariff]}, "what_happened_this_round": rec["chain"] or ["no notable changes"],
+                 "new_developments": [SURPRISES[s]["text"] for s in st.revealed],
+                 "previous_rounds": [r["summary"] for r in st.log], "options": menu}
+    user = "SITUATION:\n" + dumps(situation)
+    rs = chat_many([(CEO_SYSTEM, user)], seed=seed, temperature=0.4)
+    r = rs[0]
+    if isinstance(r, dict) and isinstance(r.get("choice"), int) and 0 <= r["choice"] < len(options):
+        return options[r["choice"]], {"reply": r, "grounding": grounding.check(r, CEO_SYSTEM + user)}
+    print(f"  ! CEO chair: {r} -> auto policy", file=sys.stderr)
+    return choose(options, "auto"), None
+
+
 def choose(options: list[dict], company: str) -> dict:
     if company == "manual":
         print("\n>>> VIREON LEADERSHIP: choose a response")
@@ -214,8 +275,7 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
     before = snapshot(st)
     for s in new_surprises:
         st.revealed.append(s)
-        if s == "fitter-3":
-            st.brno_hours = max(0.0, st.brno_hours - A["fitter_loss_hours"])
+        apply_shock(st, s, A)
     st.date = ROUND_DATES[min(st.round, len(ROUND_DATES) - 1)]
     base = common_context(w, st, A, SURPRISES)
     rec = {"round": st.round + 1, "date": st.date.isoformat(), "spearhead": st.spearhead, "tariff": st.tariff,
@@ -229,7 +289,12 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
             rec["effects"] += a.apply(st, ans["reply"], A, w)
     rec["chain"] += [f"R{rec['round']}: {e}" for e in state_events(before, snapshot(st), w)]
     opts = response_options(w, st, A)
-    pick = choose(opts, company)
+    if company == "llm" and mode != "offline":
+        pick, ceo = ceo_choose(opts, st, rec, seed)
+        if ceo:
+            rec["replies"]["ceo"] = {"reply": ceo["reply"], "source": "llm", "grounding": ceo["grounding"]}
+    else:
+        pick = choose(opts, "auto" if company == "llm" else company)
     pick["apply"](st)
     rec["options"] = [{"label": o["label"], "preview": o["preview"]} for o in opts]
     rec["response"] = pick["label"]
@@ -242,6 +307,11 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
                          "lost_accounts": ev["lost_accounts"]}
     for b in rec["evaluation"]["broken_promises"]:
         rec["chain"].append(f"R{rec['round']}: promise broken: {b}")
+    prev_late = len(st.log[-1]["evaluation"]["late"]) if st.log else 0
+    if len(rec["evaluation"]["late"]) > prev_late:
+        worst = max(ev["capacity"]["late"], key=lambda s: s["slip_days"])
+        rec["chain"].append(f"R{rec['round']}: {len(rec['evaluation']['late'])} US orders now ship late "
+                            f"(worst {worst['customer']}, +{worst['slip_days']}d)")
     acts = {}
     for k, v in rec["replies"].items():
         if k.startswith("customer:"):

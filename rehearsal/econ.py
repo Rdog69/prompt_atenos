@@ -97,7 +97,7 @@ def capacity_check(w: World, st: State, A: Assumptions) -> dict:
     remaining = {"in final assembly": 1 - A["progress_final_assembly"], "in assembly": 1 - A["progress_in_assembly"],
                  "scheduled": 1.0}
     sched = schedule_brno(w.orders, st.brno_hours + st.overtime_hours, delays=st.delays,
-                          cancelled=st.cancelled, remaining=remaining)
+                          cancelled=st.cancelled, remaining=remaining, holiday_factor=A["christmas_capacity_factor"])
     cust = {o.order_id: o.customer_id for o in w.orders}
     late = [s for s in sched if s["slip_days"] > 0]
     return {"hours_per_week": st.brno_hours + st.overtime_hours, "late": late,
@@ -117,13 +117,15 @@ def spearhead_value(w: World, st: State, A: Assumptions) -> dict:
     sea_m, us_m = sea_m * scale, us_m * scale
 
     team = A["sea_team_share_of_budget"]
-    sea_eff = sea_m * (team * st.hire_fill + (1 - team)) * st.sea_effort
+    hire_fill = max(0.0, st.hire_fill - (A["poached_hire_loss"] if "sea-hire-poached" in st.revealed else 0.0))
+    sea_eff = sea_m * (team * hire_fill + (1 - team)) * st.sea_effort
     rival_f = {"hold": 1.0, "price_cut": A["rival_price_cut_factor"], "service_push": A["rival_service_push_factor"]}
     sea_pp = sea_eff * A["share_gain_pp_per_m_sea"] * rival_f.get(st.sea_rival, 1.0) * (1 - st.sea_local_content_block)
 
     lost_accounts = len(st.cancelled | st.service_dropped)
+    harbor_against = st.harbor_stance == "resist" or "harbor-rival-line" in st.revealed
     relationship = max(0.0, 1 - A["us_relationship_loss_per_lost_account"] * lost_accounts
-                       - (A["harbor_resist_penalty"] if st.harbor_stance == "resist" else 0.0))
+                       - (A["harbor_resist_penalty"] if harbor_against else 0.0))
     us_gain = A["share_gain_pp_per_m_us"] * (A["us_gain_multiplier_no_tariff"] if st.tariffs_ended() else 1.0)
     us_pp = us_m * st.us_effort * us_gain * rival_f.get(st.us_rival, 1.0) * relationship
 

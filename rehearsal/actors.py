@@ -15,7 +15,15 @@ from typing import Callable
 
 from assumptions import Assumptions
 from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, surcharge_for
-from world import World, eur
+from world import World, brno_feasibility, brno_other_orders, eur, price_losses_by_line, tariff_decision_timing, \
+    us_service_capacity
+
+
+def _price_mix(w: World) -> str:
+    p = price_losses_by_line(w)
+    b = p["by_line"]
+    return (f"Of {p['total']} US deals lost on price since Dec 2024, {b.get('Dosing pumps', 0)} were dosing pumps, "
+            f"{b.get('Process pumps', 0)} process pumps and only {b.get('Separators', 0)} separators (us_pipeline_deals.csv).")
 
 COMMON_RULES = """You are one actor in a strategy rehearsal for Vireon, a fictional Finnish maker of pumps, dosing equipment and separators (about €520M revenue).
 Rules:
@@ -66,7 +74,12 @@ def customer_actor(o) -> Actor:
         return (f"You are {o.customer} ({o.segment}, {o.customer_id}), a US customer of Vireon via its distributor Harbor Ridge. "
                 f"Your open order {o.order_id}: {eur(o.list_value)} list value, planned ship date {o.ship_date}, status "
                 f"'{o.status}' (us_separator_orders_open.csv). You {'asked Harbor Ridge for price protection' if o.protection else 'did not ask for price protection'}. "
-                + (f"You hold a Vireon US lifecycle service contract worth {eur(o.service_contract_value)} a year. " if o.service_contract_value else "You have no Vireon service contract. ")
+                + (f"You hold a Vireon US lifecycle service contract worth {eur(o.service_contract_value)} a year"
+                   + (f", up for renewal on {o.service_renewal_date} (us_service_contract_renewals.csv). " if o.service_renewal_date else ". ")
+                   if o.service_contract_value else "You have no Vireon service contract. ")
+                + "Several US service customers recently asked for a discount and let their contracts lapse when refused "
+                  "(us_service_contract_renewals.csv). "
+                + _price_mix(w) + " "
                 + ("Water utilities run fixed budgets and formal procurement; changing supplier mid-order is slow. " if "Water" in o.segment
                    else "Food and beverage processors care most about uptime and delivery dates. ")
                 + "A local US rival, Tallgrass Pump Works, offers 8-week lead times since May 2026 and pays no EU import tariff (events_log.csv).")
@@ -125,12 +138,15 @@ def customer_actor(o) -> Actor:
 
 # ======================================================================== Harbor Ridge
 def _harbor_brief(w, st, A):
+    t = tariff_decision_timing(w)
     return ("You are Harbor Ridge, Vireon's US distributor. You earn a 23% commission on list value (company_profile.csv) "
             "and a 3% rebate on year-on-year US volume growth, paid from Vireon's international growth budget "
             "(incentive_plan_2027.csv / harbor_ridge_monthly.csv). US volume has fallen since the tariffs, so your rebate "
             "has mostly been zero. A surcharge earns you no commission and strains your customer relationships. Four of the "
-            "eleven open separator customers asked YOU for price protection (events_log.csv, 2026-10-22). You care whether "
-            "Vireon invests in the US or elsewhere. You may support, make your support conditional, or resist.")
+            "eleven open separator customers asked YOU for price protection (events_log.csv, 2026-10-22). "
+            + _price_mix(w) + f" Vireon's tariff decision has been open since its {t['decision_meeting']} meeting; the 15% tariff "
+            f"applies from {t['tariff_effective']} and the first order ({t['first_order_customer']}) ships {t['first_order_ships']}. "
+            "You care whether Vireon invests in the US or elsewhere. You may support, make your support conditional, or resist.")
 
 
 def _harbor_offline(ctx):
@@ -262,11 +278,17 @@ def _sea_team_apply(st, r, A, w):
 # ======================================================================== Brno (inside)
 def _brno_brief(w, st, A):
     cap = w.brno_capacity()
+    eu = brno_other_orders(w)
+    f = brno_feasibility(w, A["progress_final_assembly"], A["progress_in_assembly"], A["christmas_capacity_factor"])
     return (f"You are Aino Niemi, COO, speaking for the Brno plant, which assembles all US separator orders. Latest actual: "
             f"{cap['latest_actual']:.0f} assembly hours a week for US orders (week {cap['latest_actual_week']}), plan "
             f"{cap['current_plan']:.0f}, after two fitters left in November (brno_assembly_hours_weekly.csv). The decision "
-            f"'Assemble US separator orders in Brno' has a tripwire at 400 hours a week (decisions.csv). Say what weekly US "
-            f"capacity you can sustain until March, how much overtime you would offer, and at what cost per hour.")
+            f"'Assemble US separator orders in Brno' has a tripwire at 400 hours a week (decisions.csv). Since US work moved "
+            f"in, European separator assembly fell from about {eu['other_hours_per_week_jun_aug']:.0f} to "
+            f"{eu['other_hours_per_week_since_oct']:.0f} hours a week. The plant's own schedule check says shipping every open "
+            f"US order on time needs at least {f['min_hours_per_week_on_time']} hours a week once the Christmas weeks are "
+            f"counted. Say what weekly US capacity you can sustain until March, how much overtime you would offer, at what "
+            f"cost per hour, and what it does to European orders.")
 
 
 def _brno_offline(ctx):

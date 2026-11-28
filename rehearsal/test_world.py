@@ -10,9 +10,12 @@
 from __future__ import annotations
 
 import copy
+import datetime as dt
 import random
 
-from world import World, check_instruments, market_growth, rebate_exposure, schedule_brno
+from world import World, brno_feasibility, brno_other_orders, check_instruments, lost_on_price_reading, market_growth, \
+    price_losses_by_line, rebate_exposure, schedule_brno, tariff_decision_timing, unmonitored_assumptions, \
+    us_service_capacity
 
 FAILS: list[str] = []
 
@@ -51,8 +54,31 @@ def case_figures(w: World) -> None:
     check("rebate = 3% of quarterly YoY growth", abs(0.03 * (cur - prev) - 32068) < 2, f"{0.03*(cur-prev):.0f} vs 32068")
     check("rebate zero when no growth", rebate_exposure(w, 0)["rebate_per_year"] == 0)
     s = schedule_brno(w.orders, 368)
-    check("no late orders at 368 h/wk", all(x["slip_days"] == 0 for x in s))
+    check("no late orders at 368 h/wk without a Christmas dip", all(x["slip_days"] == 0 for x in s))
     check("schedule covers all orders", len(s) == 11)
+
+    print("== Facts added from the team review (Abdo's PLAN.md), verified against the data")
+    pl = price_losses_by_line(w)["by_line"]
+    check("P17 price losses: 52 dosing / 31 process / 6 separators", (pl.get("Dosing pumps"), pl.get("Process pumps"), pl.get("Separators")) == (52, 31, 6))
+    lop = lost_on_price_reading(w)
+    check("P6 Oct reading is 3 of 10 deals, trailing 43%", (lop["lost_on_price"], lop["lost_deals"], lop["trailing_12m_pct"]) == (3, 10, 43.0))
+    eu = brno_other_orders(w)
+    check("P13 European hours at Brno fell >30%", eu["drop_pct"] > 30, f"{eu['drop_pct']:.0f}%")
+    um = {u["assumption_id"] for u in unmonitored_assumptions(w) if not u["has_instrument"]}
+    check("P11 sea-demand and one-market-focus unmonitored", um == {"sea-demand", "one-market-focus"})
+    rn = {o.customer: o.service_renewal_date for o in w.orders if o.protection and o.service_renewal_date}
+    check("P7 Brindlemoor renews 2026-12-04, Rushholt 2026-12-20",
+          rn.get("Brindlemoor Regional Water Utility") == dt.date(2026, 12, 4) and rn.get("Rushholt Produce Packers") == dt.date(2026, 12, 20))
+    t = tariff_decision_timing(w)
+    check("P8 first order ships 2026-11-30 to a protection customer", t["first_order_ships"] == "2026-11-30" and t["first_order_asked_protection"])
+    sv = us_service_capacity(w)
+    check("P14 US field engineers down under hiring freeze", sv["hiring_freeze"] and sv["field_engineers_now"] < sv["field_engineers_peak"])
+    f = brno_feasibility(w, holiday_factor=0.5)
+    check("P12 on-time needs more than today's 368 h/wk once Christmas is counted (50% dip)", f["min_hours_per_week_on_time"] > 368, f"needs {f['min_hours_per_week_on_time']}")
+    f1 = brno_feasibility(w, holiday_factor=1.0)
+    check("P12 sanity: without a dip, 368 h/wk is enough", f1["min_hours_per_week_on_time"] <= 368, f"needs {f1['min_hours_per_week_on_time']}")
+    hol = schedule_brno(w.orders, 368, holiday_factor=0.0)
+    check("holiday shutdown never makes an order earlier", all(a["finish"] >= b["finish"] for a, b in zip(hol, s)))
 
 
 # Independent band table (hand-coded from instruments.csv; NOT parsed by the code under test)

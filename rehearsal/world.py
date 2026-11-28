@@ -65,6 +65,7 @@ class Order:
     status: str
     protection: bool
     service_contract_value: float = 0.0  # annual value of the customer's US service contract, if any
+    service_renewal_date: dt.date | None = None  # next renewal not yet due (us_service_contract_renewals.csv)
 
     def margin(self, duty_rate: float, surcharge: float = 0.0, duty_share_borne: float = 1.0) -> float:
         """Euro margin. Duty is charged on list value (README); surcharge is
@@ -136,24 +137,62 @@ def evaluate_move(world: "World", move: str, reactions: dict[str, Reaction] | No
 # --------------------------------------------------------------------------
 # Brno capacity
 # --------------------------------------------------------------------------
+CHRISTMAS = (dt.date(2026, 12, 21), dt.date(2027, 1, 3))  # plant holiday window (assumption, see assumptions.py)
+
+
 def schedule_brno(orders: list[Order], hours_per_week: float, start: dt.date = TODAY,
                   delays: dict[str, int] | None = None, cancelled: set[str] | None = None,
-                  remaining: dict[str, float] | None = None) -> list[dict]:
-    """Earliest-due-date schedule of remaining assembly hours at a weekly capacity.
+                  remaining: dict[str, float] | None = None, holiday_factor: float = 1.0) -> list[dict]:
+    """Earliest-due-date schedule of remaining assembly hours, integrated day by day.
+    holiday_factor < 1 reduces capacity inside the Christmas window.
     Returns finish date and slip (days late) per order."""
     delays, cancelled = delays or {}, cancelled or set()
     remaining = remaining or REMAINING_SHARE
     todo = [o for o in orders if o.customer_id not in cancelled]
     todo.sort(key=lambda o: o.ship_date + dt.timedelta(weeks=delays.get(o.customer_id, 0)))
-    per_day = hours_per_week / 7.0
-    cum, out = 0.0, []
+    per_day = max(hours_per_week, 1e-6) / 7.0
+    day, carry, out = start, 0.0, []  # carry = hours available today not yet used
     for o in todo:
-        cum += o.hours * remaining.get(o.status, 1.0)
-        finish = start + dt.timedelta(days=cum / per_day)
+        need = o.hours * remaining.get(o.status, 1.0)
+        while need > 1e-9:
+            if carry <= 1e-9:
+                f = holiday_factor if CHRISTMAS[0] <= day <= CHRISTMAS[1] else 1.0
+                carry = per_day * f
+                day += dt.timedelta(days=1)
+                if (day - start).days > 2000:
+                    break
+            used = min(carry, need)
+            carry -= used
+            need -= used
+        finish = day
         due = o.ship_date + dt.timedelta(weeks=delays.get(o.customer_id, 0))
         out.append({"order": o.order_id, "customer": o.customer, "due": due, "finish": finish,
                     "slip_days": max(0, (finish - due).days)})
     return out
+
+
+def brno_feasibility(w: "World", progress_final: float = 0.9, progress_in: float = 0.5,
+                     holiday_factor: float = 0.5) -> dict:
+    """P12: can Brno ship all open US orders on time? Exact day-by-day check across capacities."""
+    remaining = {"in final assembly": 1 - progress_final, "in assembly": 1 - progress_in, "scheduled": 1.0}
+    need = sum(o.hours * remaining.get(o.status, 1.0) for o in w.orders)
+    rows = []
+    for hpw in (400, 376, 368, 328, 300):
+        s = schedule_brno(w.orders, hpw, remaining=remaining, holiday_factor=holiday_factor)
+        late = [x for x in s if x["slip_days"] > 0]
+        rows.append({"hours_per_week": hpw, "late_orders": len(late), "max_slip_days": max([x["slip_days"] for x in late], default=0),
+                     "late": [(x["customer"], x["slip_days"]) for x in late]})
+    lo, hi = 1, 600  # minimum weekly hours with zero late orders (binary search)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        if any(x["slip_days"] for x in schedule_brno(w.orders, mid, remaining=remaining, holiday_factor=holiday_factor)):
+            lo = mid + 1
+        else:
+            hi = mid
+    return {"remaining_hours": need, "planned_hours_total": sum(o.hours for o in w.orders),
+            "min_hours_per_week_on_time": lo, "by_capacity": rows,
+            "assumptions": {"progress_final_assembly": progress_final, "progress_in_assembly": progress_in,
+                            "christmas_capacity_factor": holiday_factor, "christmas_window": [d.isoformat() for d in CHRISTMAS]}}
 
 
 # --------------------------------------------------------------------------
@@ -303,6 +342,65 @@ def overdue_follow_ups(w: "World") -> list[dict]:
     return [r for r in w.raw["follow_ups"] if r["status"] != "done" and _d(r["due_on"]) < TODAY]
 
 
+def price_losses_by_line(w: "World") -> dict:
+    """US deals lost on price, by product line (us_pipeline_deals.csv)."""
+    out: dict[str, int] = {}
+    for r in w.raw["us_pipeline_deals"]:
+        if r["outcome"] == "lost" and r["loss_reason"].lower() == "price":
+            out[r["product_line"]] = out.get(r["product_line"], 0) + 1
+    return {"by_line": out, "total": sum(out.values())}
+
+
+def lost_on_price_reading(w: "World") -> dict:
+    """The instrument's latest monthly reading vs its trailing-12-month value (is the move signal or noise?)."""
+    rows = [r for r in w.raw["us_lost_deals_price_share_monthly"] if r["period_status"] == "closed"]
+    r = rows[-1]
+    mtd = [x for x in w.raw["us_lost_deals_price_share_monthly"] if x["period_status"] != "closed"]
+    return {"month": r["month"], "lost_deals": int(_f(r["lost_deals"])), "lost_on_price": int(_f(r["lost_on_price"])),
+            "share_pct": _f(r["price_share_pct"]), "trailing_12m_pct": _f(r["trailing_12m_price_share_pct"]),
+            "month_to_date_pct": _f(mtd[-1]["price_share_pct"]) if mtd else None}
+
+
+def brno_other_orders(w: "World") -> dict:
+    """European (non-US) separator assembly hours at Brno before and after US orders moved in (Sep 2026)."""
+    rows = w.raw["brno_assembly_hours_weekly"]
+    before = [_f(r["assembly_hours_other_orders"]) for r in rows if "2026-06-01" <= r["week_start"] < "2026-09-01"]
+    after = [_f(r["assembly_hours_other_orders"]) for r in rows if r["week_start"] >= "2026-10-01" and r["basis"] == "actual"]
+    b, a = sum(before) / len(before), sum(after) / len(after)
+    return {"other_hours_per_week_jun_aug": b, "other_hours_per_week_since_oct": a, "drop_pct": 100 * (1 - a / b)}
+
+
+def unmonitored_assumptions(w: "World") -> list[dict]:
+    """Load-bearing assumptions with no owner and/or no instrument watching them."""
+    watched = {r["assumption_id"] for r in w.raw["instruments"]}
+    out = []
+    for r in w.raw["assumptions"]:
+        if r["load_bearing"] == "yes" and (not r["owner"] or r["assumption_id"] not in watched):
+            out.append({"assumption_id": r["assumption_id"], "decision_id": r["decision_id"], "statement": r["statement"],
+                        "owner": r["owner"] or None, "has_instrument": r["assumption_id"] in watched})
+    return out
+
+
+def tariff_decision_timing(w: "World") -> dict:
+    first = min(w.orders, key=lambda o: o.ship_date)
+    return {"decision_meeting": "2026-10-26", "decision_outcome": "open", "tariff_effective": "2026-11-01",
+            "first_order_ships": first.ship_date.isoformat(), "first_order_customer": first.customer,
+            "first_order_asked_protection": first.protection,
+            "days_from_case_date_to_first_ship": (first.ship_date - TODAY).days}
+
+
+def us_service_capacity(w: "World") -> dict:
+    rows = [r for r in w.raw["headcount_monthly"] if r["country"] == "United States"]
+    peak = max(int(_f(r["headcount_end_of_month"])) for r in rows)
+    lapses: dict[str, int] = {}
+    for r in w.raw["us_service_contract_renewals"]:
+        if r["lapse_reason"].lower().startswith("asked for a discount"):
+            lapses[r["quarter"]] = lapses.get(r["quarter"], 0) + 1
+    return {"field_engineers_peak": peak, "field_engineers_now": int(_f(rows[-1]["headcount_end_of_month"])),
+            "hiring_freeze": any("freeze" in r["note"].lower() for r in rows),
+            "discount_then_lapse_by_quarter": lapses}
+
+
 # --------------------------------------------------------------------------
 # World
 # --------------------------------------------------------------------------
@@ -315,9 +413,11 @@ class World:
     def load(cls) -> "World":
         names = [n[:-4] for n in os.listdir(DATA_DIR) if n.endswith(".csv")]
         w = cls(raw={n: _load(n + ".csv") for n in names})
-        service = {}
+        service, renewal = {}, {}
         for r in w.raw["us_service_contract_renewals"]:
             service[r["customer_id"]] = _f(r["annual_value_eur"])  # latest row per customer wins
+            if r["outcome"] == "not yet due" and _d(r["anniversary_date"]) >= TODAY:
+                renewal[r["customer_id"]] = _d(r["anniversary_date"])
         for r in w.raw["us_separator_orders_open"]:
             w.orders.append(Order(
                 order_id=r["order_id"], customer_id=r["customer_id"], customer=r["customer_name"],
@@ -325,7 +425,8 @@ class World:
                 net_revenue=_f(r["net_revenue_eur"]), cogs=_f(r["cost_of_goods_ex_duty_eur"]),
                 hours=_f(r["assembly_hours_planned"]), ship_date=_d(r["planned_ship_date"]),
                 status=r["status"], protection=r["price_protection_requested"].lower() == "yes",
-                service_contract_value=service.get(r["customer_id"], 0.0)))
+                service_contract_value=service.get(r["customer_id"], 0.0),
+                service_renewal_date=renewal.get(r["customer_id"])))
         return w
 
     def brno_capacity(self) -> dict:
