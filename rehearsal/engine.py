@@ -204,7 +204,7 @@ def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
         opts.append({"label": f"Accept Harbor Ridge: waive {v:.0%} of the surcharge for {len(ids)} accounts", "apply": waive})
     for m in TARIFF_MOVES:
         if m != st.tariff:
-            opts.append({"label": f"Switch tariff response to '{m}'", "apply": lambda s, m=m: setattr(s, "tariff", m)})
+            opts.append({"label": f"Switch tariff response to '{m}'", "apply": lambda s, m=m: s.set_tariff(m)})
     if st.spearhead in ("sea", "split") and not st.incentives_aligned:
         def realign(s):
             s.incentives_aligned = True

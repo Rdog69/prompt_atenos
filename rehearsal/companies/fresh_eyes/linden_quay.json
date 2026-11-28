@@ -1,0 +1,45 @@
+{
+ "company": "linden-quay",
+ "model": "anthropic/claude-haiku-5.5",
+ "run_on": "2026-11-28",
+ "cost_usd": 0.004,
+ "how": "One read of the seven register CSVs with register_check.FRESH_EYES (py -3 rehearsal/register_check.py <folder> --fresh-eyes). Saved from the LLM cache so the web page never calls a model.",
+ "findings": [
+  {
+   "title": "Implementation hours double-booked: 180 renewal hours plus 160 partner hours exceed the 280-hour December pool",
+   "evidence": "decisions.csv team-pricing reserves 180 implementation hours for renewal migrations in 2026-12-01 to 2026-12-31; partner-launch reserves 160 hours for partner setup in the same window. assumptions.csv renewal-hours says the December pool has 280 net productive hours after leave and client work, and that renewal and partner work use the same staff with no overtime or contractors approved. 180 + 160 = 340, which exceeds 280 by 60 hours. Both load-bearing assumptions (renewal-hours and partner-hours) cannot hold together, yet instrument readings on 2026-11-09, 11-16 and 11-23 show renewal-allocation at 180 and partner-allocation at 160 as 'holding'."
+  },
+  {
+   "title": "Annual refund assumption is breached but the 2026-11-23 reading is marked holding in the readings history",
+   "evidence": "assumptions.csv annual-refunds (load-bearing) requires fewer than 5 percent refunded within 30 days; latest_status is 'not holding'. instrument_readings.csv annual-refund-rate: 2026-11-09 = 4 (holding), 2026-11-16 = 4.5 (holding; 9 of 200), 2026-11-23 = 9 (not holding; 18 of 200). The tripwire for annual-prepay says revisit immediately at 8 percent or more, and the 9 percent reading triggers it, yet decisions.csv still shows annual-prepay as 'adopted' with no revisit recorded. Note 4.5 percent is also a holding-band value only if the band is below 5; it is consistent. The 2026-11-16 operations review reported 4.5 percent without flagging the rising trend."
+  },
+  {
+   "title": "Team pricing tripwire is armed at 8 percent but the readings are rising; the 'weakened' status is inconsistent with the tripwire wording",
+   "evidence": "decisions.csv team-pricing tripwire: revisit after two consecutive weekly readings of 8 percent or more. Team cancellation readings: 3 (11-09), 4 (11-16), 6 (11-23). The instrument band marks 5 to 8 as weakened, and the 6 percent reading is weakened, while assumptions.csv team-cancellations (load-bearing) is still listed as 'holding' with latest status unchanged. The assumption threshold is fewer than 5 percent, so a 6 percent reading contradicts the 'holding' label. The trend (3, 4, 6) and a price increase effective 2026-12-01 should be reviewed before renewals are migrated."
+  },
+  {
+   "title": "Support resolution figure changed definition in the latest reading, and the reported 96 percent is not comparable to prior weeks",
+   "evidence": "assumptions.csv support-resolution defines the denominator as all requests entering the triage pilot, with reopened-and-still-open requests counted as unresolved. instrument_readings.csv pilot-resolution 2026-11-23: '96 of 100 retained requests finally resolved within 24 hours. Extract filter excludes 30 additional requests reopened before hour 24 and still open at hour 24.' Under the assumption's definition, the correct figure is at most 96 of 130 (about 74 percent), well below the 90 percent threshold, and the 'holding' status is wrong. Prior readings (94 on 11-09, 93 on 11-16) may also have used a filtered denominator; they need checking. The operations-review follow-up 'triage-export' is still in progress, so the expansion decision rests on a mismeasured instrument."
+  },
+  {
+   "title": "Regional hosting gate on 2026-11-24 cannot be satisfied: the required signed restore report is scheduled after the gate",
+   "evidence": "decisions.csv regional-hosting: approval requires a signed restore acceptance report in the gate materials, and cutover starts 2026-11-25. meetings.csv regional-gate (2026-11-24) states the signed report is required and no exception has been approved. follow_ups.csv restore-acceptance: rehearsal on 2026-11-25, signed report due 2026-11-26, and 'no signed report exists as of 2026-11-23'. The gate date (11-24) precedes the rehearsal (11-25) and the report (11-26), and the cutover (11-25) precedes the report, so the decision cannot be approved and executed as scheduled."
+  },
+  {
+   "title": "Regional deletion assumption has no instrument or reading, so a load-bearing claim is unmeasured",
+   "evidence": "assumptions.csv regional-deletion (load-bearing, owner Sana Ali) requires deleted regional tenant records to disappear from recoverable backups within 30 days, and is marked 'holding'. No instrument in instruments.csv has an assumption_id of regional-deletion, and instrument_readings.csv contains no reading for it. Its 'holding' status is therefore unsupported, and it is a precondition for the regional cutover."
+  },
+  {
+   "title": "Partner readiness and setup-time measures depend on a sample too small to support 'holding'",
+   "evidence": "instrument_readings.csv partner-hours-median: 2026-11-09 median of 9 setups, 11-16 median of 11, 11-23 median of 13; readings 10, 11, 11 hours against a threshold below 12, with the holding band at 12 to 16 weakened. The 2026-11-23 reading of 11 hours is holding, but the median is drawn from a growing pilot of 9 to 13 firms. Separately, ready-partners is 12 (11-23) against a threshold of 10, but the partner launch was adopted assuming 12 active firms and that 160 setup hours are exclusively available, which the double-booking above contradicts. The 'partner-hours-median' instrument also has an assumption_id of partner-setup-time with the basis 'pilot setup time includes configuration and handover', which is not stated in the readings."
+  },
+  {
+   "title": "Annual take-up and related follow-up statuses are inconsistent with the meeting record",
+   "evidence": "meetings.csv portfolio-review (2026-11-09) says 'Partner launch adopted', but decisions.csv partner-launch decided_on is 2026-11-09 while its listed decision is in the register with a December launch whose pool conflicts with renewal hours (see first finding). meetings.csv operations-review (2026-11-16) records the annual refund report at 4.5 percent without noting the rising trend to 9 percent by 11-23. follow_ups.csv billing-template is marked completed on 2026-11-13, but the team-pricing decision itself is still 'adopted' with no billing-accuracy reading after the 11-13 check except the 100 percent readings, which are consistent."
+  },
+  {
+   "title": "Triage automation decision proposes expansion while its key evidence is misreported",
+   "evidence": "decisions.csv support-automation is 'proposed' with expansion on 2026-12-01 conditional on 90 percent of all pilot requests resolved within 24 hours. The 2026-11-23 pilot-resolution reading (96 percent) excludes 30 reopened requests, as noted in instrument_readings.csv, which contradicts the assumption definition in assumptions.csv. Correcting the denominator yields roughly 74 percent, below the expansion condition and the 80 percent weakened threshold. The 'triage-export' follow-up (due 2026-11-24, in progress) is the evidence that would correct this and should be resolved before any expansion discussion."
+  }
+ ]
+}

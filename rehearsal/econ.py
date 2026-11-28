@@ -54,6 +54,10 @@ class State:
     rival_targets: set[str] = field(default_factory=set)
     public_moves: list[dict] = field(default_factory=list)  # visible customer moves (for contagion)
     capacity_log: list[tuple] = field(default_factory=list)  # [(from_date, Brno h/week)] for rounds already played
+    # the tariff response in force over time: earlier responses as [(from_date or None, response)], the current one
+    # since tariff_since (None = since the case date). Orders keep the terms in force when they ship.
+    tariff_log: list[tuple] = field(default_factory=list)
+    tariff_since: dt.date | None = None
     # spearhead side
     sea_effort: float = 1.0
     us_effort: float = 1.0
@@ -67,6 +71,24 @@ class State:
 
     def tariffs_ended(self) -> bool:
         return "tariff-deal" in self.revealed
+
+    def set_tariff(self, move: str) -> None:
+        """Leadership switches the tariff response on this round's date. Orders that ship before it keep the old
+        terms, and a US assembly cell starts its ramp-up from this date, not from the case date."""
+        if move == self.tariff:
+            return
+        self.tariff_log.append((self.tariff_since, self.tariff))
+        self.tariff, self.tariff_since = move, self.date
+
+
+def tariff_at(st: State, day: dt.date) -> str:
+    """The tariff response in force on `day`: the latest one adopted on or before it (the first one if earlier)."""
+    segs = list(st.tariff_log) + [(st.tariff_since, st.tariff)]
+    cur = segs[0][1]
+    for start, move in segs:
+        if start is None or start <= day:
+            cur = move
+    return cur
 
 
 # ---------------------------------------------------------------- tariff side
@@ -86,17 +108,21 @@ def duty_rate(o, st: State, A: Assumptions, finish: dict | None = None) -> float
 
 
 def surcharge_for(o, st: State, A: Assumptions, finish: dict | None = None) -> float:
+    """The surcharge an order pays: set by the response in force when it ships, so a later switch never reprices an
+    order that has already left (Astra's review: switching on 15 Dec added €111k to two shipped orders)."""
+    terms = tariff_at(st, effective_ship_date(o, st, finish))
     base = {"hold": 0.0, "surcharge": A["surcharge_full"], "share": A["surcharge_share"],
-            "targeted": 0.0 if o.protection else A["surcharge_full"], "us_assembly": 0.0}[st.tariff]
+            "targeted": 0.0 if o.protection else A["surcharge_full"], "us_assembly": 0.0}[terms]
     cap = max(0.0, duty_rate(o, st, A, finish) - 0.05)  # a tariff surcharge only passes through duty above the old 5%
     return min(base, cap) * (1 - st.concession.get(o.customer_id, 0.0))
 
 
 def us_movable(w: World, st: State, A: Assumptions) -> set[str]:
-    """Orders a US final-assembly cell can take: still 'scheduled' and shipping at least the buffer after the cell opens."""
+    """Orders a US final-assembly cell can take: still 'scheduled' and shipping at least the buffer after the cell opens.
+    The ramp-up starts when leadership commits to it (tariff_since), so choosing it late recovers less."""
     if st.tariff != "us_assembly":
         return set()
-    opens = TODAY + dt.timedelta(weeks=A["us_assembly_ramp_weeks"] + A["us_assembly_buffer_weeks"])
+    opens = (st.tariff_since or TODAY) + dt.timedelta(weeks=A["us_assembly_ramp_weeks"] + A["us_assembly_buffer_weeks"])
     return {o.order_id for o in w.orders if o.status == "scheduled" and o.ship_date >= opens}
 
 

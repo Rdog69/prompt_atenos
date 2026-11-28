@@ -23,6 +23,8 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import registry  # noqa: E402
+import report  # noqa: E402
 import watcher  # noqa: E402
 from assumptions import DEFAULTS, Assumptions  # noqa: E402
 from econ import SPEARHEAD_MOVES, TARIFF_MOVES, required_effectiveness_ratio  # noqa: E402
@@ -113,16 +115,61 @@ section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32
 """
 
 
-def page(title: str, body: str, hero: str = "") -> bytes:
+NAV = {"vireon": [("/", "Overview"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
+                  ("/memo", "Memo"), ("/prereads", "Pre-reads"), ("/register", "Register rows"), ("/run", "Try a move")],
+       "linden-quay": [("/c/linden-quay", "Board report")] + [(f"/c/linden-quay#{a}", t) for a, t in
+                                                               report.SECTIONS if a != "method"],
+       "": [("/companies", "All companies"), ("/", "Vireon overview"), ("/c/linden-quay", "Linden Quay report")]}
+
+
+def switcher(current: str) -> str:
+    """The company switcher: every company in the registry, with its board report and, if it has one, its live rehearsal."""
+    cur = registry.get(current)
+    label = (f"{registry.logo(cur.slug, 22)}<span>{esc(cur.name)}</span>" if cur else
+             f"{registry.logo('rehearse', 22)}<span>All companies</span>")
+    items = ""
+    for c in registry.COMPANIES.values():
+        live = ("<a href='/'>Live rehearsal</a>" if c.live_rehearsal else "<span class='muted'>Live rehearsal: not yet</span>")
+        items += (f"<div class='item{' cur' if c.slug == current else ''}'>{registry.logo(c.slug, 30)}<span>"
+                  f"<a class='name' href='{c.report_url}'><b>{esc(c.name)}</b></a><small>{esc(c.tagline)}</small>"
+                  f"<small class='links'><a href='{c.report_url}'>Board report</a> · {live}</small></span></div>")
+    return (f"<details class='switch'><summary aria-label='Switch company'>{label}</summary><div class='menu'>{items}"
+            f"<a class='all' href='/companies'>Compare the companies side by side</a></div></details>")
+
+
+def page(title: str, body: str, hero: str = "", company: str = "vireon") -> bytes:
+    links = "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in NAV.get(company, NAV["vireon"]))
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><style>{CSS}</style></head><body>
-<header><div class="bar"><a class="brand" href="/">Rehearse</a><nav aria-label="Pages"><a href="/">Overview</a>
-<a href="/replay">Replay</a><a href="/watch">Watcher</a><a href="/memo">Memo</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a>
-<a href="/run">Try a move</a></nav></div></header>
-{hero}<main>{body}</main>
-<footer>Rehearse is a prototype built for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon 2026. Vireon is a
-fictional company and all case data is the challenge's mock data. Code computes every number; AI plays the actors.</footer>
+<title>{html.escape(title)}</title><style>{CSS}{report.REPORT_CSS}</style></head><body>
+<header><div class="bar"><a class="brand" href="/companies">{registry.logo('rehearse', 24)}Rehearse</a>{switcher(company)}
+<span class="spacer"></span><nav aria-label="Pages">{links}</nav></div></header>
+{hero}{f"<main>{body}</main>" if body else ""}
+<footer>Rehearse is a prototype built for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon 2026. Vireon and
+Linden Quay are fictional companies: Vireon's data is the challenge's mock data, and Linden Quay was written by an outside
+reviewer for a blind test. Code computes every number; AI plays the actors.</footer>
 </body></html>""".encode("utf-8")
+
+
+def company_page(slug: str) -> bytes | None:
+    c = registry.get(slug)
+    if c is None:
+        return None
+    extra = ""
+    if c.live_rehearsal:  # Vireon: what its case engine finds beyond the register, from all 31 files
+        iss = build_issues(W)
+        top = [i for i in iss if i.severity == "high"][:6]
+        extra = (f"<div class='card' style='margin-top:16px'><div class='muted'>Beyond the register</div><p>Vireon's case "
+                 f"engine reads all 31 case files, not just the seven register files, and finds {len(iss)} problems. "
+                 f"The ones the register can't show:</p><ul>" + "".join(f"<li>{esc(i.title)}</li>" for i in top)
+                 + f"</ul><p class='muted'>All {len(iss)} with their evidence are under “The full working” on the "
+                 f"<a href='/#risks'>overview</a>.</p></div>")
+    hero, body = report.render(slug, extra)
+    return page(f"{c.name}: board report", "", hero + body, slug)
+
+
+def companies_page() -> bytes:
+    hero, body = report.companies_body()
+    return page("Rehearse: companies", "", hero + body, "")
 
 
 def esc(x) -> str:
@@ -652,7 +699,7 @@ were wrong twice: they held prices when the real rivals raised them 1.5 points, 
 price-sensitive. They got the direction of the three outcomes the surcharge moved right, and beat "nothing changes" on all three.</p>
 {story.trust_row()}
 <p class="note">Any company is a config: the same engine reproduces Vireon's numbers to the cent from a JSON file and ran
-the blind company with no new code. Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a
+the <a href="/c/linden-quay">blind company</a> with no new code (<a href="/companies">both companies side by side</a>). Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a
 regulator calibrated on both, and 100 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
 
 
@@ -790,6 +837,12 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, watch_page(q))
             elif u.path == "/replay":
                 self._send(200, replay_page())
+            elif u.path == "/companies":
+                self._send(200, companies_page())
+            elif u.path.startswith("/c/"):
+                out = company_page(u.path[3:].strip("/"))
+                self._send(200 if out else 404, out or page("Not found", "<section>No such company. See "
+                                                            "<a href='/companies'>all companies</a>.</section>"))
             elif u.path == "/memo":
                 self._send(200, memo_page())
             elif u.path == "/prereads":

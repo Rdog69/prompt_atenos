@@ -318,6 +318,10 @@ def distance_sensitivity(w: World) -> None:
         d[loss] = [B.analyse_plan(w, A, ev, s, "hold", loss, 4, 3)["distance_to_failure"] for s in ("sea", "sea_aligned")]
     check("proposal breaks on 1 event at 15/25/35% break lines", [d[l][0] for l in d] == [1, 1, 1], str(d))
     check("realigned plan: 1, 3, >4 events at 15/25/35%", [d[l][1] for l in d] == [1, 3, None], str(d))
+    r = B.effort_range(w)
+    check("pay-plan claim holds over a wide effort range: breaks the plan alone below ~61%, biggest single risk "
+          "below ~74%, measured 33%", 0.59 < r["breaks_alone_below"] < 0.63 and 0.72 < r["biggest_below"] < 0.76
+          and r["measured"] < r["breaks_alone_below"], str(r))
     for eff, want in ((0.5, 1), (0.7, 2)):
         A = Assumptions({"sea_effort_misaligned": eff})
         got = B.analyse_plan(w, A, B.build_events(w, A), "sea", "hold", 0.25, 4, 3)["distance_to_failure"]
@@ -416,6 +420,92 @@ def parametric_model(w: World) -> None:
     check("the generic distance to failure matches breakplan on every Step 6 plan", len(same) == len(pre), f"{len(same)}/{len(pre)}")
 
 
+def timing_locks(w: World) -> None:
+    """Astra's review: a later switch must not reprice shipped orders, and a late US-assembly decision ramps up late."""
+    import copy
+    import econ as E
+    from assumptions import Assumptions
+    print("== Timing: terms lock at shipment; US assembly ramps from the decision date")
+    A = Assumptions()
+    st = E.State(spearhead="sea", tariff="hold", brno_hours=w.brno_capacity()["latest_actual"])
+    st.capacity_log.append((E.TODAY, st.brno_hours))
+    st.date = dt.date(2026, 12, 15)
+    fin = E.ship_finish(w, st, A)
+    shipped = [o for o in w.orders if E.effective_ship_date(o, st, fin) < st.date]
+    sw = copy.deepcopy(st)
+    sw.set_tariff("surcharge")
+    check("15 Dec: two orders have shipped (US-SEP-2601, 2602)", sorted(o.order_id for o in shipped) == ["US-SEP-2601", "US-SEP-2602"])
+    check("switching to a surcharge on 15 Dec adds nothing to orders already shipped (was €111,200)",
+          sum(E.surcharge_for(o, sw, A, fin) * o.list_value for o in shipped) == 0)
+    check("... and does surcharge the orders still to ship",
+          all(E.surcharge_for(o, sw, A, fin) > 0 for o in w.orders if o not in shipped))
+    late = E.State(spearhead="sea", tariff="hold", brno_hours=st.brno_hours)
+    late.date = dt.date(2027, 1, 20)
+    late.set_tariff("us_assembly")
+    early = E.State(spearhead="sea", tariff="us_assembly", brno_hours=st.brno_hours)
+    check("US assembly from the case date takes the 4 scheduled orders shipping from 26 Feb", len(E.us_movable(w, early, A)) == 4)
+    check("US assembly chosen on 20 Jan opens too late for any open order (was the same 4)", not E.us_movable(w, late, A))
+    mid = E.State(spearhead="sea", tariff="hold", brno_hours=st.brno_hours)
+    mid.date = dt.date(2026, 12, 15)
+    mid.set_tariff("us_assembly")
+    check("chosen on 15 Dec it opens mid-March and takes only the last orders",
+          0 < len(E.us_movable(w, mid, A)) < 4, str(sorted(E.us_movable(w, mid, A))))
+    check("a policy set at the start applies to every order (no change for the drafted plans)",
+          E.tariff_at(early, dt.date(2026, 11, 30)) == "us_assembly" and E.tariff_at(sw, dt.date(2026, 12, 11)) == "hold")
+
+
+def company_reports() -> None:
+    """Every company in the registry gets the same board report from generic code, with no LLM call."""
+    import json
+    import os
+    import llm
+    import registry as REG
+    import report as R
+    import web
+    print("== Board reports: one per company, same sections")
+    calls = []
+    real = llm._post
+    llm._post = lambda payload: calls.append(payload) or (_ for _ in ()).throw(llm.LLMError("no calls on page build"))
+    try:
+        pages = {s: web.company_page(s).decode("utf-8") for s in REG.COMPANIES}
+        cmp_page = web.companies_page().decode("utf-8")
+    finally:
+        llm._post = real
+    check("building every report and the comparison page calls no LLM", not calls)
+    anchors = [a for a, _ in R.SECTIONS]
+    check("every company's report has every section", all(f"id='{a}'" in pg for pg in pages.values() for a in anchors))
+    check("every report shows the company's logo, description and economy",
+          all(f"aria-label='{c.name}'" in pages[s] and R.esc(c.description) in pages[s] and "How the money works" in pages[s]
+              for s, c in REG.COMPANIES.items()))
+    check("the switcher lists every company on every page",
+          all(all(f"href='{c.report_url}'" in pg for c in REG.COMPANIES.values()) for pg in list(pages.values()) + [cmp_page]))
+    check("unknown company: no page", web.company_page("nobody") is None)
+    lq = R.analyse("linden-quay")
+    kinds = {r["check"] for r in lq["rules"]}
+    check("Linden Quay: the rules find the blind-test problems (double-booked pool, fired tripwire, gate before its "
+          "prerequisite, unmonitored deletion, stale status, overdue handbook)",
+          {"shared capacity over-committed", "tripwire met, still armed", "gate before its prerequisite", "unmonitored",
+           "register not updated", "overdue follow-up"} <= kinds, str(sorted(kinds)))
+    fe = json.load(open(REG.get("linden-quay").fresh_eyes, encoding="utf-8"))
+    check("Linden Quay: the saved AI read has the definition change the rules can't see (support resolution)",
+          any("definition" in f["title"].lower() and "support" in f["title"].lower() for f in fe["findings"]))
+    check("Linden Quay: most robust plan is home growth, 2 reactions to break; the surcharge plan breaks most often",
+          lq["plans"][0]["plan"] == "home-hold" and lq["plans"][0]["distance_to_failure"] == 2
+          and lq["plans"][-1]["plan"] == "balanced-pass", str([p["plan"] for p in lq["plans"]]))
+    check("Linden Quay: Nordics must win 1.61x the UK's share points (blind-test finding E3)",
+          round(lq["wwhtbt"]["ratio"], 2) == 1.61 and lq["wwhtbt"]["a"] == "Nordics")
+    v = R.analyse("vireon")
+    check("Vireon: the generic report agrees with the overview: US + hold breaks least often", v["plans"][0]["plan"] == "us:hold")
+    check("Vireon: what would have to be true is 2.45x, the same number as the case engine", round(v["wwhtbt"]["ratio"], 2) == 2.45)
+    check("Vireon: the generic rules see the unmonitored sea-demand and one-market-focus",
+          {"sea-demand", "one-market-focus"} <= {x["a"]["assumption_id"] for x in v["assumptions"] if x["band"] == "unwatched"})
+    e = v["economy"]
+    check("Vireon economy: 11 open orders worth €6.2M, 15% levy, margin 18% with it (the case's figure)",
+          e["orders"] == 11 and abs(e["order_list"] - 6.2e6) < 1 and e["levy_rates"] == [0.15]
+          and round(e["order_margin_after"] * 100) == 18)
+    check("comparison page has a column per company", all(f"aria-label='{c.name}'" in cmp_page for c in REG.COMPANIES.values()))
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
@@ -434,4 +524,6 @@ if __name__ == "__main__":
     duty_from_ship_date(world)
     judge_upgrades(world)
     parametric_model(world)
+    timing_locks(world)
+    company_reports()
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

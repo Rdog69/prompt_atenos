@@ -2,6 +2,14 @@
 
 A full pass over the roadmap (stretch goals included), the code, the docs and the pitch claims.
 
+## Astra's second review (Sat 28 Nov, ~20:30): two timing bugs, fixed
+
+Astra scored the build 8.5/10 and found two bugs that could distort a recommendation. We reproduced both to the euro and fixed them, with tests (`timing_locks` in `test_world.py`):
+- A later switch repriced orders that had already shipped. Switching from holding prices to a surcharge on 15 Dec added €60,600 and €50,600 to the two orders that had shipped by then (€111,200 of retroactive revenue). The state now keeps a dated timeline of tariff responses (`State.set_tariff`, `econ.tariff_at`), and each order pays the terms in force on its ship date.
+- US assembly started its ramp-up from the case date, whenever it was chosen. Choosing it on 20 Jan moved the same four orders as choosing it in November. The ramp-up now starts on the day leadership commits. Chosen on 20 Jan, the cell opens after the last order ships and moves none; chosen on 15 Dec, it takes only the last two.
+
+Astra also asked us to show the range of effort assumptions the pay-plan finding holds over. `breakplan.effort_range` computes it: the pay plan is the single biggest risk while SEA effort falls below 74%, and breaks the drafted plan on its own below 61%. The AI runs measured about 33%. The range is on the home page under the headline number.
+
 ## Fixed in this audit
 
 | Hole | Found by | Fix |

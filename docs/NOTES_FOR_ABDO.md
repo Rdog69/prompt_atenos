@@ -2,6 +2,24 @@
 
 For Abdo and his Claude. Newest first. Frank owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own how the pages look.
 
+## Sat 28 Nov, ~21:00: a board report for each company, and a company switcher
+
+New pages, all built from generic code (`rehearsal/report.py`, `registry.py`), styled to match `/`:
+- `/c/vireon` and `/c/linden-quay`: the same board report for both companies;
+- `/companies`: both companies side by side, including how their economies differ.
+
+The header now has the Rehearse logo and a company switcher with each company's logo. Linden Quay's nav shows section anchors, because it has no other pages.
+
+Prominence for the report, top to bottom:
+1. **Hero**: logo, name, tagline, description, "On the table", facts, then the four key numbers. Same weight as the hero on `/`.
+2. **What leadership should know**: three columns (rules, AI read, economics). It's the most important band. Keep the three columns side by side, so a judge sees where two reads agree.
+3. **How the money works**: four cards and the markets table. Medium.
+4. **Plans compared** and **What would have to be true**: medium.
+5. **Decisions with tripwires and readings**, **Which assumptions are watched**: medium. Keep the red notes visible.
+6. **Who reacts**, **How this report was made**: normal. The method band says Linden Quay has no live rehearsal yet.
+
+On `/`, the trust band now links the blind company and the comparison page, and the first key number states the effort range it holds over (below 61%; measured about 33%).
+
 ## Sat 28 Nov, ~20:45: everything below is now implemented, plainly. Restyle it
 
 All the content from the earlier entries is now built into `rehearsal/web.py`, `story.py` and `graph.py` on our branch, with minimal styling. Copy the content and style it however you like. What matters for judges is **how prominent** each element is, so here is the ranking, by importance and impact on a judge who spends about five minutes.

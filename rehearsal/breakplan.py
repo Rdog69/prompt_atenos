@@ -277,6 +277,30 @@ def build_events(w: World, A: Assumptions) -> list[Event]:
     return ev
 
 
+def effort_range(w: World, loss: float = 0.25, spearhead: str = "sea", tariff: str = "hold") -> dict:
+    """How far the sales director's SEA effort must fall for the pay-plan reaction to (a) be the single biggest risk to
+    the drafted plan and (b) break it on its own. The measured effort (AI runs, ~0.30-0.35) sits far below both, so the
+    claim doesn't hang on the exact number (Astra's review: state the range the recommendation holds over)."""
+    def drops(eff: float):
+        A = Assumptions({"sea_effort_misaligned": eff})
+        ev = {e.eid: e for e in build_events(w, A)}
+        base = value_with(w, spearhead, tariff, A, ())
+        d = {k: base - value_with(w, spearhead, tariff, A, (e,)) for k, e in ev.items()}
+        pay = d.pop("sales:sea_effort_cut")
+        return pay, max(d.values()), base
+
+    def bisect(ok) -> float:
+        lo, hi = 0.0, 1.0  # ok(lo) is True, ok(hi) is False; 14 halvings = 0.01% precision
+        for _ in range(14):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        return lo
+    biggest = bisect(lambda e: drops(e)[0] > drops(e)[1])
+    alone = bisect(lambda e: drops(e)[0] >= loss * drops(e)[2])
+    return {"biggest_below": biggest, "breaks_alone_below": alone,
+            "measured": Assumptions()["sea_effort_misaligned"]}
+
+
 # ---------------------------------------------------------------- levers (pre-committed responses)
 LEVERS: dict[str, tuple[str, Callable[[State, Assumptions], None]]] = {
     "realign": ("Realign the 2027 incentive plan with the spearhead market (before it is signed in December)",

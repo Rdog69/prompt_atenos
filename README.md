@@ -21,12 +21,12 @@ AI plays the people. Code computes every euro, hour and deadline from Atenos's 3
 The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
 
 Why trust it:
-- 89 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency).
+- 121 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency, terms locked at shipment).
 - 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
 - A backtest on the case's own (synthetic) 2025 surcharge gets the direction right 3 times out of 3.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
 
-The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. The finding doesn't depend on the exact cut: the pay plan stays the biggest single risk as long as effort falls below 74%, and breaks the plan on its own below 61%. The AI runs put it at about 33%. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
 
 ### ELI5
 
@@ -166,6 +166,21 @@ A second company needs a JSON file, not new code:
     py -3 rehearsal/company.py rehearsal/companies/vireon.json
 
 What stays company-specific is the drivers that feed those blocks: for Vireon, Brno's day-by-day schedule, which orders a US cell can take, and the duty on each order's ship date.
+
+### A board report for every company
+
+Each company in [`rehearsal/registry.py`](rehearsal/registry.py) gets the same board report at `/c/<company>`, built by [`rehearsal/report.py`](rehearsal/report.py) from generic code only: [`/c/vireon`](https://rehearse-ochre.vercel.app/c/vireon) and [`/c/linden-quay`](https://rehearse-ochre.vercel.app/c/linden-quay). [`/companies`](https://rehearse-ochre.vercel.app/companies) puts the two side by side. The report has the same sections for both companies:
+- who the company is, with its logo, and how it makes money;
+- the four key numbers;
+- what leadership should know, from the register rules, a saved fresh-eyes AI read and the economics;
+- each decision with its tripwire and today's readings;
+- which assumptions are watched;
+- who reacts and how likely;
+- the plans compared;
+- what would have to be true;
+- how the report was made.
+
+The page calls no model. Vireon also has the live rehearsal (18 hand-written AI actors and recorded runs). Linden Quay doesn't yet: its reactions are the odds written in its config, and the report says so. A header switcher moves between companies.
 
 ## Modules
 

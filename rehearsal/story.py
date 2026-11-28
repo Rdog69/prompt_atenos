@@ -33,9 +33,13 @@ def key_numbers(w: World, drop: float, base: float) -> str:
     eff = PR.COUNTS[("sales:sea_effort_cut", "misaligned")]
     d, r, u = PR.LIVE_BROKEN["sea:hold"], PR.LIVE_BROKEN["sea_aligned:hold"], PR.LIVE_BROKEN["us:hold"]
     conf = assumption_conflicts(w)
+    import breakplan as B
+    rng = B.effort_range(w)
     tiles = [
         ("1 reaction", f"breaks the proposal as drafted: the sales director answering the 2027 pay plan "
-                       f"costs {eur(drop)} of {eur(base)}.", "Structural search over every combination of reactions"),
+                       f"costs {eur(drop)} of {eur(base)}.",
+         f"Structural search over every combination of reactions. Holds if SEA effort falls below {rng['breaks_alone_below']:.0%} "
+         f"(the AI runs: about {rng['measured']:.0%}); the pay plan is the biggest single risk below {rng['biggest_below']:.0%}"),
         (f"{eff[0] / eff[1]:.0%}", f"of {eff[1]} live worlds: the AI sales director cuts Southeast Asia effort while the "
                                   f"pay plan stays as drafted. Once it's realigned: 0%.", "Abdo's live runs, Qwen on CSC"),
         (f"{u[0]}% · {PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]}",
