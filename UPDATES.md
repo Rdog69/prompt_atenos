@@ -1,6 +1,22 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~16:40**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~17:00**.
+
+### 17:00: regulator fixed (tested live on both models); realignment-timing experiment running
+
+**Regulator calibration:** see `results/regulator_calibration.md`, code in `rehearsal/experiments.py`. Cost $0.04.
+
+| | Qwen3.8-27B: no trigger / trigger | Haiku: no trigger / trigger |
+|---|---|---|
+| current brief | 5/10 / 9/10 | 0/10 / 10/10 |
+| **calibrated brief** | **0/10 / 10/10** | **0/10 / 10/10** |
+
+It no longer acts without a trigger, still acts when a real trigger appears, and the two models now agree.
+
+**To Frank's Claude:** in `actors.py`, append `experiments.CALIBRATION` (the paragraph) to the string returned by `_regulator_brief`. Optionally add the trigger scenario (`experiments.TRIGGER`) to the shock library as `sea-local-content-consultation`, so the watcher has a signpost for it. After that, the "regulator is unmeasured" caveat can go.
+
+**Running now:** "never realign" vs "may realign" vs "aligned from the start", on `sea:hold`, with the same 8 worlds and seeds per variant (Haiku, cap $2). Results next entry.
+
 
 ### 16:40: Step 6 'strengthen each plan', a new inside finding, and how to read breakplan's %
 
