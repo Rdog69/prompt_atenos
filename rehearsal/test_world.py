@@ -276,6 +276,15 @@ def backtest_leakage() -> None:
     check("actual lost-on-price share 18.8% -> 37.9%", abs(act["pre"]["all"]["price_share_of_losses"] - 18.8) < 0.1
           and abs(act["post"]["all"]["price_share_of_losses"] - 37.9) < 0.1)
     check("local rivals +1.5 pts by Aug 2025", abs(act["rival_price_change_pct"] - 1.5) < 1e-9)
+    backtest.use("oct25")
+    P2 = {c: backtest.prompts(c) for c in backtest.MOVE}
+    a2 = backtest.actuals()
+    check("episode 2 (8% -> 12%, Oct 2025): no date after 30 Sep 2025 in any actor's data",
+          all(not backtest.leakage(v[2]) for p in P2.values() for v in p.values()))
+    check("episode 2 actuals: win 47.7% -> 40.7%, lost on price 35.7% -> 45.7%, rivals hold",
+          abs(a2["pre"]["all"]["win_rate"] - 47.7) < 0.1 and abs(a2["post"]["all"]["win_rate"] - 40.7) < 0.1
+          and abs(a2["post"]["all"]["price_share_of_losses"] - 45.7) < 0.1 and a2["rival_price_change_pct"] == 0)
+    backtest.use("jun25")
 
 
 def time_and_previews(w: World) -> None:
@@ -499,6 +508,10 @@ def stress_test() -> None:
           and S.challenge({"share_gain_pp_per_m_sea": ["0.3"]})["verdict"]["verdict"] == "flips")
     check("step 4: tipping points sit far from our numbers (SEA rate +50% or more, US rate -30% or more)",
           s["tip_sea"] > 1.5 * Assumptions()["share_gain_pp_per_m_sea"] and s["tip_us"] < 0.7 * Assumptions()["share_gain_pp_per_m_us"])
+    anc = S.share_anchor(s)
+    check("step 4: the share-gain ratio is anchored in the deal record (US ~2x SEA per opportunity; flips only past ~2.3x cost)",
+          1.9 < anc["data_ratio"] < 2.3 and anc["cost_to_flip"] > 2.0 and anc["cost_assumed"] < anc["cost_to_flip"]
+          and abs(anc["flip_ratio"] - (s["tip_us"] / s["share_us"]) * anc["model_ratio"]) < 0.02, str(round(anc["cost_to_flip"], 2)))
     check("step 4: bad input is clamped, not a crash", S.challenge({"share_gain_pp_per_m_sea": ["nan"], "tariff_deal_p": ["500"]}) is not None)
     m = {x["claim"][:30]: x["holds"] for x in S.models()}
     check("both models: the pay-plan effect and US + hold robustness hold on both; realigning alone is Qwen only",

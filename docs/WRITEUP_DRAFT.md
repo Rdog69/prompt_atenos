@@ -11,6 +11,7 @@
 **One-line pitch:** Rehearse a strategic move against the customers, rivals, distributor and your own people who will answer it, see what breaks and what it costs to prevent, then let a watcher tell you which rehearsed branch reality is on.
 
 **Links:**
+- Start here, the story in 10 one-screen chapters: https://rehearse-ochre.vercel.app/story
 - Live site: https://rehearse-ochre.vercel.app
 - Stress test, one decision end to end: https://rehearse-ochre.vercel.app/stress
 - Replay of a live AI run: https://rehearse-ochre.vercel.app/replay
@@ -41,11 +42,12 @@ Rehearse, live on Vireon's case and on a second company.
 
 An AI CEO responds each round, choosing between options that code has already priced. Surprises arrive along the way: a fitter leaves, a tariff deal lands, a rival poaches sellers.
 
-**The stress test** takes one decision through four steps, each computed by the model:
-1. **The recommendation:** put the €6M in the US and hold US prices. Before anyone reacts, Southeast Asia with the pay plan realigned is worth €30k more. Once reactions are drawn at the odds measured in live runs, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
-2. **What breaks it:** every way the US plan fails runs through the distributor. Grant that Harbor Ridge cooperates, and no combination of up to three reactions breaks it.
-3. **The cheapest response, with an owner and a deadline:** hold prices, decided by the CCO and CFO before the first order ships on 30 Nov. In the live runs Harbor Ridge resisted in 9% of worlds when prices were held and 43% when they were surcharged. Holding gives up €620k of surcharge if nobody reacts, but it's worth €243k more across the sampled worlds. A second finding nobody planned: if the team picks Southeast Asia anyway, the cautious move of holding €1M back for the US is what breaks it. The hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose exactly that hedge in 27 of 30 live worlds. We then gave the hedge its full option value: the unused money reaches Southeast Asia late if no deal comes. It can then pay on average, but it still makes the plan fall short 2 to 5 times as often in every variant. It buys upside with robustness, so if you hold it, agree the release date now.
-4. **The judge's turn:** change an assumption and the page re-runs the same worlds, then says whether the recommendation survives, flips or is too close to call. It survives 0% odds of a tariff deal. It flips if the real US share gain per €1M is 37% below our assumption, or Southeast Asia's 58% above it.
+**The stress test** takes one decision from recommendation to objection:
+1. **The recommendation:** put the €6M in the US and hold US prices. On paper Southeast Asia looks slightly better. Once the world reacts, the US plan is the best of four in 70% of 2,000 sampled worlds.
+2. **What breaks it:** every way the US plan fails runs through one partner, the distributor Harbor Ridge.
+3. **The cheapest response, with an owner and a deadline:** hold prices, decided by the CCO and CFO before the first order ships on 30 Nov. Harbor Ridge resisted about one time in ten when prices were held, and four in ten when they were surcharged.
+4. **The surprise:** if the team picks Southeast Asia anyway, the cautious move of holding €1M back for the US is what breaks it. The AI CEO chose exactly that hedge in 27 of 30 live worlds. Even with its full option value, it makes the plan fall short several times as often, so if you hold it, agree the release date now.
+5. **The judge's turn:** change an assumption and the same worlds re-run, then the page says whether the recommendation survives, flips or is too close to call. The weakest numbers are the share-gain rates, which we had to invent. Only their ratio decides, and Vireon's deal record pins it: a US opportunity brings in about twice what an Asian one does. The answer flips only if a US opportunity costs more than 2.3× as much to create, and our rates already assume 1.5×.
 
 **What a leadership team of 5-8 gets:**
 - a one-page pre-read per executive, with the question only they can answer;
@@ -81,15 +83,15 @@ Atenos's product watches decisions after they're made. Rehearse covers the time 
 
 ## Why trust it
 
-1. **The maths:** 145 automated checks, including every figure the case publishes, a mutation test of the tripwire detector, and a lock that stops a later policy from repricing shipped orders.
+1. **The maths:** 148 automated checks, including every figure the case publishes, a mutation test of the tripwire detector, and a lock that stops a later policy from repricing shipped orders.
 2. **Grounding:** 98% of the figures the actors cite trace to their data or a shown calculation.
-3. **A backtest:** we froze Vireon's (synthetic) history at 31 May 2025 and rehearsed its June 2025 surcharge. The actors got the direction right on all three outcomes and beat "nothing changes" on all three. They missed the rivals' price move, and we say so on the home page.
+3. **Two backtests:** we froze Vireon's (synthetic) history the day before two of its own past price moves (the 8% surcharge in June 2025 and the raise to 12% in October) and rehearsed each one. Across both, the actors called the direction right on 6 of 6 outcomes and got the win rate within 2.2 points both times. Episode 2 used episode 1's scoring rules unchanged. Both times they overstated how much customers blame price, and we say so on the site.
 4. **Against a plain prompt:** an LLM given all 31 files finds 7 of 20 planted problems. Our analysis plus a fresh-eyes AI pass finds 17 to 19 in every run, and 4 of 4 problems we hid. A judge from a different model family graded it.
 5. **A blind test:** an outside reviewer wrote a second company with 8 hidden problems and kept the answer key. We committed our findings before opening it: 8 of 8.
 6. **Robustness, not a forecast:** each claim states the range it holds over. The pay-plan risk holds for any effort cut below 61% (the AI runs measured about 33%), and the stress test shows where each assumption would flip the recommendation.
 
 **Limits we state on the site:**
-- the share-gain rates are invented, and they're the weak point;
+- the share-gain rates are invented. We check their ratio against the deal record, but the cost of creating an opportunity in each market is still an assumption;
 - one AI CEO stands in for a leadership team;
 - the samples are small (30-50 worlds per plan);
 - the data is the challenge's synthetic case.
@@ -106,14 +108,15 @@ Atenos's product watches decisions after they're made. Rehearse covers the time 
 
 | Claim | Source |
 |---|---|
-| 70% / 3% / €30k / €620k / €243k / €250k / 37% / 58% | `/stress`, `rehearsal/demo/stress.json` |
+| 70% / 27 of 30 | `/stress`, `rehearsal/demo/stress.json` |
+| ~2× revenue per opportunity, flips past 2.3×, we assume 1.5× | `stress.share_anchor()`, `/stress` step 4 |
 | 9% vs 43% Harbor Ridge resistance | `rehearsal/priors.py` `HARBOR_RESIST` (Qwen) |
 | 356/400, 0/355, 25/30, 0/30 | `priors.py`, `docs/RERUN.md` |
 | 6% and 1 of 30; 32% → 18% vs 19 → 21 of 30 | `priors.py`, `docs/RERUN.md` |
 | 27 of 30 CEO reserve | `docs/RERUN.md` |
 | 98% grounding | `docs/RERUN.md` (97.7-98.1%), README |
-| 145 checks | `py -3 rehearsal/test_world.py` |
-| Backtest 3/3 | `docs/BACKTEST.md` |
+| 148 checks | `py -3 rehearsal/test_world.py` |
+| Backtests 6 of 6, win rate within 2.2 pts | `docs/BACKTEST.md` |
 | 7 of 20 vs 17-19, 4 of 4 | `docs/BASELINE.md` (Qwen judge) |
 | 8 of 8 blind | `docs/BLIND_TEST.md` |
 | 61% / 33% effort range | home page, `breakplan.effort_range` |

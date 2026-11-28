@@ -12,29 +12,20 @@ Live site: https://rehearse-ochre.vercel.app ([stress test](https://rehearse-och
 
 ## TL;DR
 
-Vireon's leadership is about to commit €6M to Southeast Asia and still has to decide how to answer a 15% US tariff. Before they commit, this tool plays both moves against the people who will respond, over several rounds:
-- outside the company: 11 US customers, the US distributor, two rivals and a regulator;
-- inside it: the sales director, the Singapore team, the Brno plant and an AI CEO.
+**Start here: [the story](https://rehearse-ochre.vercel.app/story)** (10 one-screen chapters; step with → or space). It ends with a link into the full report.
 
-AI plays the people. Code computes every euro, hour and deadline from Atenos's 31 data files.
+Vireon's leadership is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. Rehearse plays both moves against the 18 people who will answer them: customers, the distributor, rivals and a regulator outside the company, and the sales director, the Singapore team and the plant inside it. AI plays the people. Code computes every euro from Atenos's 31 data files.
 
-The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
+What it found:
+1. **The proposal's own pay plan sabotages it.** When the 2027 pay plan is announced, the AI sales director reads it, sees it pays for US bookings, and cuts Southeast Asia effort. No rule told it to. It did this in nearly 9 of 10 worlds, on two AI model families. Realigning the plan before it's signed in December is the cheapest fix.
+2. **Put the €6M in the US and hold prices.** It's the plan that holds up best once the world reacts. Every way it fails runs through one partner, the distributor Harbor Ridge, and holding prices keeps it on side. Owner: the CCO and CFO. Deadline: 30 November, when the first order ships.
+3. **The cautious hedge is the trap.** If the team still picks Asia, holding €1M back "in case tariffs end" is what breaks the plan. The AI CEO chose that hedge on its own in 27 of 30 worlds.
 
-Why trust it:
-- 145 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency, terms locked at shipment).
-- 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
-- A backtest on the case's own (synthetic) 2025 surcharge gets the direction right 3 times out of 3.
-- A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
+Why trust it: we rehearsed two of the case's own past price moves with the AI frozen on the day before, and it called the direction right 6 times out of 6. It also overstates how much customers blame price, and the pages say so. On a company an outsider wrote with hidden problems, it found 8 of 8. The one invented number that matters (how much market €1M buys) is checked against Vireon's deal record: the answer only flips if a US deal costs over 2.3× as much to win as an Asian one.
 
-The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. The finding doesn't depend on the exact cut: the pay plan stays the biggest single risk as long as effort falls below 74%, and breaks the plan on its own below 61%. The AI runs put it at about 33%. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+The output is what the brief asks for: plans, contingencies, decision points, risks, opportunities and signals to watch. It also writes new rows for Atenos's own decision register, which a watcher then checks every 6 hours.
 
-The [stress test](https://rehearse-ochre.vercel.app/stress) takes that decision through four steps, each computed by the model:
-1. The recommendation: put the €6M in the US and hold prices. Before anyone reacts, SEA with the pay plan realigned is worth €30k more. Once reactions are drawn at their measured odds, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
-2. Grant the friendly assumption: every way the US plan breaks runs through the distributor, Harbor Ridge. Grant that it cooperates, and no combination of up to three reactions breaks the plan.
-3. The cheapest response: keeping Harbor Ridge on side means holding prices (owner: the CCO and CFO; decide by 30 Nov, when the first order ships). Holding gives up €620k of surcharge if nobody reacts, but across the sampled worlds it's worth €243k more than a full surcharge. If the team still picks SEA, the cautious move of holding €1M back for the US is what breaks it: the hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose that hedge in 27 of 30 live Haiku worlds.
-4. The judge's turn: change the weakest assumptions and see whether the recommendation survives, flips or is too close to call. It survives 0% odds of a tariff deal. It flips if the real US share-gain rate is 37% below our invented one, or the SEA rate 58% above ours.
-
-A last table shows which conclusions hold on both AI models (Qwen and Haiku) and which depend on one.
+Demo script: [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md). Hub write-up: [`docs/WRITEUP_DRAFT.md`](docs/WRITEUP_DRAFT.md). Every page is also JSON at [`/api`](https://rehearse-ochre.vercel.app/api).
 
 ### ELI5
 
@@ -46,26 +37,32 @@ At the end you see which plans break, how easily, and what to agree today so you
 
 The full 5-10 minute demo script is [`docs/DEMO_SCRIPT.md`](docs/DEMO_SCRIPT.md), the hub write-up draft is [`docs/WRITEUP_DRAFT.md`](docs/WRITEUP_DRAFT.md), and every page's content is also JSON at [`/api`](https://rehearse-ochre.vercel.app/api).
 
-## The 3-minute demo
+## The numbers behind the TL;DR
 
-1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the top of the page.**
-   - Four numbers, each with its source: 1 reaction breaks the proposal; the AI sales director cuts SEA effort in 89% of 400 live worlds; the US with prices held breaks least on two AI models (6%, and 1 of 30); and no tariff level keeps both decisions safe.
-   - The register graph shows the two bets that can't both hold, and the assumptions nothing watches.
-2. **0:40, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
-   - The pay plan becomes visible inside the company. Open the replies: the AI sales director says its pay is highest when it focuses on the US, and cuts SEA effort to 30%.
-   - Outside actors never see the plan.
-   - The AI CEO finds the fix on its own: realign the plan.
-3. **1:20, [`/stress`](https://rehearse-ochre.vercel.app/stress), steps 2 to 4.**
-   - Every way the US plan breaks runs through Harbor Ridge, and holding prices keeps it on side: €620k forgone, owner and deadline on the card.
-   - The hedge that breaks the SEA plan, which the AI CEO chose on its own.
-   - Hand the judge step 4: they type their own SEA share rate and watch it survive or flip.
-4. **1:40, back on `/`: what to decide, and by when.**
-   - The first deadline is the tariff response, before the first order ships on 30 Nov.
-   - The war-room brief: hold US prices, and if the team picks SEA, realign the pay plan before it's signed in December.
-5. **2:15, [`/watch`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15) with the time leap.**
-   - On the case date the watcher reports the branches *tariffs stay*, *Brno squeeze* and *protection drift*, and flags the pay-plan branch as a blind spot, because no instrument can see it.
-   - On 15 Feb it flips to *tariff deal* and surfaces the response agreed in advance.
-6. **2:45, "Why trust it" on `/`:** the backtest on the case's own (synthetic) 2025 surcharge, the plain-LLM comparison, and where the actors were wrong ([`docs/BACKTEST.md`](docs/BACKTEST.md), [`docs/BASELINE.md`](docs/BASELINE.md)).
+
+Vireon's leadership is about to commit €6M to Southeast Asia and still has to decide how to answer a 15% US tariff. Before they commit, this tool plays both moves against the people who will respond, over several rounds:
+- outside the company: 11 US customers, the US distributor, two rivals and a regulator;
+- inside it: the sales director, the Singapore team, the Brno plant and an AI CEO.
+
+AI plays the people. Code computes every euro, hour and deadline from Atenos's 31 data files.
+
+The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
+
+Why trust it:
+- 148 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency, terms locked at shipment).
+- 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
+- Backtests on two of the case's own (synthetic) 2025 price moves, each frozen on the day before, get the direction right 6 times out of 6 and the win rate within 2.2 points both times. Both times they overstate how much customers blame price.
+- A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
+
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. The finding doesn't depend on the exact cut: the pay plan stays the biggest single risk as long as effort falls below 74%, and breaks the plan on its own below 61%. The AI runs put it at about 33%. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+
+The [stress test](https://rehearse-ochre.vercel.app/stress) takes that decision through four steps, each computed by the model:
+1. The recommendation: put the €6M in the US and hold prices. Before anyone reacts, SEA with the pay plan realigned is worth €30k more. Once reactions are drawn at their measured odds, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
+2. Grant the friendly assumption: every way the US plan breaks runs through the distributor, Harbor Ridge. Grant that it cooperates, and no combination of up to three reactions breaks the plan.
+3. The cheapest response: keeping Harbor Ridge on side means holding prices (owner: the CCO and CFO; decide by 30 Nov, when the first order ships). Holding gives up €620k of surcharge if nobody reacts, but across the sampled worlds it's worth €243k more than a full surcharge. If the team still picks SEA, the cautious move of holding €1M back for the US is what breaks it: the hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose that hedge in 27 of 30 live Haiku worlds.
+4. The judge's turn: change the weakest assumptions and see whether the recommendation survives, flips or is too close to call. It survives 0% odds of a tariff deal. It flips if the real US share-gain rate is 37% below our invented one, or the SEA rate 58% above ours. Only the ratio of the two rates decides, and Vireon's deal record pins it: a closed US opportunity brings in about €94k and an Asian one €45k, so the answer flips only if a US opportunity costs more than 2.3× as much to create (our rates already assume 1.5×).
+
+A last table shows which conclusions hold on both AI models (Qwen and Haiku) and which depend on one.
 
 ## How it maps to the challenge
 
@@ -246,7 +243,7 @@ The page calls no model. Vireon also has the live rehearsal (18 hand-written AI 
 
 ```mermaid
 flowchart LR
-    T["1 · Is the maths right?<br/>145 checks, mutation test"] --> G["2 · Do actors stick to the facts?<br/>grounding 98%"]
+    T["1 · Is the maths right?<br/>148 checks, mutation test"] --> G["2 · Do actors stick to the facts?<br/>grounding 98%"]
     G --> S["3 · Is the behaviour stable?<br/>seeds + 2 AI models"]
     S --> B["4 · Is it realistic?<br/>backtest on 2025"]
     B --> P["5 · Is it better than a plain prompt?<br/>baseline + hidden anomalies"]
@@ -257,7 +254,7 @@ flowchart LR
 | 1. Correctness | Every case figure reproduced (€6.2M open orders, margin 31% → 18%, €620k extra duty, the €32,068 rebate…). Tripwire detector: 100% on 1,836 mutated datasets | free |
 | 2. Grounding | 98.1-98.2% of numbers in actors' claims match a number in their prompt, or a calculation shown with its inputs (target 99%). Numeric consistency only, not attribution. All 741 live replies were real AI replies (0 fallbacks) | n/a |
 | 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds, 0 failures, grounding 98-99%): effort cut in 89% of misaligned worlds (356/400, 95% CI 86-92%) vs 0% aligned (0/355, CI 0-1%); the two halves of the sample agree within 2 points on average. The regulator behaved differently in the two models (Haiku 0/39, Qwen 592/600). Abdo's calibration fixed that: with a brief that says rule changes need a trigger, both models act 0/10 without one and 10/10 with one, so the regulator is now a trigger (`sea-local-content-consultation`), not a base rate | $0.55 + free (CSC) |
-| 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't) | $0.05 |
+| 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't). **Episode 2**, the surcharge raised from 8% to 12% on 1 Oct 2025, with the rules fixed beforehand: direction 3/3 again, win rate 40.0% vs 40.7% actual; it overstates price blame again (+14 pts) and the distributor's drop (−7% vs −2%) | $0.05 + $0.06 |
 | 5. Baseline + hidden anomalies ([details](docs/BASELINE.md)) | Same model given all the CSVs and a plain prompt: 7.7 of 18 planted issues and 3.7 of 4 hidden anomalies; it never finds the ones that need arithmetic across files. Given our analysis, the model anchors on it (2.7 of 4 hidden), so we pair the code with a fresh-eyes pass: 15-16 of 18 + 4 of 4 in every seed | $0.48 |
 
 ### What the live AI runs showed

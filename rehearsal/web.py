@@ -255,9 +255,9 @@ def stress_page(q: dict) -> bytes:
              f"flips only below {d['tip_mult']:.2f}×" if d["tip_mult"] is not None else "survives from 0.5× to 4×",
              f"ours: {d['multiplier']:g}× (an assumption)"),
             ("SEA share points per €1M", f"flips above {d['tip_sea']:.2f}" if d["tip_sea"] is not None else "survives",
-             f"ours: {d['share_sea']:g} (invented)"),
+             f"ours: {d['share_sea']:g} (invented; ratio checked below)"),
             ("US share points per €1M", f"flips below {d['tip_us']:.3f}" if d["tip_us"] is not None else "survives",
-             f"ours: {d['share_us']:g} (invented)")]
+             f"ours: {d['share_us']:g} (invented; ratio checked below)")]
     tip_cards = "".join(f"<div class='card'><div class='muted'>{esc(k)}</div><div class='big2'>{esc(v)}</div>"
                         f"<div class='muted'>{esc(src)}</div></div>" for k, v, src in tips)
     mrows = "".join(f"<tr><td><b>{esc(m['claim'])}</b>"
@@ -269,6 +269,7 @@ def stress_page(q: dict) -> bytes:
     lead0 = a["v0"] - r["v0"]
     sea_off = d["tip_sea"] / d["share_sea"] - 1 if d["tip_sea"] else float("nan")
     us_off = 1 - d["tip_us"] / d["share_us"] if d["tip_us"] else float("nan")
+    anc = S.share_anchor(d)
     hero = f"""<div class="hero"><h1>Stress-test the decision.</h1>
 <p class="lede">One decision, four steps: what we recommend and why, what breaks it, the cheapest response that protects
 it, and whether it survives your objections. Each step is computed by the model; the page reads it out.</p>
@@ -338,6 +339,12 @@ for upside.</p>
 weakest numbers in the model, because we invented them. The recommendation flips if the US rate is
 {us_off:.0%} lower than ours or the SEA rate {sea_off:.0%} higher.</p>
 <div class="grid">{tip_cards}</div>
+<div class="card" style="margin-top:22px"><div class="muted">Checked against Vireon's own deal record</div>
+<p><b>Only the ratio of the two rates decides, and the data pins it down.</b> Over the 12 months to {anc['months'][1]}, a closed US
+opportunity (won or lost) brought in {eur(anc['us_rev_per_opp'])} and a Southeast Asian one {eur(anc['sea_rev_per_opp'])}
+({anc['n_us']} and {anc['n_sea']} opportunities, deals_closed_monthly.csv). So the recommendation flips only if creating a US
+opportunity costs more than {anc['cost_to_flip']:.1f}× what an Asian one costs. Our invented rates already assume
+{anc['cost_assumed']:.1f}×.</p></div>
 <p class="lede2" style="margin-top:28px">Change any of them, or switch the AI CEO's behaviour, and the same worlds are re-run.</p>
 {form}{result}</div></div>
 <div class="band alt"><div class="inner"><div class="step">What if your AI is wrong?</div>
@@ -419,7 +426,7 @@ def api(path: str, q: dict):
     if path == "/api/headline":
         return headline()
     if path == "/api/stress":
-        return {**S.load(), "models": S.models()}
+        return {**S.load(), "models": S.models(), "share_anchor": S.share_anchor()}
     if path == "/api/stress/challenge":
         ch = S.challenge(q)
         if ch is None:
@@ -970,13 +977,14 @@ order ships on 30 November, to a customer that asked for price protection.</p>
 <p class="note">Hover a date for the owner and the reason. Every executive's part is on their <a href="/prereads">pre-read</a>,
 and the whole plan fits in the <a href="/memo">decision memo</a>.</p></div></div>
 <div class="band alt"><div class="inner"><h2>Why trust it, starting with where it was wrong.</h2>
-<p class="lede2">We tested the AI actors on the case's own (synthetic) 2025 surcharge, using only data from before it. They
-were wrong twice: they held prices when the real rivals raised them 1.5 points, and they made water utilities too
-price-sensitive. They got the direction of the three outcomes the surcharge moved right, and beat "nothing changes" on all three.</p>
+<p class="lede2">We tested the AI actors on two of the case's own (synthetic) price moves, the 8% surcharge of June 2025 and
+the raise to 12% that October, each time using only data from before the move. Their consistent error: they overstate how
+much customers blame price, by 12 to 14 points both times. In June they also held prices when the real rivals raised them
+1.5 points. They got the direction of all 6 outcomes the moves changed right, and the win rate within 2.2 points both times.</p>
 {story.trust_row()}
 <p class="note">Any company is a config: the same engine reproduces Vireon's numbers to the cent from a JSON file and ran
 the <a href="/c/linden-quay">blind company</a> with no new code (<a href="/companies">both companies side by side</a>). Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a
-regulator calibrated on both, and 145 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
+regulator calibrated on both, and 148 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
 
 
 # ---------------------------------------------------------------- rehearsal

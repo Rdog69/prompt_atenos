@@ -51,6 +51,7 @@ def build(w: World) -> str:
     triggers = [d for d in dps if not d["date"]]
     reads = L.prereads(w)
     ST = stress.load()
+    ANC = stress.share_anchor(ST)
 
     lines = [
         "# Decision memo: the 2027 spearhead and the US tariff response",
@@ -87,7 +88,10 @@ def build(w: World) -> str:
         f"of a deal rise toward 40%). Commit the full budget, or agree the release date now.",
         f"- **What would flip this:** the recommendation survives 0% odds of a tariff deal. It flips only if the real US "
         f"share gain per €1M is {1 - ST['tip_us'] / ST['share_us']:.0%} below our assumption, or SEA's "
-        f"{ST['tip_sea'] / ST['share_sea'] - 1:.0%} above it. Both rates are assumptions: that's the number to argue about "
+        f"{ST['tip_sea'] / ST['share_sea'] - 1:.0%} above it. Both rates are assumptions, but only their ratio decides, and "
+        f"Vireon's deal record pins it: a US opportunity brings in {eur(ANC['us_rev_per_opp'])}, an SEA one "
+        f"{eur(ANC['sea_rev_per_opp'])}. It flips only if a US opportunity costs over {ANC['cost_to_flip']:.1f}× as much to "
+        f"create; we already assume {ANC['cost_assumed']:.1f}× "
         f"([stress test](https://rehearse-ochre.vercel.app/stress)).",
         "",
         "## Decide by",

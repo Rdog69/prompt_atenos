@@ -16,7 +16,7 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 | | Typical | Ours |
 |---|---|---|
 | Numbers | LLM writes them | Code computes every euro, hour and threshold from the 31 CSVs; tests reproduce all case figures |
-| Trust | "Looks plausible" | Grounding gate (98% of cited numbers match the data or a shown calculation; a numeric check, not attribution); backtest on the case's synthetic 2025 surcharge (direction 3/3, beats persistence 3/3); baseline: a plain LLM finds 7.7 of 18 planted issues, ours plus a fresh-eyes pass 15 to 16, plus 4 of 4 held-out anomalies |
+| Trust | "Looks plausible" | Grounding gate (98% of cited numbers match the data or a shown calculation; a numeric check, not attribution); backtests on two of the case's own (synthetic) 2025 price moves, frozen the day before (direction 6 of 6, win rate within 2.2 pts both times; overstates price blame both times); baseline: a plain LLM finds 7.7 of 18 planted issues, ours plus a fresh-eyes pass 15 to 16, plus 4 of 4 held-out anomalies |
 | Scope | One decision | Decisions rehearsed jointly; cross-decision assumption conflicts detected |
 | Inside actors | Rarely | The company's own incentive plan, plant capacity and budget rules act as forces |
 | Output | Report | Branch map, signposts and pre-committed responses in Atenos's own format |
@@ -51,7 +51,7 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 - No rule in our code tells the sales director to cut effort; the AI does it on its own. When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to 0.30-0.35 in 2 of 2 cases and said openly that its pay favours the US. In 26 of 26 aligned rounds, effort held at 0.85-0.90.
 - The AI CEO found the remedy on its own in 4 of 4 runs: realign the incentive plan before or right after it is announced.
 - After a tariff deal, customers delayed orders so they would ship after 1 Feb at 5% duty instead of 15%. Nobody coded that behaviour. The P&L now credits it: a delayed order's duty follows its new ship date.
-- Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 145 checks (every case figure, a mutation test, leakage and branch tests).
+- Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 148 checks (every case figure, a mutation test, leakage and branch tests).
 - The dashboard is live on Maritime. A judge can open it on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.
 - Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds) found the same pattern at scale: effort cut in 89% of misaligned worlds (356/400) and 0% of aligned ones (0/355). Haiku cuts effort to 0.30-0.35, Qwen to about 0.20.
 - The regulator disagrees across models. Haiku imposed local content 0 of 39 times; Qwen did in 592 of 600 worlds and always chose to block 50%. It now picks only an action, and code applies a labelled effect. The pitch shows the threshold instead: a rule would have to block 46% of SEA growth to break the realigned plan on its own.
@@ -65,7 +65,7 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 - **What breaks it:** every smallest breaking set runs through Harbor Ridge. Grant that the distributor cooperates and nothing within three reactions breaks it.
 - **The response and its price:** hold prices (CCO + CFO, by 30 Nov). It forgoes €620k of surcharge if nobody reacts and is worth €243k more on expectation, because Harbor Ridge resists 9% of the time when prices are held against 43% when surcharged.
 - **The surprise:** for the SEA alternative, the cautious €1M US reserve is what breaks it (costs €250k if tariffs stay; two reactions break it instead of three). The AI CEO chose that hedge in 27 of 30 Haiku worlds. We didn't write that scenario.
-- **The judge's turn:** "Type the SEA share rate you believe." It flips at 58% above ours (or the US rate 37% below). Those rates are invented, and we say so.
+- **The judge's turn:** "Type the SEA share rate you believe." The rates are invented, and we say so. But only their ratio decides, and Vireon's deal record pins it: a US opportunity brings in about 2× an Asian one. It flips only if a US opportunity costs over 2.3× as much to create; we already assume 1.5×.
 
 ## "Doesn't the hedge only look bad because waiting has no value?"
 "We tested that. Give the reserve its option value: spent in the US if a deal lands, released to Southeast Asia late if not. It can then pay on average (+€18k at half a year's effect), but in every variant it makes the plan fall short 2 to 5 times as often. So it isn't a bad bet; it's a trade of robustness for upside, and if you take it, agree the release date now. It's the table on /stress."

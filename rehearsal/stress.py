@@ -328,6 +328,38 @@ def _jsonable(x):
     return x
 
 
+def share_anchor(d: dict | None = None) -> dict:
+    """The two share-gain rates are invented, but the recommendation only depends on their ratio (the US and SEA
+    tipping points land on the same ratio). Vireon's own deal record pins that ratio down: revenue per closed
+    opportunity (won or lost) in each market over the last 12 closed months. If €1M creates the same number of
+    opportunities in both markets, the data ratio is what €1M buys in the US against SEA. The answer flips only if a US
+    opportunity costs `cost_to_flip` times an SEA one to create; our invented rates already assume `cost_assumed`."""
+    import csv
+    import os
+    from econ import market_growth
+    from world import DATA_DIR
+    d = d or load()
+    with open(os.path.join(DATA_DIR, "deals_closed_monthly.csv"), newline="", encoding="utf-8") as f:
+        rows = [r for r in csv.DictReader(f) if r["period_status"] == "closed"]
+    months = sorted({r["month"] for r in rows})[-12:]
+
+    def per_opp(m):
+        rs = [r for r in rows if r["market"] == m and r["month"] in months]
+        opps = sum(int(r["deals_won"]) + int(r["deals_lost"]) for r in rs)
+        return sum(float(r["won_value_eur"]) for r in rs) / opps, opps
+
+    (us, n_us), (sea, n_sea) = per_opp("United States"), per_opp("Southeast Asia")
+    mg = market_growth(_w())
+    size = {m: mg[m]["market_eur_m"] * (1 + mg[m]["growth_pct"] / 100) for m in ("United States", "Southeast Asia")}
+    rev = lambda us_rate, sea_rate: (us_rate * size["United States"]) / (sea_rate * size["Southeast Asia"])
+    model = rev(d["share_us"], d["share_sea"])
+    flip = max(rev(d["tip_us"], d["share_sea"]), rev(d["share_us"], d["tip_sea"]))  # the two agree to within 1%
+    data = us / sea
+    return {"months": (months[0], months[-1]), "us_rev_per_opp": us, "sea_rev_per_opp": sea, "n_us": n_us,
+            "n_sea": n_sea, "data_ratio": data, "model_ratio": model, "flip_ratio": flip,
+            "cost_assumed": data / model, "cost_to_flip": data / flip}
+
+
 def save() -> dict:
     import json
     out = _jsonable(story())

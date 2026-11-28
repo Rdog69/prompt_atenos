@@ -69,6 +69,7 @@ def build(w: World, head: dict, quotes: list[tuple[str, str]]) -> bytes:
     br = _branch("sea:hold")
     sea_off = st["tip_sea"] / st["share_sea"] - 1
     us_off = 1 - st["tip_us"] / st["share_us"]
+    anc = S.share_anchor(st)
 
     # chapter 04: the player's round-2 call, from the pre-recorded live branches
     game = ""
@@ -116,30 +117,28 @@ dated decisions with owners, and signals to watch.</p></div></div>""",
 <p class="lead" style="margin-top:26px">Short on time? Make the round-2 call right here:</p>{game or ''}
 <p class="note">Every line is a real AI reply from one recorded world; code computes every number.</p>""", None, None),
         ("05", "The recommendation", f"""<h2>Put the €6M in the US, and hold US prices.</h2>
-<p class="lead">Before anyone reacts, Southeast Asia looks {eur(alt['v0'] - rec['v0'])} better. Once reactions are drawn at
-their measured odds, the US plan is the best of four in {rec['best_share']:.0%} of worlds and falls 25% short in only
-{rec['short_share']:.0%}. Every way it fails runs through one partner, the distributor Harbor Ridge. Holding prices keeps
-it on side: it resisted {st['resist']['us_budget:no_surcharge']:.0%} of the time when prices were held,
-{st['resist']['us_budget:surcharge']:.0%} when surcharged.</p>
+<p class="lead">On paper, before anyone reacts, Southeast Asia looks slightly better. Once the world answers, the US plan
+holds up best. Every way it fails runs through one partner, the distributor Harbor Ridge, and holding prices keeps Harbor
+Ridge on side.</p>
 <div class="card"><div class="k">Pre-agreed response</div><p><b>Hold US list prices, and tell Harbor Ridge before the
-first order ships.</b> Owner: the CCO and CFO. Decide by 30 November. Cost: {eur(forgo)} of surcharge forgone if nobody
-reacts; worth {eur(gain)} more across the sampled worlds.</p></div>""",
+first order ships.</b> Owner: the CCO and CFO. Decide by 30 November. Cost: {eur(forgo)} of surcharge forgone, which
+pays for itself once the world reacts.</p></div>""",
          (f"{rec['best_share']:.0%}", f"of {st['sim']['n']:,} sampled worlds: the US plan with prices held is the best of four. "
-          f"With AI playing every round it fell short in {PR.LIVE_BROKEN['us:hold'][0]}% (Qwen) and "
-          f"{PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]} (Haiku)."),
+          f"It holds on both AI models we ran."),
          EV.STRUCTURAL + ". " + EV.NOT_A_FORECAST + " Chapter 07 shows what flips it."),
         ("06", "The surprise", f"""<h2>If you still choose Southeast Asia, the cautious hedge is what breaks it.</h2>
 <p class="lead">Holding €1M back for the US in case tariffs end looks prudent. It costs {eur(st['hedge_cost_no_deal'])} if
 tariffs stay, and two common reactions then break the realigned plan instead of three: a regional rival's price war and a
 hiring stall. Neither does it alone.</p>
-<p class="lead">We didn't write this scenario. The AI CEO chose exactly this hedge in {hres[0]} of {hres[1]} live worlds,
-and the realigned plan then fell short in {hshort[0]} of {hshort[1]}. Give the hedge its full option value (spend it in the
-US if a deal lands, in Asia late if not) and it can pay on average, but the plan still falls short several times as often.
-It buys upside with robustness. If you hold it, agree the release date now.</p>""",
+<p class="lead">We didn't write this scenario. The AI CEO chose exactly this hedge in {hres[0]} of {hres[1]} live worlds.
+Even with its full option value, the hedge makes the plan fall short several times as often. If you hold it, agree the
+release date now.</p>""",
          ("3 → 2", "reactions to break the realigned SEA plan once €1M is held back"), "Search over every combination of reactions; Claude Haiku live runs"),
         ("07", "Break it yourself", f"""<h2>Which number don't you believe?</h2>
-<p class="lead">The weakest numbers in the model are how much market share €1M buys in each market. We invented them, and
-the recommendation flips if the US rate is {us_off:.0%} lower or the Southeast Asia rate {sea_off:.0%} higher. Try yours.</p>
+<p class="lead">The weakest numbers in the model are how much market share €1M buys in each market. We had to invent them.
+But only their ratio decides, and Vireon's own deals pin it down: a US opportunity brings in about {anc['data_ratio']:.0f}×
+what an Asian one does. The answer flips only if a US opportunity costs over {anc['cost_to_flip']:.1f}× as much to create,
+and our numbers already assume {anc['cost_assumed']:.1f}×. Try your own.</p>
 <form class="try" id="try"><label>SEA share points per €1M <input name="share_gain_pp_per_m_sea" value="{st['share_sea']:g}"></label>
 <label>US share points per €1M <input name="share_gain_pp_per_m_us" value="{st['share_us']:g}"></label>
 <label>Odds of a tariff deal (%) <input name="tariff_deal_p" value="27"></label><button>Re-run the worlds</button></form>
@@ -147,9 +146,9 @@ the recommendation flips if the US rate is {us_off:.0%} lower or the Southeast A
         ("08", "Why trust it", """<h2>We tried to prove ourselves wrong.</h2>
 <div class="cols four"><div><div class="num">2</div><p>AI model families. What we recommend holds on both; what doesn't, we say.</p></div>
 <div><div class="num">8 of 8</div><p>hidden problems found in a company an outside reviewer wrote, before we saw the answer key.</p></div>
-<div><div class="num">3 of 3</div><p>outcomes of the case's own 2025 surcharge called in the right direction. We missed the rivals' price move.</p></div>
+<div><div class="num">6 of 6</div><p>outcomes called in the right direction across two of the case's own past price moves, frozen the day before. Our known miss: the AI overstates how much customers blame price.</p></div>
 <div><div class="num">7 → 17-19</div><p>of 20 planted problems: a plain AI prompt, then our analysis with a fresh-eyes AI read.</p></div></div>""",
-         None, "Docs: RERUN, BLIND_TEST, BACKTEST, BASELINE; 145 automated checks"),
+         None, "Docs: RERUN, BLIND_TEST, BACKTEST, BASELINE; 148 automated checks"),
         ("09", "After the meeting", f"""<h2>Rehearse once. Recognise the branch later.</h2>
 <p class="lead">The rehearsal's output is new rows for the decision register, in Atenos's own format. A watcher reads them
 every 6 hours, says which rehearsed branch reality is on, and hands over the response agreed in advance.</p>

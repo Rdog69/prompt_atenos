@@ -7,7 +7,8 @@ scored against what the data says happened, next to a persistence baseline ("not
 no-surcharge control (same actors, Vireon absorbs the duty instead).
 
     py -3 backtest.py --offline           # prompts, leakage check, actuals, persistence baseline; no LLM
-    py -3 backtest.py --live --seeds 5    # 5 actors x 2 conditions x 5 seeds = 50 Haiku calls, about $0.02
+    py -3 backtest.py --live --seeds 5    # 5 actors x 2 conditions x 5 seeds = 50 Haiku calls, about $0.05
+    py -3 backtest.py --live --episode oct25   # episode 2: the surcharge raised from 8% to 12% on 1 Oct 2025
 
 Caveat: the macro tariff path mirrors real 2025 US-EU events the model may know. What we score (the
 fictional rivals' price moves, Vireon's lost-on-price share and win rate, Harbor Ridge volume) is not public.
@@ -25,9 +26,37 @@ from concurrent.futures import ThreadPoolExecutor
 
 from world import DATA_DIR
 
-CUTOFF = "2025-05-31"
-PRE = ("2024-12", "2025-05")       # six months before the move (what the actors see as recent history)
-POST = ("2025-06", "2025-08")      # the window scored (before the 15% duty on 1 Sep and the 12% surcharge in Oct)
+# Two episodes in the case's own (synthetic) history. Each: what the actors may see (cutoff), the six months before the
+# move (recent history and the persistence baseline), the window scored, the move and a control. The scoring rules and
+# bands are the same for both and were fixed before episode 2 was run.
+EPISODES = {
+    "jun25": {"label": "8% US pump surcharge, 1 Jun 2025",
+              "cutoff": "2025-05-31", "pre": ("2024-12", "2025-05"), "post": ("2025-06", "2025-08"),
+              "window": "June to August 2025", "move_pct": 8,
+              # scored before the 15% duty on 1 Sep and the 12% surcharge in Oct
+              "move": "Vireon announces: from 1 June 2025, an 8% tariff surcharge on its US pump price list "
+                      "(dosing and process pumps). Separator list prices are unchanged.",
+              "control": "Vireon announces: US list prices stay unchanged; Vireon absorbs the 11.7% duty in its margin."},
+    "oct25": {"label": "US pump surcharge raised from 8% to 12%, 1 Oct 2025",
+              "cutoff": "2025-09-30", "pre": ("2025-04", "2025-09"), "post": ("2025-10", "2025-12"),
+              "window": "October to December 2025", "move_pct": 4,
+              # scored before the rivals' next price move (Mar 2026). Confound: the US hiring freeze starts the same day.
+              "move": "Vireon announces: from 1 October 2025, its US pump tariff surcharge rises from 8% to 12% of list "
+                      "price (dosing and process pumps). Separator list prices are unchanged.",
+              "control": "Vireon announces: the US pump tariff surcharge stays at 8% of list price; Vireon absorbs the rest "
+                         "of the 15% duty in its margin."},
+}
+EPISODE = "jun25"
+CUTOFF, PRE, POST = EPISODES[EPISODE]["cutoff"], EPISODES[EPISODE]["pre"], EPISODES[EPISODE]["post"]
+
+
+def use(ep: str) -> None:
+    """Switch the module to another episode (the functions below read these globals)."""
+    global EPISODE, CUTOFF, PRE, POST, MOVE
+    e = EPISODES[ep]
+    EPISODE, CUTOFF, PRE, POST = ep, e["cutoff"], e["pre"], e["post"]
+    MOVE = {"surcharge": e["move"], "control": e["control"]}
+
 SEGMENTS = {"food": "Food processor", "water": "Water utility"}
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -89,9 +118,7 @@ def segment_history(seg: str) -> str:
             f"competitive deals; {price} of the losses were on price. Deals lost to: {top}.")
 
 
-MOVE = {"surcharge": "Vireon announces: from 1 June 2025, an 8% tariff surcharge on its US pump price list "
-                     "(dosing and process pumps). Separator list prices are unchanged.",
-        "control": "Vireon announces: US list prices stay unchanged; Vireon absorbs the 11.7% duty in its margin."}
+MOVE = {"surcharge": EPISODES[EPISODE]["move"], "control": EPISODES[EPISODE]["control"]}
 
 RULES = """You are one actor in a strategy rehearsal about Vireon, a fictional Finnish maker of pumps, dosing equipment and
 separators. All companies are fictional. Act in your OWN interest. Use only the facts given. Every number in "reason"
@@ -103,33 +130,32 @@ ROLES = {
              "pumps, process pumps and separators, often through Harbor Ridge. {hist}",
              '{"next_10_bids": {"won": int, "lost_on_price": int, "lost_other": int}, "assumptions": str, "reason": str, '
              '"evidence": str}',
-             "Of the next 10 competitive bids in your segment where Vireon bids (June to August 2025), how many will "
+             "Of the next 10 competitive bids in your segment where Vireon bids ({window}), how many will "
              "Vireon win, lose on price, and lose for other reasons? The three numbers must add up to 10."),
     "water": ("You speak for the procurement teams of US municipal water utilities that buy dosing pumps, process pumps "
               "and separators, often through public tenders and through Harbor Ridge. {hist}",
               '{"next_10_bids": {"won": int, "lost_on_price": int, "lost_other": int}, "assumptions": str, "reason": str, '
               '"evidence": str}',
-              "Of the next 10 competitive bids in your segment where Vireon bids (June to August 2025), how many will "
+              "Of the next 10 competitive bids in your segment where Vireon bids ({window}), how many will "
               "Vireon win, lose on price, and lose for other reasons? The three numbers must add up to 10."),
     "tallgrass": ("You are the head of pricing at Tallgrass Pump Works, a US maker of dosing and process pumps. Your pumps "
                   "are made in the US, so the EU tariff does not apply to you. You compete with Vireon for the same US "
                   "customers.",
                   '{"list_price_change_pct": float, "effective_month": "YYYY-MM or none", "assumptions": str, '
                   '"reason": str, "evidence": str}',
-                  "What change to your US pump list prices do you make between June and August 2025 (0 if none)?"),
+                  "What change to your US pump list prices do you make in {window} (0 if none)?"),
     "keelson": ("You are the commercial director of Keelson Metering, a US maker of metering (dosing) pumps. Your pumps "
                 "are made in the US, so the EU tariff does not apply to you. You compete with Vireon for the same US "
                 "customers.",
                 '{"list_price_change_pct": float, "effective_month": "YYYY-MM or none", "assumptions": str, '
                 '"reason": str, "evidence": str}',
-                "What change to your US pump list prices do you make between June and August 2025 (0 if none)?"),
+                "What change to your US pump list prices do you make in {window} (0 if none)?"),
     "harbor": ("You are the managing director of Harbor Ridge, Vireon's exclusive US distributor. You earn a 23% commission "
                "on Vireon list value and a 3% rebate when quarterly US volume grows year on year. You also need your "
                "customers' trust.",
                '{"volume_change_yoy_pct": float, "stance": "support|neutral|resist", "assumptions": str, '
                '"reason": str, "evidence": str}',
-               "What year-on-year change in your Vireon volume at constant prices do you expect for June to August "
-               "2025, and what stance do you take toward Vireon?"),
+               "What year-on-year change in your Vireon volume at constant prices do you expect for {window}, and what stance do you take toward Vireon?"),
 }
 
 DATE_RE = re.compile(r"\b(20\d\d)-(0[1-9]|1[0-2])(?:-(\d\d))?\b")
@@ -145,6 +171,7 @@ def prompts(cond: str) -> dict[str, tuple[str, str, str]]:
     out = {}
     for a, (role, schema, question) in ROLES.items():
         role = role.format(hist=segment_history(a) if a in SEGMENTS else "")
+        question = question.format(window=EPISODES[EPISODE]["window"])
         data = "SITUATION:\n" + sit + "\n\nYOUR ROLE:\n" + role
         bad = leakage(data)
         if bad:
@@ -178,7 +205,7 @@ def actuals() -> dict:
 
     return {"pre": deals(PRE), "post": deals(POST),
             "rival_price_change_pct": pp[POST[1]] - pp[PRE[1]],
-            "harbor_volume_yoy_pre_pct": vol(("2025-01", PRE[1])), "harbor_volume_yoy_post_pct": vol(POST)}
+            "harbor_volume_yoy_pre_pct": vol((max("2025-01", PRE[0]), PRE[1])), "harbor_volume_yoy_post_pct": vol(POST)}
 
 
 # ---------------------------------------------------------------- scoring
@@ -215,8 +242,8 @@ def score(move: dict, control: dict | None, act: dict) -> list[dict]:
     c = (lambda k: control[k]["mean"]) if control else (lambda k: None)
     rows = [
         ("Local rivals' price response (pts)", m("rival_price_change_pct"), act["rival_price_change_pct"], 0.0,
-         1.5, "raise, well below Vireon's 8%",
-         0 < m("rival_price_change_pct") < 8),
+         1.5, "same call as reality (raise vs hold)",
+         (m("rival_price_change_pct") > 0.25) == (act["rival_price_change_pct"] > 0.25)),
         ("Lost-on-price share of losses (%)", m("price_share_of_losses"), post["price_share_of_losses"],
          pre["price_share_of_losses"], 10, "up vs before and vs control",
          m("price_share_of_losses") > pre["price_share_of_losses"] and (c("price_share_of_losses") is None
@@ -246,7 +273,7 @@ def score(move: dict, control: dict | None, act: dict) -> list[dict]:
 
 
 def table(rows: list[dict]) -> str:
-    L = ["| Metric (Jun-Aug 2025) | Rehearsal (surcharge) | No-surcharge control | Persistence | Actual | Direction | Within band |",
+    L = [f"| Metric ({EPISODES[EPISODE]['window']}) | Rehearsal (surcharge) | No-surcharge control | Persistence | Actual | Direction | Within band |",
          "|---|---|---|---|---|---|---|"]
     for r in rows:
         ctl = f"{r['control']:.1f}" if r["control"] is not None else "-"
@@ -263,7 +290,10 @@ def main() -> None:
     g.add_argument("--live", action="store_true")
     g.add_argument("--offline", action="store_true")
     ap.add_argument("--seeds", type=int, default=5)
+    ap.add_argument("--episode", choices=list(EPISODES), default="jun25")
     a = ap.parse_args()
+    use(a.episode)
+    print(f"Episode: {EPISODES[EPISODE]['label']}")
 
     act = actuals()
     weights = {s: act["pre"][s]["bids"] for s in SEGMENTS}
@@ -272,7 +302,7 @@ def main() -> None:
     print(f"Actuals {POST[0]}..{POST[1]}: win {act['post']['all']['win_rate']:.1f}% (before {act['pre']['all']['win_rate']:.1f}%), "
           f"lost on price {act['post']['all']['price_share_of_losses']:.1f}% of losses (before "
           f"{act['pre']['all']['price_share_of_losses']:.1f}%), rivals {act['rival_price_change_pct']:+.1f} pts, Harbor Ridge "
-          f"volume {act['harbor_volume_yoy_post_pct']:+.1f}% yoy (Jan-May {act['harbor_volume_yoy_pre_pct']:+.1f}%)")
+          f"volume {act['harbor_volume_yoy_post_pct']:+.1f}% yoy (before {act['harbor_volume_yoy_pre_pct']:+.1f}%)")
     if a.offline:
         print("\nOffline: no actors run. Prompt sizes (chars):", {k: len(v[1]) for k, v in P["surcharge"].items()})
         return
@@ -309,8 +339,8 @@ def main() -> None:
     print(f"Harbor Ridge stance by seed: {[s['harbor_stance'] for s in results['surcharge']['per_seed']]}")
     print(f"Grounding: {g_ok}/{g_n} = {g_rate:.1%}.  {llm.spend_line()}")
     os.makedirs(os.path.join(HERE, "runs"), exist_ok=True)
-    path = os.path.join(HERE, "runs", f"backtest-{dt.datetime.now():%Y%m%d-%H%M%S}.json")
-    json.dump({"cutoff": CUTOFF, "window": POST, "actuals": act, "score": rows, "results": results,
+    path = os.path.join(HERE, "runs", f"backtest-{EPISODE}-{dt.datetime.now():%Y%m%d-%H%M%S}.json")
+    json.dump({"episode": EPISODE, "cutoff": CUTOFF, "window": POST, "actuals": act, "score": rows, "results": results,
                "grounding": [g_ok, g_n, g_rate], "spend": llm.SPEND}, open(path, "w", encoding="utf-8"), indent=1, default=str)
     print("log:", os.path.relpath(path, HERE))
 

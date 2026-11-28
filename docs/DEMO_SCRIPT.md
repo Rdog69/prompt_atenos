@@ -1,58 +1,80 @@
-# Live demo script (5-10 minutes, Sun from ~15:10)
+# Live demo script (6 minutes core, 10 with extras, Sun from ~15:10)
 
-On our own laptop, at https://rehearse-ochre.vercel.app (fallback: the Maritime URL in the README). Open these tabs before walking up, in order: `/`, `/replay`, `/stress`, `/watch?feed=1&asof=2027-02-15`, `/c/linden-quay`. Close everything else. Zoom the browser to 110-125% so the back row can read the numbers.
+**One rule: say one number per chapter, at most.** The screen shows the evidence and the judges can read it. What they'll remember is three sentences:
+1. The proposal's own pay plan sabotages it, and the AI found that by itself.
+2. Put the money in the US and hold prices. Every way that plan fails runs through one partner.
+3. The cautious hedge is the trap.
 
-The core is 6 minutes. If they give us 10, use the two optional stops.
+Everything else is there for questions.
 
-## 0:00 The question (30 s, on `/`)
+## Setup (before walking up)
 
-"Atenos asked how AI can help a leadership team see how others will respond before they commit. Vireon is about to put €6M into Southeast Asia, with a 15% US tariff still unanswered. We rehearse both moves against the people who'll answer them: 11 customers, the distributor, two rivals, a regulator, and Vireon's own sales director, Singapore team and plant. AI plays the people. Code computes every euro, hour and date from the 31 case files."
+On our own laptop. Open two tabs, in this order, and close everything else:
+1. https://rehearse-ochre.vercel.app/story (fallback: the Maritime URL in the README, `/story`)
+2. Abdo's game: https://rehearse-styles.vercel.app/game/
 
-Point at the four numbers under the hero. Don't read them out.
+Zoom to 110-125% and check that each chapter still fits one screen on the projector. Step with → or space, go back with ←. Load both tabs once beforehand so Vercel's cold start is out of the way.
 
-## 0:30 The AI found something nobody told it (1 min 30, `/replay`, round 2)
+## 0:00 Title and 01 The problem (30 s)
 
-- "Round 2: the 2027 pay plan becomes visible inside the company." Open the sales director's reply.
-- Read its line: "My pay is therefore highest when I focus on the US." It cuts Southeast Asia effort to 30%.
-- "No rule told it to. It read the plan. Outside actors never see the plan; that's enforced."
-- "It's not one lucky run: 356 of 400 worlds on one model, 25 of 30 on another. With the plan realigned, zero."
-- "And the AI CEO finds the fix itself: realign the pay plan."
+"Atenos asked how a leadership team can see how others will respond *before* they commit. Vireon has one meeting to put **€6M** into Southeast Asia, with a 15% US tariff still unanswered. Customers, a distributor, rivals, a regulator and its own staff will all respond, and nobody has played that out."
 
-## 2:00 Stress-test the decision (2 min 30, `/stress`)
+## 02 The product (30 s)
 
-This is the centre of the demo.
+"So we built a flight simulator. AI plays the 18 people who answer the move, and each one only knows what they'd really know. Code computes every euro from Atenos's 31 data files. What comes out is a plan: what breaks, what to agree in advance, and what to watch."
 
-1. **Step 1.** "Before anyone reacts, Southeast Asia looks €30k better. Once the world answers at the odds we measured, the US with prices held is the best plan in 70% of 2,000 worlds."
-2. **Step 2.** "Every way the US plan fails runs through one partner, the distributor Harbor Ridge. Grant that it cooperates, and nothing within three reactions breaks it."
-3. **Step 3, the card.** "Keeping Harbor Ridge on side means holding prices. In the live runs it resisted 9% of the time when prices were held, 43% when surcharged. It costs €620k of surcharge if nobody reacts, it's worth €243k more on expectation, the owners are the CCO and CFO, and the deadline is 30 November, when the first order ships."
-4. **Step 3, the surprise.** "If the team still wants Southeast Asia, the cautious hedge breaks it: holding €1M back for the US costs €250k if tariffs stay, and two common reactions then break the plan instead of three. The AI CEO chose that hedge on its own in 27 of 30 worlds."
-5. **Step 4: hand them the laptop.** "Which number don't you believe? Type the share of Southeast Asia's market you think €1M buys." Default 0.15; it flips above about 0.24. Let them see "Flips" or "Survives".
+## 03 Play it: hand over the laptop (1 min 30)
 
-## 4:30 What if the AI is wrong? (45 s, bottom of `/stress`)
+"Don't take our word for it. You're the CEO." Open the game tab and let a judge pick a move and play. If time is short, use the round-2 call inside chapter 03 instead: one click, and the outcome shows.
 
-"We ran it on two model families. The table shows what holds on both (the pay-plan effect, the US plan's robustness) and what depends on the model (whether realigning alone rescues SEA, whether a regulator acts). The recommendation rests only on what holds on both."
+While they play, say nothing. Afterwards: "Every line you just read was a real AI reply, and code computed every number."
 
-## 5:15 Rehearse once, recognise the branch later (45 s, `/watch` with the time leap)
+## 04 What you just saw (45 s)
 
-"The rehearsal's output is new rows for the decision register, in Atenos's own columns. A watcher on Maritime reads them every 6 hours. Today it says we're on 'tariffs stay' and flags the pay-plan branch as a blind spot, because nothing in the register can see it. Jump to 15 February in a scenario feed: it flips to 'tariff deal' and hands over the response agreed in advance."
+Point at the quote: *"My pay is therefore highest when I focus on the US."*
 
-## 6:00 Close (15 s)
+"That's the AI sales director reading Vireon's own 2027 pay plan. No rule told it to cut Southeast Asia effort. It read the plan and followed the money. It wasn't one lucky run: it did this in **nearly 9 of 10** worlds. With the plan realigned, it never did. The proposal's biggest risk is inside the company."
 
-"Atenos watches decisions after they're made. This covers the time before, and its output is the monitoring you run after. Code owns the numbers, AI plays the people, and every claim says the range it holds over."
+## 05 The recommendation (45 s)
 
-## Optional, if there's time
+"Put the €6M in the US and hold US prices. On paper Asia looks slightly better. Once the world answers, the US plan holds up best, and **every way it fails runs through one partner**: the distributor. Holding prices keeps the distributor on side. The card has an owner, a deadline and a cost: the CCO and CFO, decided by 30 November when the first order ships."
 
-- **Any company is a config (45 s, `/c/linden-quay`).** "An outside reviewer wrote a second company with 8 hidden problems and kept the answer key. Same code, no changes: 8 of 8. Here's its board report." Use the switcher to show Vireon's report has the same sections.
-- **Why trust it (45 s, bottom of `/`).** Start with the misses: "We backtested on the case's own 2025 surcharge. The actors got the direction right on all three outcomes, and they missed the rivals' price move."
+## 06 The surprise (30 s)
 
-## Likely questions (short answers; more in `docs/PITCH.md`)
+"If they still pick Asia, the cautious move is the trap. Holding €1M back for the US looks prudent, but then two common reactions break the plan instead of three. We didn't write that scenario. The AI CEO chose that hedge on its own in **27 of 30** worlds."
 
-- **"Is this a prediction?"** No. The brief says not to predict. We show what breaks each plan, how easily, and where each assumption would flip the choice.
-- **"Where do the share-gain numbers come from?"** We invented them, and the page says so. That's why step 4 shows the flip point: 58% higher for SEA or 37% lower for the US.
-- **"Isn't it just prompts?"** The AI chooses reactions. Code turns them into euros, and 145 checks guard that code. 98% of the numbers the actors cite match their data.
-- **"What would Atenos ship?"** The signpost generator and the register checks: they read and write Atenos's own register format.
+## 07 Break it yourself: hand over the laptop again (45 s)
+
+"Which number don't you believe? Ours are how much market €1M buys in each country. We had to invent those, but only their ratio matters, and Vireon's own deals pin it: a US opportunity brings in about twice what an Asian one does. The answer flips only if a US deal costs **more than 2.3×** as much to win. Type your own." Let them press *Re-run the worlds* and see *Survives* or *Flips*.
+
+## 08 Why trust it (30 s)
+
+Lead with the miss: "We rehearsed two of Vireon's own past price moves, each with the AI frozen on the day before. It called the direction right **6 times out of 6**, and it overstates how much customers blame price, both times. We publish that. We also handed the engine a company we'd never seen, with problems hidden by an outsider. It found 8 of 8."
+
+## 09 After the meeting (20 s)
+
+"The output is new rows in Atenos's own decision register. A watcher reads them every 6 hours and tells you which rehearsed branch reality is on. Atenos watches decisions after they're made. We cover the time before."
+
+## 10 Any company, and close (20 s)
+
+"The same code ran a company an outsider wrote, a software business we'd never seen, with no changes. See the response before you move. Thank you."
+
+## If they give us 10 minutes
+
+- **Linden Quay (45 s).** In chapter 10, click *Linden Quay's board report* and show it has the same sections as Vireon's.
+- **The full report (1 min).** *Full report →* top right, then `/stress`. Scroll to the two-model table: "What we recommend holds on both AI model families. Where a result depends on the model, the page says so."
+
+## Likely questions (one-line answers; detail in `docs/PITCH.md`)
+
+- **"Is this a prediction?"** No, and the brief says not to predict. We show what breaks each plan, how easily, and how far each assumption has to move before the choice flips.
+- **"The share-gain numbers are made up."** "Yes, and only their ratio matters. Vireon's deal record says a US opportunity is worth about 2× an Asian one, and it flips only if a US one costs over 2.3× as much to win. Try it in chapter 07."
+- **"How do you know the AI behaves realistically?"** "Two backtests on the case's own past price moves: direction 6 of 6, win rate within 2 points both times. It overstates price sensitivity, and we say so."
+- **"Isn't it just prompts?"** "AI picks the reactions. Tested code turns them into euros, and 148 checks guard that code. 98% of the numbers the actors cite match their data."
+- **"What if the model is wrong?"** "We ran it on two model families. The recommendation holds on both. The parts that don't are marked on the page."
+- **"What would Atenos ship?"** "The register checks and the watcher. They read and write Atenos's own decision-register format."
 
 ## If something breaks
 
-- Vercel slow on first load (cold start, up to ~5 s): reload once, or switch to the Maritime tab.
-- No internet: run `py -3 rehearsal/web.py` and open http://localhost:8080. Everything runs offline; no page calls an AI model.
+- Vercel slow on first load (cold start, up to ~5 s): reload once, or switch to Maritime.
+- The game won't load: use the round-2 call inside chapter 03. It's the same recorded AI runs.
+- No internet: run `py -3 rehearsal/web.py` and open http://localhost:8080/story. Everything except the game runs offline, and no page calls an AI model.
