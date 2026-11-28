@@ -22,3 +22,8 @@ dist/
 .DS_Store
 .vscode/
 .idea/
+
+# Rehearsal engine: generated / cached / local
+rehearsal/cache/
+rehearsal/runs/
+rehearsal/world_state.json

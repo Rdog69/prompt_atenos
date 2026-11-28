@@ -1,0 +1,45 @@
+# Pitch, strengths and positioning
+
+## One line
+**"Your register says Vireon is betting the tariff stays low *and* stays high. Here's what happens when the world picks one, and what you should agree today so you're ready when it does."**
+
+## The gap in Atenos's model
+Atenos's mock data is shaped like a product: decisions → load-bearing assumptions → instruments with thresholds → readings → tripwires → meetings → follow-ups. (That's our inference from the schema.) It monitors decisions **after** they're made. The challenge asks about **before**.
+
+What neither side closes on its own: **rehearsal and monitoring are disconnected.** A rehearsal that ends as a report is forgotten after the meeting. Monitoring that wasn't designed by a rehearsal watches whatever someone happened to think of. **We build the link.** The rehearsal produces the instruments, thresholds and pre-agreed responses, and real-world readings later grade the rehearsal.
+
+## Why this stands out (vs the typical entry)
+The typical entry: LLM personas chat for a few rounds, then a summary. Ours differs on things a judge can check:
+
+| | Typical | Ours |
+|---|---|---|
+| Numbers | LLM writes them | Code computes every euro, hour and threshold from the 31 CSVs; tests reproduce all case figures |
+| Trust | "Looks plausible" | Grounding gate (≥95% of claimed numbers traceable), backtest on Vireon's 2025 surcharge episode, held-out anomaly test, baseline comparison |
+| Scope | One decision | Decisions rehearsed jointly; cross-decision assumption conflicts detected |
+| Inside actors | Rarely | The company's own incentive plan, plant capacity and budget rules act as forces |
+| Output | Report | Branch map + signposts + pre-committed responses in Atenos's own format |
+| Honesty | Implied prediction | "Not a forecast": coverage of failure modes and distance to failure, with assumptions exposed and editable |
+
+## How a leadership team uses it (answers the brief's open question)
+1. **Before the meeting:** each executive gets a one-page pre-read showing how the move hits their area, plus the one question only they can answer.
+2. **In the meeting:** play the move live, see the branch map, and agree responses for the 2–3 dangerous branches while calm.
+3. **After:** signposts become instruments in the register. When one fires, the pre-agreed response and its owner surface. Outcomes grade the rehearsal.
+
+## Strengths of the team / approach
+- Evaluation-first engineering: the person building this designs test harnesses for agent behaviour (NetCrash, agent-trust-kit) and applies that to strategy.
+- A product-driven pitch (earned a judges' special prize at the Nokia Student Network Challenge 2026).
+- Model-agnostic, stdlib-only engine: runs on OpenRouter or on CSC GPUs with an open model.
+
+## Anticipated judge questions
+- **"How do you know the actors are realistic?"** The backtest on the 2025 pump surcharge: what our actors did vs what the data shows happened. We also show where they were wrong.
+- **"Isn't this just prompts?"** No. The LLM chooses reactions; the code decides consequences. The assumptions table shows every number that isn't from the data.
+- **"What would Atenos ship?"** The signpost generator and the cross-decision conflict check plug straight into a decision/assumption/instrument register.
+- **"Why not predict?"** Because the brief says not to. We report coverage (distinct failure chains) and distance to failure.
+
+## Facts we stand on (all from the Vireon data)
+- Open US separator orders: €6.2M; extra duty at 15%: €620k; margin 31% → 18%.
+- 4 price-protection customers: €2.25M list, earliest ship dates, about €544k/yr of service contracts.
+- Brno: 368 h/wk actual vs a 400 h tripwire; the register still says 410 h.
+- Market growth: SEA +€48M/yr vs US +€98M/yr.
+- Lost US deals in the last 12 months: 124 total, 53 on price, 25 on lead time.
+- June 2025 pump surcharge (8%): lost-on-price share 14% → 33–40%, then 50% at a 12% surcharge; rivals +1.5%.

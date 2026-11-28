@@ -1,1 +1,75 @@
-# prompt_atenos
+# prompt_atenos: Strategic Response Rehearsal
+
+Prompt Strategy Hackathon (Aaltoes, Espoo, 28–29 Nov 2026), **Atenos challenge**:
+*"How might AI help a leadership team find out how others, outside and inside the company, will respond to a strategic move, before they commit to it?"*
+
+We rehearse a leadership move against the people who will answer it (customers, the US distributor, a rival, the plant, the sales organisation) over several rounds. **Code does every euro, hour and threshold. LLMs only play the actors.** The output isn't a report you throw away after the meeting. It's a set of signposts and pre-agreed responses, written in the same decision → assumption → instrument format Atenos's own data uses.
+
+> Status (Sat 28 Nov, midday): deterministic world model, test suite, round loop with offline actors, grounding checker and assumptions registry are done. LLM actors are wired but held until the team approves spend. The rescope is in [docs/ROADMAP.md](docs/ROADMAP.md); the pitch and novelties are in [docs/PITCH.md](docs/PITCH.md).
+
+## Quick start (Windows PowerShell)
+
+```powershell
+py -3 rehearsal\test_world.py
+```
+
+```powershell
+cd rehearsal; py -3 brief.py
+```
+
+```powershell
+cd rehearsal; py -3 sim.py --offline --compare
+```
+
+Live LLM actors (costs credit, about 3 cents per run with Claude Haiku 5.5): copy `.env.example` to `.env`, add `OPENROUTER_API_KEY`, then run without `--offline`.
+
+```powershell
+cd rehearsal; py -3 sim.py --move targeted --judge harbor_ridge
+```
+
+Only the Python 3.12 standard library is needed. No pip installs.
+
+## How it works
+
+```
+choose a move ─► actors react (LLM, JSON, cited evidence) ─► code updates the world ─► company responds
+      ▲                                                                                    │
+      └──────────────── next round: second-order effects + surprise events ◄───────────────┘
+after the last round: compare moves ─► branch map, signposts, contingencies (Atenos format)
+```
+
+| File | Role |
+|---|---|
+| `rehearsal/world.py` | Deterministic world model built from the 31 Vireon CSVs: order margins, duty, Brno scheduling, instruments re-read from raw data, market growth, Harbor Ridge rebate, incentive alignment, overdue follow-ups |
+| `rehearsal/assumptions.py` | Every number that is **not** in the data, labelled (`assumption` / `scenario` / `derived` / `data`) and overridable |
+| `rehearsal/actors.py` | Actor briefs grounded in the data, JSON schemas, offline fallback policies |
+| `rehearsal/sim.py` | Round loop, company response options with previewed consequences, move comparison |
+| `rehearsal/llm.py` | OpenRouter client (stdlib): disk cache, parallel calls, spend tracking. Points at any OpenAI-compatible server (e.g. vLLM on CSC) |
+| `rehearsal/grounding.py` | Checks that every number an actor *claims* is traceable to what it was given |
+| `rehearsal/issues.py` | Evaluation checklist: issues planted in the data, with computed evidence |
+| `rehearsal/test_world.py` | Correctness tests plus a mutation test of the tripwire detector |
+
+## Verified so far (offline, reproducible)
+
+- **19/19 case figures reproduced** from the PDFs and README: €6.2M open orders, margin 31% → 18%, €620k extra duty, 4 price-protection requests, and Harbor Ridge's only non-zero historical rebate (€32,068) recomputed exactly from volumes.
+- **Mutation test of the tripwire detector:** 1,836 mutated datasets including exact band boundaries. Band accuracy, stale-tripwire recall and precision are all 100%, checked against an independently hand-coded band table.
+- **Grounding checker:** passes real figures and flags invented ones ("25% price cut", "40% churn").
+
+## Findings the code surfaces from the Vireon data
+
+1. **The Brno tripwire fired and nobody recorded it.** The register says "armed, 410 h". Raw data shows 372 and 368 h a week in November, below the 400 h threshold.
+2. **Two load-bearing assumptions point opposite ways.** "Hold US prices" bets the tariff stays *below 10%*; the spearhead proposal bets US tariffs *stay high*.
+3. **The 2027 incentive plan pulls against the Southeast Asia proposal.** 60% of the sales director's bonus is on US bookings, the 1.5× accelerator is North America only, SEA new hires get no commission for six months, and executive share awards count only the Americas. It's dated December, so it's *future* information on the case date.
+4. **The US adds about twice the demand in euros** (+€98M/yr vs +€48M/yr) even though SEA grows faster in percent.
+5. **US losses aren't only about price.** 25 of 124 lost deals were on lead time, after a rival started offering 8-week lead times.
+6. **The 4 price-protection customers ship earliest and hold about €544k/yr of service contracts.**
+7. **Follow-ups are overdue,** including the tariff-exposure list that was due *before* the tariff meeting.
+8. **If a tariff deal lands, 6 of the 11 open orders ship after 1 Feb,** so the surcharge's gain nearly disappears while its relationship cost remains.
+
+## Data
+
+`vireon_data/vireon-data/` is the Atenos-provided **fictional** mock data (31 CSVs + README), unchanged. The only real series is the ECB USD/EUR rate.
+
+## Disclosure (hackathon rules)
+
+Everything in `rehearsal/` was written during the event. Prior work by a team member ([agent-trust-kit](https://github.com/FrankPonce/agent-trust-kit): signed approvals and receipts) may be reused for the approval/receipt step and will be marked where used.

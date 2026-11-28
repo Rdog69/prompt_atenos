@@ -1,0 +1,69 @@
+"""Every assumption the model makes, in one visible, editable place.
+
+Anything not read from the data lives here with a label saying where it comes
+from. Override from the CLI with --set key=value (the UI will expose the same keys).
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+@dataclass
+class A:
+    value: float
+    unit: str
+    note: str
+    source: str  # "data", "derived", "assumption", "scenario"
+
+
+DEFAULTS: dict[str, A] = {
+    # --- tariff response
+    "surcharge_full": A(0.10, "share of list", "Surcharge that passes the full 10-point duty rise on", "derived"),
+    "surcharge_share": A(0.05, "share of list", "50/50 split of the extra duty", "derived"),
+    "surcharge_commission": A(0.0, "share", "Share of the surcharge Harbor Ridge takes as commission", "assumption"),
+    "progress_final_assembly": A(0.90, "share done", "Orders 'in final assembly' are this far along", "assumption"),
+    "progress_in_assembly": A(0.50, "share done", "Orders 'in assembly' are this far along", "assumption"),
+    "overtime_cost_per_hour": A(60.0, "€/h", "Brno overtime cost per hour", "assumption"),
+    "fitter_loss_hours": A(40.0, "h/week", "Capacity lost if a third fitter leaves", "scenario"),
+    "tariff_deal_duty": A(0.05, "rate", "Duty on process equipment after a tariff deal", "scenario"),
+    # --- horizon (fixes one-off vs annual mixing)
+    "horizon_years": A(3.0, "years", "Years of service revenue counted when a service contract is lost", "assumption"),
+    "us_service_margin": A(0.453, "share", "US lifecycle service gross margin, Dec 2025-Nov 2026", "data"),
+    # --- spearhead
+    "spearhead_budget_m": A(6.0, "€M", "2027 spearhead budget", "data"),
+    "share_gain_pp_per_m_sea": A(0.15, "pp of market per €1M", "Share Vireon gains in SEA per €1M at full sales effort", "assumption"),
+    "share_gain_pp_per_m_us": A(0.06, "pp of market per €1M", "Same for the US while the 12% surcharge applies", "assumption"),
+    "us_gain_multiplier_no_tariff": A(2.0, "x", "US share gain multiplier once tariffs end (price at par)", "assumption"),
+    "sea_gross_margin": A(0.33, "share", "SEA dosing-pump gross margin, Dec 2025-Nov 2026", "data"),
+    "us_gross_margin_tariff": A(0.228, "share", "US dosing-pump gross margin with tariffs, Dec 2025-Nov 2026", "data"),
+    "us_gross_margin_no_tariff": A(0.33, "share", "US margin if tariffs end (assume SEA-like)", "assumption"),
+    "us_volume_rebound_pct": A(15.0, "%", "US volume growth if tariffs end (drives Harbor Ridge rebate)", "scenario"),
+    "new_hire_fill_rate_default": A(1.0, "share", "Share of planned SEA hires filled if nobody pushes back", "assumption"),
+}
+
+
+class Assumptions:
+    def __init__(self, overrides: dict[str, float] | None = None):
+        self.values = {k: a.value for k, a in DEFAULTS.items()}
+        for k, v in (overrides or {}).items():
+            if k not in self.values:
+                raise KeyError(f"unknown assumption '{k}'. Known: {', '.join(self.values)}")
+            self.values[k] = float(v)
+
+    def __getitem__(self, k: str) -> float:
+        return self.values[k]
+
+    def changed(self) -> dict[str, float]:
+        return {k: v for k, v in self.values.items() if v != DEFAULTS[k].value}
+
+    def table(self) -> list[dict]:
+        return [{"key": k, "value": self.values[k], "default": a.value, "unit": a.unit, "note": a.note,
+                 "source": a.source} for k, a in DEFAULTS.items()]
+
+    @staticmethod
+    def parse(pairs: list[str]) -> "Assumptions":
+        out = {}
+        for p in pairs or []:
+            k, v = p.split("=", 1)
+            out[k.strip()] = float(v)
+        return Assumptions(out)

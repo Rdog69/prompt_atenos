@@ -1,0 +1,123 @@
+"""Correctness tests for the deterministic layer + mutation test of the tripwire detector.
+
+    py -3 test_world.py
+
+1. Case figures: the world model must reproduce every number the case documents publish.
+2. Mutation test: inject random readings (incl. exact band boundaries) into copies of the
+   raw data and check the detector classifies them against an independently hand-coded
+   band table. Reports recall/precision of 'stale tripwire' detection.
+"""
+from __future__ import annotations
+
+import copy
+import random
+
+from world import World, check_instruments, market_growth, rebate_exposure, schedule_brno
+
+FAILS: list[str] = []
+
+
+def check(name: str, cond: bool, detail: str = "") -> None:
+    print(f"  {'ok  ' if cond else 'FAIL'} {name} {detail}")
+    if not cond:
+        FAILS.append(name)
+
+
+def case_figures(w: World) -> None:
+    print("== Case figures (from the PDFs / README)")
+    e = w.tariff_exposure()
+    check("11 open orders", e["orders"] == 11)
+    check("€6.2M open list value", abs(e["list_value"] - 6.2e6) < 1)
+    check("margin 31% at 5% duty", round(e["margin_pct_at_5"]) == 31, f"{e['margin_pct_at_5']:.2f}")
+    check("margin 18% at 15% duty", round(e["margin_pct_at_15"]) == 18, f"{e['margin_pct_at_15']:.2f}")
+    check("4 ask for price protection", e["protection_customers"] == 4)
+    check("€620k extra duty", abs(e["extra_duty_if_prices_hold"] - 620_000) < 1)
+    inst = {c.instrument_id: c for c in check_instruments(w)}
+    check("Brno register says 410", inst["brno-assembly-hours"].recorded_value == 410)
+    check("Brno raw latest below 400", inst["brno-assembly-hours"].latest_value < 400)
+    check("Brno flagged stale", inst["brno-assembly-hours"].stale)
+    check("renewals 84% (Q3)", round(inst["renewals"].latest_value) == 84)
+    check("lost-on-price 30% (Oct)", inst["lost-on-price"].latest_value == 30)
+    check("tariff 15% from Nov", inst["tariff-rate"].latest_value == 15)
+    mg = market_growth(w)
+    check("SEA growth in 8-11%", 8 <= mg["Southeast Asia"]["growth_pct"] <= 11)
+    check("US growth in 5-6%", 5 <= mg["United States"]["growth_pct"] <= 6)
+    check("US adds more € demand than SEA", mg["United States"]["added_demand_eur_m"] > mg["Southeast Asia"]["added_demand_eur_m"])
+    # rebate formula reproduces the one non-zero historical rebate (2025-Q2: 5.7% growth -> €32,068)
+    hr = {r["month"]: r for r in w.raw["harbor_ridge_monthly"]}
+    q = ["2025-04", "2025-05", "2025-06"]
+    cur = sum(float(hr[m]["volume_at_constant_prices_eur"]) for m in q)
+    prev = sum(float(hr[m]["prior_year_volume_at_constant_prices_eur"]) for m in q)
+    check("rebate = 3% of quarterly YoY growth", abs(0.03 * (cur - prev) - 32068) < 2, f"{0.03*(cur-prev):.0f} vs 32068")
+    check("rebate zero when no growth", rebate_exposure(w, 0)["rebate_per_year"] == 0)
+    s = schedule_brno(w.orders, 368)
+    check("no late orders at 368 h/wk", all(x["slip_days"] == 0 for x in s))
+    check("schedule covers all orders", len(s) == 11)
+
+
+# Independent band table (hand-coded from instruments.csv; NOT parsed by the code under test)
+BANDS = {
+    "tariff-rate":             lambda v: "holding" if v < 10 else ("weakened" if v < 15 else "not holding"),
+    "brno-assembly-hours":     lambda v: "holding" if v >= 400 else ("weakened" if v >= 300 else "not holding"),
+    "renewals":                lambda v: "holding" if v >= 90 else ("weakened" if v >= 80 else "not holding"),
+    "us-duty-rate":            lambda v: "holding" if v >= 12 else ("weakened" if v >= 6 else "not holding"),
+    "tariffs-end-probability": lambda v: "holding" if v < 40 else ("weakened" if v < 70 else "not holding"),
+    "lost-on-price":           lambda v: "holding" if v >= 35 else ("weakened" if v >= 25 else "not holding"),
+}
+BOUNDARIES = {"tariff-rate": [10, 15], "brno-assembly-hours": [300, 400], "renewals": [80, 90],
+              "us-duty-rate": [6, 12], "tariffs-end-probability": [40, 70], "lost-on-price": [25, 35]}
+RANGE = {"tariff-rate": (0, 30), "brno-assembly-hours": (150, 600), "renewals": (50, 100),
+         "us-duty-rate": (0, 25), "tariffs-end-probability": (0, 100), "lost-on-price": (0, 70)}
+
+
+def inject(w: World, iid: str, v: float) -> None:
+    """Overwrite the raw row the detector should read for this instrument."""
+    raw = w.raw
+    if iid == "tariff-rate":
+        rows = [r for r in raw["tariff_schedule"] if r["product_group"].startswith("Process equipment") and r["effective_from"]]
+        max(rows, key=lambda r: r["effective_from"])["tariff_pct"] = str(v)
+    elif iid == "brno-assembly-hours":
+        [r for r in raw["brno_assembly_hours_weekly"] if r["basis"] == "actual"][-1]["assembly_hours_us_orders"] = str(v)
+    elif iid == "renewals":
+        [r for r in raw["us_service_renewals_quarterly"] if r["status"] == "complete"][-1]["renewal_rate_pct"] = str(v)
+    elif iid == "us-duty-rate":
+        raw["us_duty_rate_eu_dosing_pumps_monthly"][-1]["effective_duty_rate_pct"] = str(v)
+    elif iid == "tariffs-end-probability":
+        raw["us_tariffs_end_probability_daily"][-1]["probability_pct"] = str(v)
+    elif iid == "lost-on-price":
+        [r for r in raw["us_lost_deals_price_share_monthly"] if r["period_status"] == "closed"][-1]["price_share_pct"] = str(v)
+
+
+def mutation_test(w: World, trials_per_instrument: int = 300, seed: int = 7) -> None:
+    print("== Mutation test: stale-tripwire detection")
+    rng = random.Random(seed)
+    tp = fp = fn = tn = band_ok = n = 0
+    recorded = {c.instrument_id: c.recorded_outcome for c in check_instruments(w)}
+    for iid in BANDS:
+        values = [b + d for b in BOUNDARIES[iid] for d in (-0.01, 0, 0.01)]
+        values += [round(rng.uniform(*RANGE[iid]), 1) for _ in range(trials_per_instrument)]
+        for v in values:
+            m = copy.deepcopy(w)
+            inject(m, iid, v)
+            got = {c.instrument_id: c for c in check_instruments(m)}[iid]
+            want_band = BANDS[iid](v)
+            want_stale = want_band != recorded[iid]
+            n += 1
+            band_ok += got.latest_outcome == want_band
+            if got.stale and want_stale: tp += 1
+            elif got.stale and not want_stale: fp += 1
+            elif not got.stale and want_stale: fn += 1
+            else: tn += 1
+    recall = tp / (tp + fn) if tp + fn else 1.0
+    precision = tp / (tp + fp) if tp + fp else 1.0
+    print(f"  {n} mutated datasets: band accuracy {band_ok/n:.1%}, stale recall {recall:.1%}, precision {precision:.1%}")
+    check("band accuracy >= 95%", band_ok / n >= 0.95)
+    check("stale recall >= 95%", recall >= 0.95)
+    check("stale precision >= 95%", precision >= 0.95)
+
+
+if __name__ == "__main__":
+    world = World.load()
+    case_figures(world)
+    mutation_test(world)
+    print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")
