@@ -53,6 +53,7 @@ class State:
     us_rival: str = "hold"
     rival_targets: set[str] = field(default_factory=set)
     public_moves: list[dict] = field(default_factory=list)  # visible customer moves (for contagion)
+    capacity_log: list[tuple] = field(default_factory=list)  # [(from_date, Brno h/week)] for rounds already played
     # spearhead side
     sea_effort: float = 1.0
     us_effort: float = 1.0
@@ -118,15 +119,29 @@ def tariff_pnl(w: World, st: State, A: Assumptions) -> dict:
             "service_margin_lost_horizon": lost_service * A["us_service_margin"] * A["horizon_years"]}
 
 
+def capacity_timeline(st: State) -> list[tuple]:
+    """Brno hours per week over time: what earlier rounds ran at, then the current hours from this round's date."""
+    return list(st.capacity_log) + [(st.date, st.brno_hours + st.overtime_hours)]
+
+
+def shipped_customers(w: World, st: State, A: Assumptions) -> set[str]:
+    """Customers whose order has left Brno by the current round's date (finished and due), so it can no longer be
+    cancelled or delayed."""
+    if st.date <= TODAY:
+        return set()
+    cust = {o.order_id: o.customer_id for o in w.orders}
+    return {cust[s["order"]] for s in capacity_check(w, st, A)["schedule"] if max(s["finish"], s["due"]) < st.date}
+
+
 def capacity_check(w: World, st: State, A: Assumptions) -> dict:
     remaining = {"in final assembly": 1 - A["progress_final_assembly"], "in assembly": 1 - A["progress_in_assembly"],
                  "scheduled": 1.0}
     moved = {o.customer_id for o in w.orders if o.order_id in us_movable(w, st, A)}  # leave Brno's schedule
-    sched = schedule_brno(w.orders, st.brno_hours + st.overtime_hours, delays=st.delays,
+    sched = schedule_brno(w.orders, capacity_timeline(st), delays=st.delays,
                           cancelled=st.cancelled | moved, remaining=remaining, holiday_factor=A["christmas_capacity_factor"])
     cust = {o.order_id: o.customer_id for o in w.orders}
     late = [s for s in sched if s["slip_days"] > 0]
-    return {"hours_per_week": st.brno_hours + st.overtime_hours, "late": late,
+    return {"hours_per_week": st.brno_hours + st.overtime_hours, "late": late, "schedule": sched,
             "broken_promises": [s for s in late if cust[s["order"]] in st.promised]}
 
 

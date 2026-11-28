@@ -14,7 +14,7 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 | | Typical | Ours |
 |---|---|---|
 | Numbers | LLM writes them | Code computes every euro, hour and threshold from the 31 CSVs; tests reproduce all case figures |
-| Trust | "Looks plausible" | Grounding gate (98% of cited numbers traceable); backtest on Vireon's 2025 surcharge (direction 3/3, beats persistence 3/3); baseline: a plain LLM finds 7.7 of 18 planted issues, ours plus a fresh-eyes pass 15 to 16, plus 4 of 4 held-out anomalies |
+| Trust | "Looks plausible" | Grounding gate (98% of cited numbers match the data or a shown calculation; a numeric check, not attribution); backtest on the case's synthetic 2025 surcharge (direction 3/3, beats persistence 3/3); baseline: a plain LLM finds 7.7 of 18 planted issues, ours plus a fresh-eyes pass 15 to 16, plus 4 of 4 held-out anomalies |
 | Scope | One decision | Decisions rehearsed jointly; cross-decision assumption conflicts detected |
 | Inside actors | Rarely | The company's own incentive plan, plant capacity and budget rules act as forces |
 | Output | Report | Branch map, signposts and pre-committed responses in Atenos's own format |
@@ -49,12 +49,12 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 - No rule in our code tells the sales director to cut effort; the AI does it on its own. When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to 0.30-0.35 in 2 of 2 cases and said openly that its pay favours the US. In 26 of 26 aligned rounds, effort held at 0.85-0.90.
 - The AI CEO found the remedy on its own in 4 of 4 runs: realign the incentive plan before or right after it is announced.
 - After a tariff deal, customers delayed orders so they would ship after 1 Feb at 5% duty instead of 15%. Nobody coded that behaviour. The P&L now credits it: a delayed order's duty follows its new ship date.
-- Over 98% of the figures AI actors cite trace to the data or to a calculation shown in the same sentence. All money and capacity come from code, covered by 63 checks (every case figure, a mutation test, leakage and branch tests).
+- Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 63 checks (every case figure, a mutation test, leakage and branch tests).
 - The dashboard is live on Maritime. A judge can open it on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.
 - Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds) found the same pattern at scale: effort cut in 89% of misaligned worlds (356/400) and 0% of aligned ones (0/355). Haiku cuts effort to 0.30-0.35, Qwen to about 0.20.
 - The regulator disagrees across models. Haiku imposed local content 0 of 39 times; Qwen did in 592 of 600 worlds and always chose to block 50%. It now picks only an action, and code applies a labelled effect. The pitch shows the threshold instead: a rule would have to block 46% of SEA growth to break the realigned plan on its own.
 - With no US budget, Harbor Ridge resists in 46% of worlds (88% with a surcharge), against 9% when the US gets budget and no surcharge. The all-SEA plan costs Vireon the goodwill of its only US channel.
-- Backtest against Vireon's own history (`docs/BACKTEST.md`): frozen at 31 May 2025, the actors reproduce the direction and rough size of the 8% surcharge's effect (win rate −9 vs actual −12 pts; lost-on-price +16 vs +19; volume −5 vs −7). They missed the rivals (held prices vs +1.5) and the segment gap.
+- Backtest on the case's own 2025 history, which is synthetic like the rest of the data (`docs/BACKTEST.md`): frozen at 31 May 2025, the actors reproduce the direction and rough size of the 8% surcharge's effect (win rate −9 vs actual −12 pts; lost-on-price +16 vs +19; volume −5 vs −7). They missed the rivals (held prices vs +1.5) and the segment gap.
 - Baseline (`docs/BASELINE.md`): a plain LLM over all the CSVs never finds the cross-file issues (rebate drain, absolute growth, pumps-not-separators, December renewals). It is better at spotting new text anomalies, so the product pairs our analysis with a fresh-eyes pass: 15 to 16 of 18 planted issues plus 4 of 4 held-out ones in every seed.
 
 ## What to say when asked "why not just ChatGPT the CSVs?"

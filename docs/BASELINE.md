@@ -12,6 +12,8 @@ The data is a copy of the Vireon data with 4 injected anomalies that no code her
 
 Two reviewers get the same model (Haiku 5.5, reasoning off for both), the same question and the same raw data (README plus all 31 CSVs, about 126k tokens). The plain reviewer gets only the data. The tool reviewer also gets our computed analysis: issues, watcher and rehearsed branches, and unmonitored assumptions.
 
+The tool result depends on those conditions: the tool reviewer is handed our precomputed findings, and the combined score adds a separate fresh-eyes pass. It shows the value of the computed analysis on this case, not a general recall rate.
+
 A strict LLM judge (Haiku 5.5) matches findings to P1-P18 (the issues our code computes) and to H1-H4. 3 seeds, $0.48.
 
 ## Result

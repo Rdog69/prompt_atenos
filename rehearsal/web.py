@@ -182,15 +182,24 @@ def options_section() -> str:
                f"or the US premium falls to {eur(u['max_premium_eur_per_h'])}/h (assumed {eur(A0['us_hour_premium_eur'])}/h). "
                f"What it buys is Brno capacity: if a third fitter leaves ({fit:g} h/week), {lu[0]} orders ship late instead of "
                f"{lh[0]} (worst +{lh[1]} days), plus a US footprint ahead of any US local-content rule. So it works as a "
-               f"pre-agreed contingency for Brno, not as the base plan. Order-level approach from Abdo's us_assembly.py; "
-               f"all costs are labelled assumptions.</p>")
+               f"pre-agreed contingency for Brno, not as the base plan. The value column charges the full "
+               f"{eur(u['setup'])} set-up against these {len(u['moved'])} orders and gives no credit for later shipments "
+               f"or for Brno hours freed for Europe, so it understates the cell. Order-level approach from Abdo's "
+               f"us_assembly.py; all costs are labelled assumptions.</p>")
     return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
 <p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
 surprises that break it (robustness, not probability). "Broken in live runs" comes from 800 recorded live
 rehearsals (Qwen on CSC, replayed with the regulator switched off), where customers react to each other and the AI CEO
 responds mid-course. The structural search has no mid-course response, so its percentage is only a guide to which
 combinations break a plan and which response counters them. Values come from the offline model and labelled
-assumptions; read the ranking, not the euros.</p>
+assumptions, and they add one-off money (margin on the open US orders, overtime, US cell set-up), three years of lost
+service margin and one year (2027) of spearhead margin, so they are not discounted cash flows. Gaps of a few percent
+between options are within the noise of the share-gain assumptions; read the ranking, not the euros.</p>
+<p class="muted">How much the distance depends on the definitions: the proposal as drafted breaks on the sales director's
+effort cut alone at a 15%, 25% or 35% break line, as long as effort falls to 50% or less (the live AI sales directors
+went to 30-35%); at 70% it takes two events. The realigned plan's distance is 1, 3 and more than 4 events at those three
+lines, so its "3" holds only at the 25% line. Splitting one event into smaller ones would raise the count, so compare
+plans on the same event list rather than reading the count as an absolute.</p>
 <table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Broken in live runs</th>
 <th>Broken in the structural search</th>
 <th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}</section>"""
@@ -432,7 +441,8 @@ often because the sales director runs the US half at about 35% effort.</p>
 effort from 90% to 30% the moment the plan is announced as drafted, and hiring falls with it. The AI CEO realigns the
 plan and both recover. Across 400 live worlds with the plan as drafted, effort was cut in 89%.</p>
 <div class="chartwrap">{story.effort_svg()}</div>
-<p class="note">One recorded live run (Claude Haiku 5.5 playing every actor); <a href="/replay">replay it round by round</a>.
+<p class="note">One recorded live run of €6M in SEA with a targeted US surcharge (Claude Haiku 5.5 playing every
+actor). <a href="/replay">Replay it round by round</a>.
 Realigning before the plan is signed beats fixing it afterwards: 18% of live runs end broken instead of 32%.</p></div></div>
 <div class="band"><div class="inner"><h2>What to decide, and by when.</h2>
 <p class="lede2">The first deadline is a week away: the tariff response has been open since 26 October and the first
@@ -441,7 +451,7 @@ order ships on 30 November, to a customer that asked for price protection.</p>
 <p class="note">Hover a date for the owner and the reason. Every executive's part is on their <a href="/prereads">pre-read</a>.</p></div></div>
 <div class="band alt"><div class="inner"><h2>Why trust it.</h2>
 <p class="lede2">Code computes every euro, hour and date from the case data; the AI only chooses how each actor reacts.
-Then we checked the AI against Vireon's own history and against a plain AI reading the same files.</p>
+Then we checked the AI against the case's own (synthetic) 2025 history and against a plain AI reading the same files.</p>
 {story.trust_row()}
 <p class="note">Where the actors were wrong: in the backtest they held prices when the real rivals raised them 1.5 points,
 and they made water utilities too price-sensitive. The AI regulator behaves differently in two models, so the tool asks

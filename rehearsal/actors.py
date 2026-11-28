@@ -16,7 +16,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from assumptions import Assumptions
-from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, surcharge_for
+from econ import SPEARHEAD_MOVES, TARIFF_MOVES, State, shipped_customers, surcharge_for
 from world import World, brno_feasibility, brno_other_orders, eur, price_losses_by_line, tariff_decision_timing, \
     us_service_capacity
 
@@ -112,7 +112,8 @@ def customer_actor(o) -> Actor:
     def context(w, st, A, base):
         peers = [m for m in st.public_moves if m["segment"] == o.segment or m["big_account"]]
         return base | {"your_surcharge_share_of_list": round(surcharge_for(o, st, A), 3), "your_surcharge_eur": round(surcharge_for(o, st, A) * o.list_value),
-                       "your_order_status": o.status, "already_cancelled": cid in st.cancelled,
+                       "your_order_status": "shipped (delivered; it can no longer be cancelled or delayed)"
+                       if cid in shipped_customers(w, st, A) else o.status, "already_cancelled": cid in st.cancelled,
                        "harbor_ridge_this_round": st.log_harbor,
                        "tallgrass_is_courting_you": cid in st.rival_targets,
                        "what_peer_customers_did": peers[-6:]}
@@ -121,6 +122,8 @@ def customer_actor(o) -> Actor:
         s = ctx["your_surcharge_share_of_list"]
         if ctx["already_cancelled"]:
             return {"action": "accept", "reason": "already gone", "evidence": "", "drop_service_contract": False}
+        if ctx["your_order_status"].startswith("shipped"):
+            return {"action": "accept", "reason": "order already delivered", "evidence": "", "drop_service_contract": False}
         peer_cancels = [p for p in ctx["what_peer_customers_did"] if p["action"] == "cancel"]
         if s > 0 and o.protection and ctx["tallgrass_is_courting_you"] and o.status == "scheduled":
             return {"action": "cancel", "drop_service_contract": True, "reason": "asked for protection, got a surcharge; rival offers 8 weeks",
@@ -141,6 +144,8 @@ def customer_actor(o) -> Actor:
         fx = []
         if cid in st.cancelled:
             return fx
+        if a in ("cancel", "delay") and cid in shipped_customers(w, st, A):
+            a = "accept"  # the order has already shipped: only the service contract is still in play
         if a == "cancel":
             st.cancelled.add(cid); fx.append(f"{o.customer} cancels {eur(o.list_value)}")
         elif a == "share":

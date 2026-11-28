@@ -1,6 +1,6 @@
 # Backtest: the 2025 US pump surcharge
 
-If Vireon had rehearsed its 8% US pump surcharge (1 Jun 2025) with our actors, using only what it knew on 31 May 2025, would the rehearsal have shown what actually happened?
+If Vireon had rehearsed its 8% US pump surcharge (1 Jun 2025) with our actors, using only what it knew on 31 May 2025, would the rehearsal have shown what happened next in the data? The 2025 history is part of the supplied case, so it is synthetic like the rest of the data; this tests the actors against the case's own record, not against real-world events.
 
 ## Setup
 

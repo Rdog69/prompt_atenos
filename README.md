@@ -22,7 +22,7 @@ The output covers everything the brief lists (plans, contingencies, decision poi
 
 Why trust it:
 - 60 tests reproduce the case figures.
-- 98% of the numbers the AI actors cite trace back to the data.
+- 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
 - A backtest on Vireon's own 2025 surcharge gets the direction right 3 times out of 3.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
 
@@ -50,7 +50,7 @@ At the end you see which plans break, how easily, and what to agree today so you
    - On the case date the watcher reports the branches *tariffs stay*, *Brno squeeze* and *protection drift*.
    - It flags the pay-plan branch as a blind spot, because no instrument can see it.
    - On 15 Feb it flips to *tariff deal*.
-4. **2:30, [`docs/BACKTEST.md`](docs/BACKTEST.md) and [`docs/BASELINE.md`](docs/BASELINE.md):** the backtest on the real 2025 episode, the plain-LLM comparison, and where we were wrong.
+4. **2:30, [`docs/BACKTEST.md`](docs/BACKTEST.md) and [`docs/BASELINE.md`](docs/BASELINE.md):** the backtest on the case's own (synthetic) 2025 surcharge episode, the plain-LLM comparison, and where we were wrong.
 
 ## How it maps to the challenge
 
@@ -104,7 +104,7 @@ flowchart LR
     CODE -- "consequences in euros and days" --> AI
 ```
 
-Actors choose reactions, and code decides what those reactions cost. An actor can't invent a 40% churn rate or a €5M loss. Every number it cites in its reasoning is checked against what it was given (`grounding.py`), and 98% trace back.
+Actors choose reactions, and code decides what those reactions cost. An actor can't invent a 40% churn rate or a €5M loss. Every number it cites in its reasoning is checked against what it was given (`grounding.py`), and 98% match. The check is numeric: a correct number attributed to the wrong customer or period would still pass.
 
 ### The modules and how they connect
 
@@ -208,7 +208,7 @@ flowchart LR
 | Check | Result | Cost |
 |---|---|---|
 | 1. Correctness | Every case figure reproduced (€6.2M open orders, margin 31% → 18%, €620k extra duty, the €32,068 rebate…). Tripwire detector: 100% on 1,836 mutated datasets | free |
-| 2. Grounding | 98.1-98.2% of numbers in actors' claims trace to their prompt, or to a calculation shown with its inputs (target 99%). All 741 live replies were real AI replies (0 fallbacks) | n/a |
+| 2. Grounding | 98.1-98.2% of numbers in actors' claims match a number in their prompt, or a calculation shown with its inputs (target 99%). Numeric consistency only, not attribution. All 741 live replies were real AI replies (0 fallbacks) | n/a |
 | 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds, 0 failures, grounding 98-99%): effort cut in 89% of misaligned worlds (356/400, 95% CI 86-92%) vs 0% aligned (0/355, CI 0-1%); the two halves of the sample agree within 2 points on average. The regulator behaves differently in the two models (Haiku 0/39, Qwen 592/600), so we don't treat it as measured | $0.55 + free (CSC) |
 | 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't) | $0.05 |
 | 5. Baseline + hidden anomalies ([details](docs/BASELINE.md)) | Same model given all the CSVs and a plain prompt: 7.7 of 18 planted issues and 3.7 of 4 hidden anomalies; it never finds the ones that need arithmetic across files. Given our analysis, the model anchors on it (2.7 of 4 hidden), so we pair the code with a fresh-eyes pass: 15-16 of 18 + 4 of 4 in every seed | $0.48 |

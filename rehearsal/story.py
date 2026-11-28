@@ -200,11 +200,11 @@ def timeline_svg(w: World) -> tuple[str, list[dict]]:
 
 # ---------------------------------------------------------------- why trust it
 def trust_row() -> str:
-    tiles = [("3 of 3", "outcome directions right when the actors rehearsed Vireon's real 2025 surcharge, using only data "
+    tiles = [("3 of 3", "outcome directions right when the actors rehearsed the case's (synthetic) 2025 surcharge, using only data "
                         "from before it. Better than \"nothing changes\" on all three.", "/static-backtest"),
              ("7.7 → 15-16", "of 18 problems planted in the data: a plain AI reading every file, then our analysis "
                             "plus a fresh-eyes pass.", ""),
              ("4 of 4", "new problems we hid in a copy of the data were found, in every run.", ""),
-             ("98%", "of the numbers the AI actors cite trace back to the data or to a shown calculation.", "")]
+             ("98%", "of the numbers the AI actors cite match the data or a shown calculation (a numeric check: it doesn't verify the number is about the right customer or period).", "")]
     cells = "".join(f"<div class='stat small'><div class='n'>{esc(n)}</div><p>{esc(t)}</p></div>" for n, t, _ in tiles)
     return f"<div class='stats'>{cells}</div>"

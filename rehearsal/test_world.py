@@ -278,6 +278,52 @@ def backtest_leakage() -> None:
     check("local rivals +1.5 pts by Aug 2025", abs(act["rival_price_change_pct"] - 1.5) < 1e-9)
 
 
+def time_and_previews(w: World) -> None:
+    """Review fixes: production accumulates across rounds; a response's preview equals its executed consequence."""
+    import copy, datetime as dt
+    from assumptions import Assumptions
+    from econ import State, capacity_check, evaluate, shipped_customers
+    from engine import response_options, ROUND_DATES
+    print("== Time advances production; previews match execution")
+    h = w.brno_capacity()["latest_actual"]
+    # round 1 ran at full hours; by 1 Mar a fitter has gone. Orders finished before that must not move.
+    st = State(spearhead="sea", tariff="hold", brno_hours=h - 40, date=ROUND_DATES[3], capacity_log=[(ROUND_DATES[0], h)])
+    full = {s["order"]: s["finish"] for s in capacity_check(w, State(spearhead="sea", tariff="hold", brno_hours=h), Assumptions())["schedule"]}
+    late = {s["order"]: s["finish"] for s in capacity_check(w, st, Assumptions())["schedule"]}
+    done = [o for o, f in full.items() if f < ROUND_DATES[3]]
+    check("a capacity cut on 1 Mar leaves earlier production unchanged", done and all(late[o] == full[o] for o in done),
+          f"{len(done)} orders finished before 1 Mar")
+    now = State(spearhead="sea", tariff="hold", brno_hours=h - 40)
+    moved = {s["order"]: s["finish"] for s in capacity_check(w, now, Assumptions())["schedule"]}
+    check("the same cut from today does move production", moved != full)
+    check("orders shipped by 1 Mar are recognised", len(shipped_customers(w, st, Assumptions())) > 0)
+    check("nothing has shipped on day one", not shipped_customers(w, now, Assumptions()))
+    st = State(spearhead="sea", tariff="hold", brno_hours=h, harbor_stance="conditional",
+               overtime_cost=Assumptions()["overtime_cost_per_hour"])
+    ok = True
+    for o in response_options(w, st, Assumptions()):
+        t = copy.deepcopy(st); o["apply"](t)
+        ok &= abs(evaluate(w, t, Assumptions())["value"] - o["value"]) < 1
+    check("every response's preview equals its executed value (Harbor Ridge conditional)", ok)
+
+
+def distance_sensitivity(w: World) -> None:
+    """The sensitivity stated on the Step 6 page (web.py): keep the text and the code in step."""
+    import breakplan as B
+    from assumptions import Assumptions
+    print("== Distance to failure: sensitivity stated on the page")
+    d = {}
+    for loss in (0.15, 0.25, 0.35):
+        A = Assumptions(); ev = B.build_events(w, A)
+        d[loss] = [B.analyse_plan(w, A, ev, s, "hold", loss, 4, 3)["distance_to_failure"] for s in ("sea", "sea_aligned")]
+    check("proposal breaks on 1 event at 15/25/35% break lines", [d[l][0] for l in d] == [1, 1, 1], str(d))
+    check("realigned plan: 1, 3, >4 events at 15/25/35%", [d[l][1] for l in d] == [1, 3, None], str(d))
+    for eff, want in ((0.5, 1), (0.7, 2)):
+        A = Assumptions({"sea_effort_misaligned": eff})
+        got = B.analyse_plan(w, A, B.build_events(w, A), "sea", "hold", 0.25, 4, 3)["distance_to_failure"]
+        check(f"proposal distance {want} when effort falls to {eff:.0%}", got == want, str(got))
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
@@ -290,4 +336,6 @@ if __name__ == "__main__":
     leadership_outputs(world)
     regulator_structure(world)
     us_assembly_option(world)
+    time_and_previews(world)
+    distance_sensitivity(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

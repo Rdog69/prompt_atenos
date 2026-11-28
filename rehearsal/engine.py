@@ -205,12 +205,20 @@ def response_options(w: World, st: State, A: Assumptions) -> list[dict]:
                      "apply": lambda s: setattr(s, "reserve_m", A["us_reserve_m"])})
     if st.spearhead != "split":
         opts.append({"label": "Re-split the spearhead budget €3M SEA / €3M US", "apply": lambda s: setattr(s, "spearhead", "split")})
-    declined_conditional = st.harbor_stance == "conditional"
+    if st.harbor_stance == "conditional":
+        # assumption: a declined condition reads as resistance. Wrapped into apply so the preview and the
+        # executed choice go through the same state transition.
+        def declining(f):
+            def apply(s):
+                f(s)
+                if s.harbor_stance == "conditional":
+                    s.harbor_stance = "resist"
+            return apply
+        for o in opts:
+            o["apply"] = declining(o["apply"])
     for o in opts:
         trial = copy.deepcopy(st)
         o["apply"](trial)
-        if declined_conditional and trial.harbor_stance == "conditional":
-            trial.harbor_stance = "resist"  # assumption: a declined condition reads as resistance
         e = evaluate(w, trial, A)
         o["value"], o["broken"] = e["value"], len(e["capacity"]["broken_promises"])
         o["preview"] = f"value {eur(e['value'])}, broken promises {o['broken']}"
@@ -300,6 +308,8 @@ def state_events(b: dict, a: dict, w: World) -> list[str]:
 
 # ---------------------------------------------------------------- round + run
 def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprises=(), ceo_can_switch=False) -> dict:
+    if st.round > 0:  # lock in the capacity the previous round ran at, from its date until this round's
+        st.capacity_log.append((st.date, st.brno_hours + st.overtime_hours))
     before = snapshot(st)
     for s in new_surprises:
         st.revealed.append(s)

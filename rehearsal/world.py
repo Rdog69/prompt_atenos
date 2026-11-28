@@ -153,24 +153,33 @@ def holiday_factor_from_data(w: "World") -> dict:
     return {"factor": sum(ratios) / len(ratios), "by_year": [round(r, 3) for r in ratios]}
 
 
-def schedule_brno(orders: list[Order], hours_per_week: float, start: dt.date = TODAY,
+def schedule_brno(orders: list[Order], hours_per_week, start: dt.date = TODAY,
                   delays: dict[str, int] | None = None, cancelled: set[str] | None = None,
                   remaining: dict[str, float] | None = None, holiday_factor: float = 1.0) -> list[dict]:
     """Earliest-due-date schedule of remaining assembly hours, integrated day by day.
+    hours_per_week is a number, or a capacity timeline [(from_date, hours), ...] so a change in a later round
+    only affects production from that date on (work already done stays done).
     holiday_factor < 1 reduces capacity inside the Christmas window.
     Returns finish date and slip (days late) per order."""
     delays, cancelled = delays or {}, cancelled or set()
     remaining = remaining or REMAINING_SHARE
     todo = [o for o in orders if o.customer_id not in cancelled]
     todo.sort(key=lambda o: o.ship_date + dt.timedelta(weeks=delays.get(o.customer_id, 0)))
-    per_day = max(hours_per_week, 1e-6) / 7.0
+    segs = sorted(hours_per_week) if isinstance(hours_per_week, (list, tuple)) else [(start, hours_per_week)]
+
+    def per_day(d):
+        h = segs[0][1]
+        for since, hrs in segs:
+            if since <= d:
+                h = hrs
+        return max(h, 1e-6) / 7.0
     day, carry, out = start, 0.0, []  # carry = hours available today not yet used
     for o in todo:
         need = o.hours * remaining.get(o.status, 1.0)
         while need > 1e-9:
             if carry <= 1e-9:
                 f = holiday_factor if CHRISTMAS[0] <= day <= CHRISTMAS[1] else 1.0
-                carry = per_day * f
+                carry = per_day(day) * f
                 day += dt.timedelta(days=1)
                 if (day - start).days > 2000:
                     break
