@@ -17,8 +17,8 @@ TARIFF_MOVES = {
     "surcharge": "Add a tariff surcharge of 10% of list to all 11 open US separator orders.",
     "targeted": "Honour the 4 price-protection requests; surcharge the other 7.",
     "share": "Offer every customer a 50/50 split of the extra duty (5% surcharge).",
-    "us_assembly": "Hold prices on the 11 open orders (Brno builds them) and bring US final assembly forward for future "
-                   "separator orders.",
+    "us_assembly": "Hold US list prices; open a US final-assembly cell (partner or 3PL site, ~10 weeks) and move the "
+                   "scheduled orders that ship late enough to it.",
 }
 SPEARHEAD_MOVES = {
     "sea": "Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal).",
@@ -87,10 +87,27 @@ def surcharge_for(o, st: State, A: Assumptions) -> float:
     return min(base, cap) * (1 - st.concession.get(o.customer_id, 0.0))
 
 
+def us_movable(w: World, st: State, A: Assumptions) -> set[str]:
+    """Orders a US final-assembly cell can take: still 'scheduled' and shipping at least the buffer after the cell opens."""
+    if st.tariff != "us_assembly":
+        return set()
+    opens = TODAY + dt.timedelta(weeks=A["us_assembly_ramp_weeks"] + A["us_assembly_buffer_weeks"])
+    return {o.order_id for o in w.orders if o.status == "scheduled" and o.ship_date >= opens}
+
+
+def us_extra_cost(o, A: Assumptions) -> float:
+    return o.hours * A["us_hours_factor"] * A["us_hour_premium_eur"] + o.cogs * A["kit_logistics_share"]
+
+
 def tariff_pnl(w: World, st: State, A: Assumptions) -> dict:
     margin = 0.0
+    moved = us_movable(w, st, A)
     for o in w.orders:
         if o.customer_id in st.cancelled:
+            continue
+        if o.order_id in moved:  # assembled in the US: duty only on the imported share, extra US cost
+            margin += (o.net_revenue - o.cogs - us_extra_cost(o, A)
+                       - duty_rate(o, st, A) * (1 - A["us_value_add_share"]) * o.list_value)
             continue
         paid = surcharge_for(o, st, A) * st.shares.get(o.customer_id, 1.0)
         margin += o.margin(duty_rate(o, st, A), surcharge=paid * (1 - A["surcharge_commission"]))
@@ -104,8 +121,9 @@ def tariff_pnl(w: World, st: State, A: Assumptions) -> dict:
 def capacity_check(w: World, st: State, A: Assumptions) -> dict:
     remaining = {"in final assembly": 1 - A["progress_final_assembly"], "in assembly": 1 - A["progress_in_assembly"],
                  "scheduled": 1.0}
+    moved = {o.customer_id for o in w.orders if o.order_id in us_movable(w, st, A)}  # leave Brno's schedule
     sched = schedule_brno(w.orders, st.brno_hours + st.overtime_hours, delays=st.delays,
-                          cancelled=st.cancelled, remaining=remaining, holiday_factor=A["christmas_capacity_factor"])
+                          cancelled=st.cancelled | moved, remaining=remaining, holiday_factor=A["christmas_capacity_factor"])
     cust = {o.order_id: o.customer_id for o in w.orders}
     late = [s for s in sched if s["slip_days"] > 0]
     return {"hours_per_week": st.brno_hours + st.overtime_hours, "late": late,
@@ -148,35 +166,39 @@ def spearhead_value(w: World, st: State, A: Assumptions) -> dict:
             "margin_gain_2027": sea_rev * A["sea_gross_margin"] + us_rev * us_margin}
 
 
-def us_separator_annual_list(w: World) -> tuple[float, str, str]:
-    """US separator list value over the last 12 months in the data (us_equipment_margin_monthly.csv)."""
-    rows = [r for r in w.raw["us_equipment_margin_monthly"] if r["product_line"] == "Separators"][-12:]
-    return sum(float(r["list_value_eur"] or 0) for r in rows), rows[0]["month"], rows[-1]["month"]
-
-
 def us_assembly_pnl(w: World, st: State, A: Assumptions) -> dict:
-    """The case's third tariff option. Future separator orders assembled in the US avoid part of the extra duty while
-    tariffs stay; the line costs a one-off setup and a running premium. If tariffs end, the saving goes and the setup
-    is sunk. Frees Brno hours for European orders (not valued here). All sizes are registry assumptions."""
-    annual, frm, to = us_separator_annual_list(w)
-    years = max(0.0, A["horizon_years"] - A["us_assembly_ramp_months"] / 12)
-    extra_duty = 0.0 if st.tariffs_ended() else 0.15 - 0.05
-    saved_per_year = annual * extra_duty * A["us_assembly_duty_avoided_share"]
-    premium_per_year = 0.0 if st.tariffs_ended() else annual * A["us_assembly_cost_premium"]  # a deal: stop the line
-    out = {"active": st.tariff == "us_assembly", "annual_us_separator_list": annual, "period": f"{frm} to {to}",
-           "years_running": years, "duty_saved_per_year": saved_per_year, "premium_per_year": premium_per_year,
-           "setup": A["us_assembly_setup_m"] * 1e6,
-           "break_even_setup": max(0.0, (annual * 0.10 * A["us_assembly_duty_avoided_share"]
-                                         - annual * A["us_assembly_cost_premium"]) * years)}
-    out["net"] = (saved_per_year - premium_per_year) * years - out["setup"] if out["active"] else 0.0
-    return out
+    """Unit economics and 'what would have to be true' for US final assembly (order-level approach from Abdo's
+    us_assembly.py). On duty alone it loses money per order; what it buys is Brno capacity."""
+    probe = State(spearhead=st.spearhead, tariff="us_assembly", revealed=list(st.revealed))
+    moved = [o for o in w.orders if o.order_id in us_movable(w, probe, A)]
+    n = max(1, len(moved))
+    saved = sum(0.15 * A["us_value_add_share"] * o.list_value for o in moved) / n
+    extra = sum(us_extra_cost(o, A) for o in moved) / n
+    lv = sum(o.list_value for o in moved) / n
+    hrs = sum(o.hours * A["us_hours_factor"] for o in moved) / n
+    kit = sum(o.cogs * A["kit_logistics_share"] for o in moved) / n
+    hold = State(spearhead=st.spearhead, tariff="hold", brno_hours=w.brno_capacity()["latest_actual"])
+    usa = State(spearhead=st.spearhead, tariff="us_assembly", brno_hours=w.brno_capacity()["latest_actual"])
+    late = {}
+    for name, s_ in (("hold", hold), ("us_assembly", usa)):
+        for hours in (w.brno_capacity()["latest_actual"], w.brno_capacity()["latest_actual"] - A["fitter_loss_hours"]):
+            s_.brno_hours = hours
+            lt = capacity_check(w, s_, A)["late"]
+            late[(name, hours)] = (len(lt), max((x["slip_days"] for x in lt), default=0))
+    return {"active": st.tariff == "us_assembly", "moved": [o.order_id for o in moved],
+            "first_moved_ship": min((o.ship_date for o in moved), default=None),
+            "duty_saved_per_order": saved, "extra_cost_per_order": extra,
+            "va_needed": extra / (0.15 * lv) if lv else None,
+            "max_premium_eur_per_h": (0.15 * A["us_value_add_share"] * lv - kit) / hrs if hrs else None,
+            "setup": A["us_assembly_setup_eur"], "late": late,
+            "net": -A["us_assembly_setup_eur"] if st.tariff == "us_assembly" else 0.0}
 
 
 def evaluate(w: World, st: State, A: Assumptions) -> dict:
     t, s, c = tariff_pnl(w, st, A), spearhead_value(w, st, A), capacity_check(w, st, A)
-    u = us_assembly_pnl(w, st, A)
-    value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"] + u["net"]
-    return {"value": value, "tariff": t, "spearhead": s, "capacity": c, "us_assembly": u,
+    setup = A["us_assembly_setup_eur"] if st.tariff == "us_assembly" else 0.0  # moved orders are priced in tariff_pnl
+    value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"] - setup
+    return {"value": value, "tariff": t, "spearhead": s, "capacity": c,
             "lost_accounts": sorted(st.cancelled | st.service_dropped)}
 
 

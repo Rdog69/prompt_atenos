@@ -29,10 +29,14 @@ DEFAULTS: dict[str, A] = {
     "tariff_deal_duty": A(0.05, "rate", "Duty on process equipment after a tariff deal", "scenario"),
     # --- horizon (fixes one-off vs annual mixing)
     "horizon_years": A(3.0, "years", "Years of service revenue counted when a service contract is lost", "assumption"),
-    "us_assembly_setup_m": A(1.5, "€M", "One-off cost of a US final-assembly line for separators (site, tooling, hiring); not in the data", "assumption"),
-    "us_assembly_ramp_months": A(9.0, "months", "Months until a US line assembles separators; the 11 open orders ship before that", "assumption"),
-    "us_assembly_duty_avoided_share": A(0.7, "share", "Share of the extra duty avoided by US final assembly (imported components can still be dutiable)", "assumption"),
-    "us_assembly_cost_premium": A(0.03, "share of list", "Extra running cost of assembling in the US (labour, a second site), per euro of list value", "assumption"),
+    # --- US final assembly (the case's third tariff option); order-level approach from Abdo's us_assembly.py
+    "us_assembly_ramp_weeks": A(10.0, "weeks", "Weeks from 23 Nov until a US final-assembly cell (partner or 3PL site) can assemble separators", "assumption"),
+    "us_assembly_buffer_weeks": A(3.0, "weeks", "An order moves to the US only if it ships at least this long after the cell opens", "assumption"),
+    "us_value_add_share": A(0.30, "share", "Share of an order's customs value added in the US, so duty is charged on the rest. Depends on customs classification: get a ruling", "assumption"),
+    "us_hour_premium_eur": A(45.0, "€/h", "Extra cost per assembly hour in the US vs Brno (fully loaded, ~85 vs ~40 €/h)", "assumption"),
+    "us_hours_factor": A(1.2, "x hours", "Learning curve: the first US-assembled orders take 20% more hours than planned in Brno", "assumption"),
+    "kit_logistics_share": A(0.02, "share of COGS", "Extra kitting, packing and logistics for US assembly", "assumption"),
+    "us_assembly_setup_eur": A(350_000.0, "€", "One-off: cell fit-out, tooling, training, quality sign-off", "assumption"),
     "us_service_margin": A(0.453, "share", "US lifecycle service gross margin, Dec 2025-Nov 2026", "data"),
     # --- spearhead
     "spearhead_budget_m": A(6.0, "€M", "2027 spearhead budget", "data"),

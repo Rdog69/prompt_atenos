@@ -235,12 +235,14 @@ The chance of each reaction comes from Abdo's 800 live worlds (`priors.py`); how
 | €3M / €3M split + targeted | €2.74M | 2 | 68% |
 | €6M US + hold US prices | €2.33M | 2 | 3% |
 | €6M US + targeted | €2.73M | 3 | 22% |
-| €6M SEA, realigned + US final assembly | €2.46M | 1 | 30% |
-| €6M US + US final assembly | €2.43M | more than 4 | 0% |
+| €6M SEA, realigned + US final assembly | €1.94M | 2 | 17% |
+| €6M US + US final assembly | €1.91M | 2 | 3% |
 
-The case's third tariff option, bringing US final assembly forward, is modelled with labelled assumptions (setup €1.5M, 9-month ramp-up, 70% of the extra duty avoided, a 3% running premium). On the last 12 months of US separator volume it saves about €1.25M of duty a year and pays back only if setup costs less than €1.6M. It can't help the 11 open orders, and it's a bet that tariffs stay high. Paired with the SEA plan, which makes the same bet, a tariff deal alone breaks it. Paired with the US spearhead, the two hedge each other: US assembly pays if tariffs stay, US growth pays if they end. That pairing never breaks within 4 events, though this rests on our assumed share-gain rates.
+The case's third tariff option, bringing US final assembly forward, is modelled order by order (the approach is Abdo's). A partner cell could open in about 10 weeks and take the 4 scheduled orders that ship from 26 Feb. Per moved order it saves €28k of duty, because duty is still charged on the imported kit, but costs €46k more to assemble in the US. So on duty alone it loses money, and it pays only if US value added reaches 49% of customs value. What it buys is Brno capacity: if a third fitter leaves, no order ships late instead of three. That makes it a contingency to agree in advance for Brno, not the base plan.
 
 The targeted surcharge earns about €0.4M more if nothing goes wrong, but more than triples the share of broken worlds, mostly because Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget).
+
+Abdo's replay of his 800 recorded worlds with the regulator switched off gives the same order in the live engine, where customers react to each other and the AI CEO responds: the drafted SEA plan breaks in 32% of worlds even though the AI CEO usually realigns the pay plan mid-way, against 18% when it is realigned before signing, and 6% for the US with prices held. Realigning before the plan is signed beats fixing it after the effort has dropped.
 
 A local-content rule in SEA would have to block 46% of SEA growth or more to break the realigned plan on its own (40% with US prices held); the split never breaks on it. No data covers that share, so the dashboard asks leadership to check it before committing.
 

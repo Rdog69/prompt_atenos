@@ -149,16 +149,19 @@ def options_section() -> str:
                  f"<td>{r['share_of_sampled_worlds_broken']:.0%}</td><td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
     from econ import State, us_assembly_pnl
     u = us_assembly_pnl(W, State(spearhead="sea_aligned", tariff="us_assembly"), Assumptions())
-    ud = us_assembly_pnl(W, State(spearhead="sea_aligned", tariff="us_assembly", revealed=["tariff-deal"]), Assumptions())
     A0 = Assumptions()
-    us_note = (f"<p class='muted'>US final assembly: the 11 open orders still ship from Brno (the first on "
-               f"{min(o.ship_date for o in W.orders):%d %b}, before any US line could run). On later orders it avoids about "
-               f"{eur(u['duty_saved_per_year'])} of duty a year while tariffs stay (on {eur(u['annual_us_separator_list'])} "
-               f"of US separator list value, {esc(u['period'])}). It pays back if the line costs less than "
-               f"{eur(u['break_even_setup'])} to set up (our placeholder: {eur(u['setup'])}). If a tariff deal lands, the "
-               f"saving goes and the setup is lost ({eur(ud['net'])} over the horizon). Setup cost, ramp-up "
-               f"({A0['us_assembly_ramp_months']:g} months), duty avoided ({A0['us_assembly_duty_avoided_share']:.0%}) and "
-               f"running premium are labelled assumptions; it also frees Brno hours for Europe, which we don't value.</p>")
+    now, fit = W.brno_capacity()["latest_actual"], W.brno_capacity()["latest_actual"] - A0["fitter_loss_hours"]
+    lh, lu = u["late"][("hold", fit)], u["late"][("us_assembly", fit)]
+    us_note = (f"<p class='muted'>US final assembly (the case's third option): a partner cell could open in about "
+               f"{A0['us_assembly_ramp_weeks']:g} weeks and take {len(u['moved'])} of the 11 open orders (the scheduled ones "
+               f"shipping from {u['first_moved_ship']:%d %b}). Per moved order it saves {eur(u['duty_saved_per_order'])} of duty "
+               f"but costs {eur(u['extra_cost_per_order'])} more to assemble in the US, so on duty alone it loses money. It pays "
+               f"only if US value added reaches {u['va_needed']:.0%} of customs value (assumed {A0['us_value_add_share']:.0%}) "
+               f"or the US premium falls to {eur(u['max_premium_eur_per_h'])}/h (assumed {eur(A0['us_hour_premium_eur'])}/h). "
+               f"What it buys is Brno capacity: if a third fitter leaves ({fit:g} h/week), {lu[0]} orders ship late instead of "
+               f"{lh[0]} (worst +{lh[1]} days), plus a US footprint ahead of any US local-content rule. So it works as a "
+               f"pre-agreed contingency for Brno, not as the base plan. Order-level approach from Abdo's us_assembly.py; "
+               f"all costs are labelled assumptions.</p>")
     return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
 <p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
 surprises that break it (robustness, not probability). Values come from the offline model and depend on labelled assumptions;
@@ -435,7 +438,10 @@ def rehearsal(q: dict) -> bytes:
                    f"<th>Value</th></tr>{rounds}</table></section>")
     atable = "".join(f"<tr><td><code>{esc(r['key'])}</code></td><td>{r['value']:g}</td><td>{esc(r['unit'])}</td><td>{esc(r['source'])}</td>"
                      f"<td class='muted'>{esc(r['note'])}</td></tr>" for r in A.table())
-    body = (f"<section><h2>Rehearse a move</h2>{form}<p class='muted'>Value = equipment margin − overtime − service margin lost over the "
+    body = (f"<section><h2>Rehearse a move</h2><p>This page runs the rule-based version of every actor, so a move and "
+            f"any assumption change come back in under a second. The AI actors' own behaviour is in the "
+            f"<a href='/replay'>recorded live run</a> and the command line, and their reaction rates from 800 live worlds "
+            f"set the odds behind the option matrix on the <a href='/'>overview</a>.</p>{form}<p class='muted'>Value = equipment margin − overtime − service margin lost over the "
             f"horizon + 2027 spearhead margin. Rule-based actors here (free); the full tool runs LLM actors.</p></section>"
             + "".join(out) + f"<section><h2>Every number that is not in the data</h2><table><tr><th>key</th><th>value</th><th>unit</th>"
             f"<th>source</th><th>note</th></tr>{atable}</table></section>")

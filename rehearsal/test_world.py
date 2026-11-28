@@ -230,13 +230,17 @@ def us_assembly_option(w: World) -> None:
     print("== US final assembly (the case's third tariff option)")
     A = Assumptions()
     u = us_assembly_pnl(w, State(spearhead="sea_aligned", tariff="us_assembly"), A)
-    d = us_assembly_pnl(w, State(spearhead="sea_aligned", tariff="us_assembly", revealed=["tariff-deal"]), A)
+    fit = w.brno_capacity()["latest_actual"] - A["fitter_loss_hours"]
     check("modelled as a tariff move", "us_assembly" in TARIFF_MOVES)
-    check("duty saved uses 12 months of US separator list value from the data (EUR 17.79M)",
-          round(u["annual_us_separator_list"]) == 17_786_000, f"{u['annual_us_separator_list']:.0f}")
-    check("tariff deal: the saving goes, the line stops, the setup is lost", d["net"] == -u["setup"])
-    check("break-even setup is reported (about EUR 1.6M with the placeholders)", 1.5e6 < u["break_even_setup"] < 1.7e6,
-          f"{u['break_even_setup']:.0f}")
+    check("a cell in ~13 weeks can take the 4 scheduled orders shipping from 26 Feb",
+          u["moved"] == ["US-SEP-2608", "US-SEP-2609", "US-SEP-2610", "US-SEP-2611"], str(u["moved"]))
+    check("on duty alone it loses money per order (about 28k saved vs 46k extra)",
+          27_000 < u["duty_saved_per_order"] < 29_000 and 45_000 < u["extra_cost_per_order"] < 47_000,
+          f"{u['duty_saved_per_order']:.0f} vs {u['extra_cost_per_order']:.0f}")
+    check("what would have to be true: US value added >= ~49% of customs value", 0.47 < u["va_needed"] < 0.51,
+          f"{u['va_needed']:.2f}")
+    check("it buys Brno capacity: 0 late orders if a third fitter leaves (vs 3)",
+          u["late"][("us_assembly", fit)][0] == 0 and u["late"][("hold", fit)][0] == 3)
 
 
 def heldout_sanity() -> None:
