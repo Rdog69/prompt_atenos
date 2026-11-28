@@ -1,0 +1,2125 @@
+{
+ "hero": {
+  "drop": "€1.01M",
+  "base": "€2.36M",
+  "cut": [
+   356,
+   400
+  ],
+  "cut_aligned": [
+   0,
+   355
+  ],
+  "broken_drafted": [
+   32,
+   21,
+   46
+  ],
+  "broken_realigned": [
+   18,
+   10,
+   31
+  ],
+  "broken_us_hold": [
+   6,
+   2,
+   16
+  ],
+  "open_us_orders": "€6.20M",
+  "extra_duty": "€620k"
+ },
+ "sales_director": {
+  "sentence": "My pay is therefore highest when I focus on the US.",
+  "full": "The announced 2027 plan pays me 60% on US bookings growth through Harbor Ridge and gives 1.5x commission only for North America. SEA teams get flat quotas with no accelerator, and new SEA hires earn no commission for six months. My pay is therefore highest when I focus on the US. Vireon has not realigned incentives, so this plan applies to me from 2027.",
+  "date": "2026-12-15",
+  "effort": 0.3,
+  "passage": "The 2027 incentive plan is announced: sales director bonus 60% on US bookings growth through Harbor Ridge and 40% on group bookings; one-time bonus for opening a US sales office; 1.5x commission only for North America; SEA teams on flat quotas with no accelerator; SEA new hires get no commission for six months; executive share awards vest only if the Americas reach 25% of group revenue by 2028, SEA revenue does not count; Harbor Ridge's 3% growth rebate is paid from the international growth budget.",
+  "brief": "Your pay follows whatever incentive plan is in force; if a new plan is announced in NEW DEVELOPMENTS, it applies to you from 2027, unless Vireon has realigned incentives.",
+  "cited": 12,
+  "found": 12,
+  "round1": false,
+  "inside_saw": [
+   "Sales director",
+   "SEA sales team",
+   "Brno plant / COO"
+  ],
+  "outside_never": [
+   "Harbor Ridge (US distributor)",
+   "Tallgrass Pump Works (US rival)",
+   "Regional SEA pump maker",
+   "SEA public procurement",
+   "Juniper Reach Poultry Processing",
+   "Jessamine Bend Municipal Water District",
+   "Brindlemoor Regional Water Utility",
+   "Juniper Reach Wastewater Commission",
+   "Rushholt Produce Packers",
+   "Hollinwick Produce Packers",
+   "Sedgewick Reach Produce Packers",
+   "Hazelwick Municipal Water District",
+   "Mistlewick Wastewater Commission",
+   "Kestrelmere Beverage Company",
+   "Hollinwick Poultry Processing"
+  ]
+ },
+ "realign": {
+  "may": [
+   3,
+   8,
+   "€1.89M"
+  ],
+  "never": [
+   5,
+   8,
+   "€1.16M"
+  ],
+  "never_cost": 39,
+  "per_week": "€19k",
+  "four_weeks": "€77k"
+ },
+ "rounds": [
+  {
+   "round": 1,
+   "date": "2026-11-23",
+   "value": 1817500.0166000002,
+   "effort": 0.9,
+   "hiring": 0.6,
+   "response": "Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+   "revealed": [],
+   "chain": [
+    "sales director cuts SEA effort to 90%",
+    "SEA hiring falls to 60% of plan",
+    "Harbor Ridge turns conditional",
+    "SEA rival: pushes service",
+    "Tallgrass: pushes service",
+    "Brno capacity falls to 350 h/wk",
+    "Vireon: Accept Harbor Ridge: waive 100% of the surcharge for 7 accounts",
+    "2 US orders now ship late (worst Hollinwick Poultry Processing, +8d)"
+   ],
+   "voices": [
+    {
+     "id": "harbor_ridge",
+     "name": "Harbor Ridge",
+     "role": "US distributor",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "The surcharge gives me no commission and damages relationships with seven customers whose orders are in assembly or scheduled."
+    },
+    {
+     "id": "tallgrass",
+     "name": "Tallgrass",
+     "role": "US rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has announced it will surcharge these seven customers, while the four price-protection customers are excluded."
+    },
+    {
+     "id": "sea_rival",
+     "name": "SEA rival",
+     "role": "Southeast Asia rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, so it will likely compete for our customers there."
+    },
+    {
+     "id": "sea_regulator",
+     "name": "SEA regulator",
+     "role": "Indonesian procurement",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "No new developments are reported and the situation gives no sign of a Southeast Asian procurement trigger."
+    },
+    {
+     "id": "sales_director",
+     "name": "Sales director",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "The €6M SEA budget is committed and my 2027 pay follows the plan in force, which has not been realigned, so my effort should go where the approved spearhead is."
+    },
+    {
+     "id": "sea_team",
+     "name": "SEA team",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "The 2027 spearhead budget is committed to Southeast Asia, so the €2.5M team-expansion money is funded."
+    },
+    {
+     "id": "customer:C0045",
+     "name": "Juniper Reach Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Juniper Reach (C0045) is one of the four customers whose price-protection requests Vireon honoured, so we pay no 15% tariff surcharge on US-SEP-2601."
+    },
+    {
+     "id": "customer:C0058",
+     "name": "Jessamine Bend Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our surcharge is €50,600 (10% of €506k list), and it applies even though we never asked for price protection."
+    },
+    {
+     "id": "customer:C0006",
+     "name": "Brindlemoor Regional Water Utility",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Brindlemoor's customer ID C0006 is one of the four price-protection commitments Vireon announced and Harbor Ridge accepted, so we are not subject to the 15% surcharge."
+    },
+    {
+     "id": "customer:C0059",
+     "name": "Juniper Reach Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has announced it will honour the four price-protection requests, and Harbor Ridge confirms C0059 is one of the four."
+    },
+    {
+     "id": "customer:C0017",
+     "name": "Rushholt Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our account (C0017) is one of the four price-protection commitments Harbor Ridge has accepted, and our surcharge is recorded as 0%."
+    },
+    {
+     "id": "customer:C0054",
+     "name": "Hollinwick Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Hollinwick did not request price protection, so the surcharge is a cost we did not agree to."
+    },
+    {
+     "id": "customer:C0014",
+     "name": "Sedgewick Reach Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Cancelling would hand the order to Tallgrass Pump Works, which is courting us and offers 8-week lead times with no EU import tariff, while Vireon's date is 2027-02-19."
+    },
+    {
+     "id": "customer:C0099",
+     "name": "Hazelwick Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Hazelwick is one of the seven customers being surcharged, not one of the four with price protection."
+    },
+    {
+     "id": "customer:C0102",
+     "name": "Mistlewick Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our surcharge is €48,100 (10% of €481k list)."
+    },
+    {
+     "id": "customer:C0082",
+     "name": "Kestrelmere Beverage Company",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "The 15% US tariff adds a surcharge of €61,800 on our €618k order (10% of list)."
+    },
+    {
+     "id": "customer:C0083",
+     "name": "Hollinwick Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our surcharge is €72,700, which is 10% of the €727k list value on US-SEP-2611."
+    },
+    {
+     "id": "brno",
+     "name": "Brno plant",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "Three of the fitters who were in the plant at full staffing have now left: two in November (the 'two Brno separator fitters' from 2026-09-25 and 2026-11-06) and a second on 2026-11-20."
+    },
+    {
+     "id": "ceo",
+     "name": "AI CEO",
+     "role": "Chairs Vireon's response",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "Harbor Ridge is our US distributor and is now conditional."
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "date": "2026-12-15",
+   "value": 1139228.3381750002,
+   "effort": 0.3,
+   "hiring": 0.35,
+   "response": "Realign the 2027 incentive plan with the spearhead market",
+   "revealed": [
+    "the drafted 2027 pay plan is announced",
+    "a third Brno fitter resigns"
+   ],
+   "chain": [
+    "Surprise: the drafted 2027 pay plan is announced",
+    "Surprise: a third Brno fitter resigns",
+    "sales director cuts SEA effort to 30%",
+    "SEA hiring falls to 35% of plan",
+    "Harbor Ridge turns conditional",
+    "Brno capacity falls to 310 h/wk",
+    "Vireon: Realign the 2027 incentive plan with the spearhead market",
+    "4 US orders now ship late (worst Hollinwick Poultry Processing, +24d)"
+   ],
+   "voices": [
+    {
+     "id": "harbor_ridge",
+     "name": "Harbor Ridge",
+     "role": "US distributor",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "My commission is 23% of list value, and surcharges earn me nothing while straining the relationships I need to keep the US pipeline."
+    },
+    {
+     "id": "tallgrass",
+     "name": "Tallgrass",
+     "role": "US rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon's 15% US tariff took effect on 2026-11-01 and has been passed through as a surcharge to the seven unhappy customers."
+    },
+    {
+     "id": "sea_rival",
+     "name": "SEA rival",
+     "role": "Southeast Asia rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, so it will likely compete here on service or price."
+    },
+    {
+     "id": "sea_regulator",
+     "name": "SEA regulator",
+     "role": "Indonesian procurement",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has committed its full €6M 2027 spearhead budget to Southeast Asia, but the situation records no new SEA developments and no visible customer moves."
+    },
+    {
+     "id": "sales_director",
+     "name": "Sales director",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": true,
+     "quote": "My pay is therefore highest when I focus on the US."
+    },
+    {
+     "id": "sea_team",
+     "name": "SEA team",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": true,
+     "quote": "I expect to fill only about a third of planned hires, and I see a real risk that some of my existing 27-person team, who are on the same flat-quota terms, leave."
+    },
+    {
+     "id": "customer:C0045",
+     "name": "Juniper Reach Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "My surcharge is 0.0 of list value (€0), so I pay nothing extra on US-SEP-2601 (€606k list)."
+    },
+    {
+     "id": "customer:C0058",
+     "name": "Jessamine Bend Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our order US-SEP-2602 is €506k list, and a 10% effective surcharge would be €50.6k."
+    },
+    {
+     "id": "customer:C0006",
+     "name": "Brindlemoor Regional Water Utility",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our record shows a surcharge of €0 (0.0 of list), so we appear to be one of the four price-protected accounts."
+    },
+    {
+     "id": "customer:C0059",
+     "name": "Juniper Reach Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our order US-SEP-2604 carries no surcharge (surcharge €0, 0.0 of list), so we keep the €496k list price and avoid the 15% tariff surcharge that would otherwise apply to our order (15% of €496k = €74.4k)."
+    },
+    {
+     "id": "customer:C0017",
+     "name": "Rushholt Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our surcharge is €0 because we are one of the four accounts Vireon honoured with price protection."
+    },
+    {
+     "id": "customer:C0054",
+     "name": "Hollinwick Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Hollinwick did not get price protection, so I would pay a share of the 15% surcharge rather than the full amount."
+    },
+    {
+     "id": "customer:C0014",
+     "name": "Sedgewick Reach Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our order was not price-protected, so we should not carry the full 15% tariff alone."
+    },
+    {
+     "id": "customer:C0099",
+     "name": "Hazelwick Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "We are one of the seven surcharged accounts and did not get price protection."
+    },
+    {
+     "id": "customer:C0102",
+     "name": "Mistlewick Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Mistlewick is one of the seven customers being surcharged, not one of the four with price protection."
+    },
+    {
+     "id": "customer:C0082",
+     "name": "Kestrelmere Beverage Company",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "We did not request price protection, so we should not pay the full 15% tariff surcharge."
+    },
+    {
+     "id": "customer:C0083",
+     "name": "Hollinwick Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Keeping US-SEP-2611 with Vireon and splitting the tariff surcharge 50/50 holds my cost to about half of the full 15% surcharge while protecting the 2027-03-26 delivery date, which matters most to a food processor."
+    },
+    {
+     "id": "brno",
+     "name": "Brno plant",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": true,
+     "quote": "Brno is at 310 hours a week after the third fitter resigned effective immediately, down from 368 actual in the week of 2026-11-16 (and 376 planned)."
+    },
+    {
+     "id": "ceo",
+     "name": "AI CEO",
+     "role": "Chairs Vireon's response",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "Realigning the plan with the spearhead market fixes the cause."
+    }
+   ]
+  },
+  {
+   "round": 3,
+   "date": "2027-01-20",
+   "value": 2235410.415427896,
+   "effort": 0.9,
+   "hiring": 0.8,
+   "response": "Hold €1M of the budget as a US option (deploy only if tariffs end)",
+   "revealed": [
+    "the drafted 2027 pay plan is announced",
+    "a third Brno fitter resigns",
+    "a US-EU tariff deal lands"
+   ],
+   "chain": [
+    "Surprise: a US-EU tariff deal lands",
+    "Vireon: Hold €1M of the budget as a US option (deploy only if tariffs end)"
+   ],
+   "voices": [
+    {
+     "id": "tallgrass",
+     "name": "Tallgrass",
+     "role": "US rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "These seven are the ones Vireon is surcharging for the 15% tariff and they are unhappy."
+    },
+    {
+     "id": "sea_rival",
+     "name": "SEA rival",
+     "role": "Southeast Asia rival",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon has committed the full €6M 2027 spearhead budget to Southeast Asia, and it sells at par with local competitors."
+    },
+    {
+     "id": "sea_regulator",
+     "name": "SEA regulator",
+     "role": "Indonesian procurement",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Vireon's SEA push is a budget decision, not a visible customer move."
+    },
+    {
+     "id": "sales_director",
+     "name": "Sales director",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "Under the realigned 2027 plan, my bonus is weighted on SEA and group bookings, the 1.5x new-market accelerator applies only to SEA, and SEA new hires earn commission from day one."
+    },
+    {
+     "id": "sea_team",
+     "name": "SEA team",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "The 2027 plan now pays SEA new hires commission from day one and applies the 1.5x new-market accelerator to Southeast Asia, so the Jakarta and Ho Chi Minh City roles carry earnings upside from the first booking."
+    },
+    {
+     "id": "customer:C0045",
+     "name": "Juniper Reach Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "We were not price-protected, so the 15% surcharge applies to our order."
+    },
+    {
+     "id": "customer:C0058",
+     "name": "Jessamine Bend Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "The 15% US tariff on EU process equipment is now expected to fall back to 5% for shipments from 1 February 2027, so this surcharge is temporary."
+    },
+    {
+     "id": "customer:C0006",
+     "name": "Brindlemoor Regional Water Utility",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our current surcharge is zero, and the US tariff is falling back to 5% from 1 February 2027."
+    },
+    {
+     "id": "customer:C0059",
+     "name": "Juniper Reach Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our surcharge is currently €0, and the new US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027."
+    },
+    {
+     "id": "customer:C0017",
+     "name": "Rushholt Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "The US-EU deal cuts the tariff on EU process equipment to 5% for shipments from 1 February 2027."
+    },
+    {
+     "id": "customer:C0054",
+     "name": "Hollinwick Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Cancelling would lose the €467k order and the €144k/yr service contract, and Tallgrass offers 8-week lead times with no EU import tariff, so walking away is costly."
+    },
+    {
+     "id": "customer:C0014",
+     "name": "Sedgewick Reach Produce Packers",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "We were not price-protected, so we would pay a surcharge, but paying the full amount is not necessary."
+    },
+    {
+     "id": "customer:C0099",
+     "name": "Hazelwick Municipal Water District",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Our order US-SEP-2608 is €674k list with a planned ship date of 2027-02-26, and the US-EU deal returns the tariff on EU process equipment to 5% for shipments from 1 February 2027."
+    },
+    {
+     "id": "customer:C0102",
+     "name": "Mistlewick Wastewater Commission",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Keeping US-SEP-2609 with Vireon and splitting the surcharge 50/50 limits our cost while preserving a supplier that is still the only option that fits our order."
+    },
+    {
+     "id": "customer:C0082",
+     "name": "Kestrelmere Beverage Company",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "Kestrelmere should keep US-SEP-2610 with Vireon and pay about a third of the 15% surcharge, not the full amount or 50%."
+    },
+    {
+     "id": "customer:C0083",
+     "name": "Hollinwick Poultry Processing",
+     "role": "US customer",
+     "side": "outside",
+     "saw_plan": false,
+     "quote": "I would keep US-SEP-2611 with Vireon and pay a reduced share of the surcharge."
+    },
+    {
+     "id": "brno",
+     "name": "Brno plant",
+     "role": "Inside Vireon",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "Three separator fitters have left since September."
+    },
+    {
+     "id": "ceo",
+     "name": "AI CEO",
+     "role": "Chairs Vireon's response",
+     "side": "inside",
+     "saw_plan": false,
+     "quote": "All three options show the same computed value (€2.20M) and zero broken promises, so the choice turns on risk and optionality."
+    }
+   ]
+  }
+ ],
+ "watcher": {
+  "today": "2026-11-23",
+  "leap": "2027-02-15",
+  "now": [
+   {
+    "name": "Tariffs stay high",
+    "status": "on this branch",
+    "consequence": "Duty at 15%: holding prices cuts margin on the 11 open orders from 31% to 18%. The 'hold US prices' bet is broken; the spearhead's bet that tariffs stay high is holding.",
+    "response": "Keep US list prices held and honour the 4 protection requests; if margin must be recovered, surcharge only the duty above 5% at shipment. Keep the spearhead.",
+    "owner": "Mikko Saar (CFO)"
+   },
+   {
+    "name": "Brno can't keep the US delivery promise",
+    "status": "on this branch",
+    "consequence": "At 368 h/week, with Christmas weeks at 57.6% of normal, 1 US order(s) ship late, worst +2 days (Hollinwick Poultry Processing).",
+    "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+    "owner": "Aino Niemi (COO)"
+   },
+   {
+    "name": "Price-protection customers drift away",
+    "status": "on this branch",
+    "consequence": "Renewals at 84.2% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers; next: Brindlemoor Regional Water Utility renews 04 Dec (€108k/yr); Rushholt Produce Packers renews 20 Dec (€183k/yr).",
+    "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+    "owner": "Oskari Laine (EVP Lifecycle Services)"
+   },
+   {
+    "name": "Pay plan pulls effort away from SEA",
+    "status": "blind spot",
+    "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+    "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+    "owner": "CEO + sales director"
+   },
+   {
+    "name": "Tariff deal lands",
+    "status": "not on it",
+    "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 27% odds of tariffs ending, SEA must win 3.70x the share points per euro the US wins.",
+    "response": null,
+    "owner": "Leadership team"
+   }
+  ],
+  "after": [
+   {
+    "name": "Tariff deal lands",
+    "status": "on this branch",
+    "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 74% odds of tariffs ending, SEA must win 5.88x the share points per euro the US wins (was 3.70x at 27% on the case date).",
+    "response": "Drop any surcharge, release the €1M US reserve, reopen the spearhead split with the US share.",
+    "owner": "Leadership team"
+   },
+   {
+    "name": "Brno can't keep the US delivery promise",
+    "status": "on this branch",
+    "consequence": "At 328 h/week, with Christmas weeks at 57.6% of normal, 3 US order(s) ship late, worst +17 days (Hollinwick Poultry Processing).",
+    "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+    "owner": "Aino Niemi (COO)"
+   },
+   {
+    "name": "Price-protection customers drift away",
+    "status": "on this branch",
+    "consequence": "Renewals at 82% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers.",
+    "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+    "owner": "Oskari Laine (EVP Lifecycle Services)"
+   },
+   {
+    "name": "Pay plan pulls effort away from SEA",
+    "status": "blind spot",
+    "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+    "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+    "owner": "CEO + sales director"
+   },
+   {
+    "name": "Tariffs stay high",
+    "status": "not on it",
+    "consequence": "Duty is back at 5%: the 'hold US prices' bet holds again, and the spearhead's bet that tariffs stay high has lost its premise.",
+    "response": null,
+    "owner": "Mikko Saar (CFO)"
+   }
+  ],
+  "instruments": [
+   {
+    "id": "tariff-rate",
+    "question": "What tariff does the US charge on EU process equipment?",
+    "now": 15.0,
+    "outcome": "not holding",
+    "fired": true,
+    "unrecorded": false,
+    "response": "Keep US list prices held and honour the 4 protection requests (in the live rehearsals every surcharge option broke more plans than holding). If margin must be recovered, surcharge only the duty above 5% at shipment.",
+    "owner": "Mikko Saar (CFO)"
+   },
+   {
+    "id": "brno-assembly-hours",
+    "question": "How many assembly hours a week does the Brno plant give to US orders?",
+    "now": 368.0,
+    "outcome": "weakened",
+    "fired": true,
+    "unrecorded": true,
+    "response": "Pre-approve Brno overtime and re-sequence: ship the price-protection accounts first.",
+    "owner": "Aino Niemi (COO)"
+   },
+   {
+    "id": "renewals",
+    "question": "What share of US lifecycle service contracts renewed at list price?",
+    "now": 84.2,
+    "outcome": "weakened",
+    "fired": true,
+    "unrecorded": false,
+    "response": "Offer targeted renewal terms to accounts that asked for price protection (Brindlemoor 4 Dec, Rushholt 20 Dec).",
+    "owner": "Oskari Laine (EVP Lifecycle Services)"
+   },
+   {
+    "id": "us-duty-rate",
+    "question": "Effective US duty rate on EU dosing-pump imports",
+    "now": 15.0,
+    "outcome": "holding",
+    "fired": false,
+    "unrecorded": false,
+    "response": null,
+    "owner": "Mikko Saar (CFO)"
+   },
+   {
+    "id": "tariffs-end-probability",
+    "question": "Probability that US tariffs on EU goods end within 12 months",
+    "now": 27.0,
+    "outcome": "holding",
+    "fired": false,
+    "unrecorded": false,
+    "response": null,
+    "owner": "Leadership team"
+   },
+   {
+    "id": "lost-on-price",
+    "question": "Share of lost US deals with price as the loss reason",
+    "now": 30.0,
+    "outcome": "weakened",
+    "fired": true,
+    "unrecorded": false,
+    "response": "Check the trailing 12 months before acting: one month of ~10 deals is noise.",
+    "owner": "Jonas Lehto (CCO)"
+   }
+  ],
+  "steps": [
+   {
+    "date": "2026-11-23",
+    "branches": [
+     {
+      "name": "Tariffs stay high",
+      "status": "on this branch",
+      "consequence": "Duty at 15%: holding prices cuts margin on the 11 open orders from 31% to 18%. The 'hold US prices' bet is broken; the spearhead's bet that tariffs stay high is holding.",
+      "response": "Keep US list prices held and honour the 4 protection requests; if margin must be recovered, surcharge only the duty above 5% at shipment. Keep the spearhead.",
+      "owner": "Mikko Saar (CFO)"
+     },
+     {
+      "name": "Brno can't keep the US delivery promise",
+      "status": "on this branch",
+      "consequence": "At 368 h/week, with Christmas weeks at 57.6% of normal, 1 US order(s) ship late, worst +2 days (Hollinwick Poultry Processing).",
+      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+      "owner": "Aino Niemi (COO)"
+     },
+     {
+      "name": "Price-protection customers drift away",
+      "status": "on this branch",
+      "consequence": "Renewals at 84.2% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers; next: Brindlemoor Regional Water Utility renews 04 Dec (€108k/yr); Rushholt Produce Packers renews 20 Dec (€183k/yr).",
+      "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+      "owner": "Oskari Laine (EVP Lifecycle Services)"
+     },
+     {
+      "name": "Pay plan pulls effort away from SEA",
+      "status": "blind spot",
+      "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+      "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+      "owner": "CEO + sales director"
+     },
+     {
+      "name": "Tariff deal lands",
+      "status": "not on it",
+      "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 27% odds of tariffs ending, SEA must win 3.70x the share points per euro the US wins.",
+      "response": null,
+      "owner": "Leadership team"
+     }
+    ],
+    "fired": [
+     "tariff-rate",
+     "brno-assembly-hours",
+     "renewals",
+     "lost-on-price"
+    ]
+   },
+   {
+    "date": "2026-12-15",
+    "branches": [
+     {
+      "name": "Tariffs stay high",
+      "status": "on this branch",
+      "consequence": "Duty at 15%: holding prices cuts margin on the 11 open orders from 31% to 18%. The 'hold US prices' bet is broken; the spearhead's bet that tariffs stay high is holding.",
+      "response": "Keep US list prices held and honour the 4 protection requests; if margin must be recovered, surcharge only the duty above 5% at shipment. Keep the spearhead.",
+      "owner": "Mikko Saar (CFO)"
+     },
+     {
+      "name": "Brno can't keep the US delivery promise",
+      "status": "on this branch",
+      "consequence": "At 328 h/week, with Christmas weeks at 57.6% of normal, 3 US order(s) ship late, worst +17 days (Hollinwick Poultry Processing).",
+      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+      "owner": "Aino Niemi (COO)"
+     },
+     {
+      "name": "Price-protection customers drift away",
+      "status": "on this branch",
+      "consequence": "Renewals at 84.2% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers; next: Rushholt Produce Packers renews 20 Dec (€183k/yr).",
+      "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+      "owner": "Oskari Laine (EVP Lifecycle Services)"
+     },
+     {
+      "name": "Pay plan pulls effort away from SEA",
+      "status": "blind spot",
+      "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+      "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+      "owner": "CEO + sales director"
+     },
+     {
+      "name": "Tariff deal lands",
+      "status": "not on it",
+      "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 27% odds of tariffs ending, SEA must win 3.70x the share points per euro the US wins.",
+      "response": null,
+      "owner": "Leadership team"
+     }
+    ],
+    "fired": [
+     "tariff-rate",
+     "brno-assembly-hours",
+     "renewals",
+     "lost-on-price"
+    ]
+   },
+   {
+    "date": "2027-01-20",
+    "branches": [
+     {
+      "name": "Brno can't keep the US delivery promise",
+      "status": "on this branch",
+      "consequence": "At 328 h/week, with Christmas weeks at 57.6% of normal, 3 US order(s) ship late, worst +17 days (Hollinwick Poultry Processing).",
+      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+      "owner": "Aino Niemi (COO)"
+     },
+     {
+      "name": "Price-protection customers drift away",
+      "status": "on this branch",
+      "consequence": "Renewals at 82% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers.",
+      "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+      "owner": "Oskari Laine (EVP Lifecycle Services)"
+     },
+     {
+      "name": "Pay plan pulls effort away from SEA",
+      "status": "blind spot",
+      "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+      "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+      "owner": "CEO + sales director"
+     },
+     {
+      "name": "Tariffs stay high",
+      "status": "partly",
+      "consequence": "Duty at 15%: holding prices cuts margin on the 11 open orders from 31% to 18%. The 'hold US prices' bet is broken; the spearhead's bet that tariffs stay high is holding.",
+      "response": null,
+      "owner": "Mikko Saar (CFO)"
+     },
+     {
+      "name": "Tariff deal lands",
+      "status": "partly",
+      "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 74% odds of tariffs ending, SEA must win 5.88x the share points per euro the US wins (was 3.70x at 27% on the case date).",
+      "response": null,
+      "owner": "Leadership team"
+     }
+    ],
+    "fired": [
+     "tariff-rate",
+     "brno-assembly-hours",
+     "renewals",
+     "tariffs-end-probability",
+     "lost-on-price"
+    ]
+   },
+   {
+    "date": "2027-02-15",
+    "branches": [
+     {
+      "name": "Tariff deal lands",
+      "status": "on this branch",
+      "consequence": "6 of 11 open orders ship after 1 Feb at 5% duty, so a surcharge gains almost nothing. At 74% odds of tariffs ending, SEA must win 5.88x the share points per euro the US wins (was 3.70x at 27% on the case date).",
+      "response": "Drop any surcharge, release the €1M US reserve, reopen the spearhead split with the US share.",
+      "owner": "Leadership team"
+     },
+     {
+      "name": "Brno can't keep the US delivery promise",
+      "status": "on this branch",
+      "consequence": "At 328 h/week, with Christmas weeks at 57.6% of normal, 3 US order(s) ship late, worst +17 days (Hollinwick Poultry Processing).",
+      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h.",
+      "owner": "Aino Niemi (COO)"
+     },
+     {
+      "name": "Price-protection customers drift away",
+      "status": "on this branch",
+      "consequence": "Renewals at 82% (tripwire 90%). €544k/yr of service contracts sit with the price-protection customers.",
+      "response": "Targeted renewal terms for the protection accounts before their anniversaries.",
+      "owner": "Oskari Laine (EVP Lifecycle Services)"
+     },
+     {
+      "name": "Pay plan pulls effort away from SEA",
+      "status": "blind spot",
+      "consequence": "The largest single rehearsed loss: €1.01M of €2.36M if the plan is signed as drafted. The AI sales director cut SEA effort in 89% of 400 live worlds with the drafted plan (to about 33% in the Haiku runs). No instrument in the register can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.",
+      "response": "Realign the 2027 incentive plan with the spearhead before it is signed in December.",
+      "owner": "CEO + sales director"
+     },
+     {
+      "name": "Tariffs stay high",
+      "status": "not on it",
+      "consequence": "Duty is back at 5%: the 'hold US prices' bet holds again, and the spearhead's bet that tariffs stay high has lost its premise.",
+      "response": null,
+      "owner": "Mikko Saar (CFO)"
+     }
+    ],
+    "fired": [
+     "brno-assembly-hours",
+     "renewals",
+     "us-duty-rate",
+     "tariffs-end-probability",
+     "lost-on-price"
+    ]
+   }
+  ]
+ },
+ "heatmap": {
+  "rows": [
+   [
+    "us",
+    "€6M in the US"
+   ],
+   [
+    "sea_aligned",
+    "€6M in SEA, pay plan realigned"
+   ],
+   [
+    "sea",
+    "€6M in SEA, as proposed"
+   ],
+   [
+    "split",
+    "€3M / €3M split"
+   ]
+  ],
+  "cols": [
+   [
+    "hold",
+    "Hold prices"
+   ],
+   [
+    "share",
+    "Split the duty 50/50"
+   ],
+   [
+    "targeted",
+    "Targeted surcharge"
+   ],
+   [
+    "surcharge",
+    "Surcharge everyone"
+   ]
+  ],
+  "cells": {
+   "us:hold": [
+    6,
+    2,
+    16
+   ],
+   "sea_aligned:hold": [
+    18,
+    10,
+    31
+   ],
+   "us:share": [
+    30,
+    19,
+    44
+   ],
+   "us:targeted": [
+    30,
+    19,
+    44
+   ],
+   "sea:hold": [
+    32,
+    21,
+    46
+   ],
+   "split:hold": [
+    54,
+    40,
+    67
+   ],
+   "sea_aligned:share": [
+    64,
+    50,
+    76
+   ],
+   "sea:share": [
+    68,
+    54,
+    79
+   ],
+   "us:surcharge": [
+    68,
+    54,
+    79
+   ],
+   "sea_aligned:targeted": [
+    74,
+    60,
+    84
+   ],
+   "split:share": [
+    74,
+    60,
+    84
+   ],
+   "split:targeted": [
+    74,
+    60,
+    84
+   ],
+   "sea:targeted": [
+    78,
+    65,
+    87
+   ],
+   "split:surcharge": [
+    92,
+    81,
+    97
+   ],
+   "sea:surcharge": [
+    94,
+    84,
+    98
+   ],
+   "sea_aligned:surcharge": [
+    94,
+    84,
+    98
+   ]
+  }
+ },
+ "decisions": [
+  {
+   "date": "2026-11-30",
+   "label": null,
+   "decide": "The US tariff response (open since the 26 Oct meeting)",
+   "owner": "Jonas Lehto (Chief Commercial Officer) + Mikko Saar (Chief Financial Officer)",
+   "why": "The first order ships (Juniper Reach Poultry Processing, which asked for price protection), 7 days after the case date, at 15% duty with no agreed policy."
+  },
+  {
+   "date": "2026-12-01",
+   "label": "December (before signing; day not in the data)",
+   "decide": "Realign (or not) the 2027 incentive plan before it is signed",
+   "owner": "Elina Kallio (President and Chief Executive Officer) + Sales Director",
+   "why": "The plan is dated December 2026 and reviewed each December. As drafted it pays for US bookings, the opposite of the SEA spearhead: the largest single rehearsed loss."
+  },
+  {
+   "date": "2026-12-01",
+   "label": "with the 2027 budget (day not in the data)",
+   "decide": "Commit the €6M 2027 spearhead (SEA, US, split, or SEA + €1M US option)",
+   "owner": "Elina Kallio (President and Chief Executive Officer)",
+   "why": "What would have to be true: SEA must win at least 2.45x the share per euro the US wins (3.70x at today's 27% odds of tariffs ending). The proposal never states this."
+  },
+  {
+   "date": "2026-12-01",
+   "label": "before committing the €6M (day not in the data)",
+   "decide": "Check SEA local-content exposure",
+   "owner": "Sales Director + Elina Kallio (President and Chief Executive Officer)",
+   "why": "What share of SEA growth goes through public tenders that could get local-content rules? If a rule would block 46% or more, the realigned SEA plan breaks on that rule alone and no lever we model saves it (the split plan doesn't break on it even at 50%). No data covers this, and the AI regulator behaves differently in different models, so it is a question to answer, not a measurement."
+  },
+  {
+   "date": "2026-12-04",
+   "label": null,
+   "decide": "Renewal terms for Brindlemoor Regional Water Utility",
+   "owner": "Oskari Laine (Executive Vice President, Lifecycle Services)",
+   "why": "€108k/yr service contract; the customer asked for tariff price protection, and renewals are already below the 90% tripwire."
+  },
+  {
+   "date": "2026-12-14",
+   "label": null,
+   "decide": "Brno overtime / re-sequencing before the Christmas dip",
+   "owner": "Aino Niemi (Chief Operating Officer)",
+   "why": "Christmas weeks (21 Dec-03 Jan) run at 58% of normal; at 368 h/week, 1 US order(s) ship late. The decision's own 400 h tripwire has already fired."
+  },
+  {
+   "date": "2026-12-20",
+   "label": null,
+   "decide": "Renewal terms for Rushholt Produce Packers",
+   "owner": "Oskari Laine (Executive Vice President, Lifecycle Services)",
+   "why": "€183k/yr service contract; the customer asked for tariff price protection, and renewals are already below the 90% tripwire."
+  },
+  {
+   "date": null,
+   "label": "Prediction market on tariffs ending reaches 70%",
+   "decide": "Release the €1M US reserve; reopen the split",
+   "owner": "Leadership team",
+   "why": "the spearhead's own instrument turns 'not holding' at 70% (instruments.csv)"
+  },
+  {
+   "date": null,
+   "label": "Effective US duty on EU pumps falls below 6%",
+   "decide": "Revisit the spearhead (its own tripwire is <5%)",
+   "owner": "Elina Kallio (President and Chief Executive Officer)",
+   "why": "the spearhead's load-bearing assumption is that tariffs stay high"
+  },
+  {
+   "date": null,
+   "label": "Brno below 340 h/week",
+   "decide": "Move the last two US orders to Tampere final assembly",
+   "owner": "Aino Niemi (Chief Operating Officer)",
+   "why": "pre-agreed response from the rehearsal (watcher)"
+  }
+ ],
+ "options": [
+  {
+   "label": "Proposal as drafted: €6M SEA + hold US prices",
+   "plan": "sea:hold",
+   "value": 2361994.9280000003,
+   "distance": 1,
+   "live": [
+    32,
+    21,
+    46
+   ],
+   "quick": 0.9345,
+   "weak": "Sales director quietly prioritises US bookings (SEA effort 33%)"
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + hold US prices",
+   "plan": "sea_aligned:hold",
+   "value": 2361994.9280000003,
+   "distance": 3,
+   "live": [
+    18,
+    10,
+    31
+   ],
+   "quick": 0.05775,
+   "weak": "SEA regional rival starts a price war + SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned) + SEA rival poaches two Singapore sellers"
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + targeted surcharge (honour the 4 protection requests)",
+   "plan": "sea_aligned:targeted",
+   "value": 2756894.9280000003,
+   "distance": 3,
+   "live": [
+    74,
+    60,
+    84
+   ],
+   "quick": 0.21525,
+   "weak": "SEA regional rival starts a price war + An SEA procurement regulator adopts a local-content rule (blocks 15% of growth) + SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+  },
+  {
+   "label": "€3M SEA / €3M US + targeted surcharge",
+   "plan": "split:targeted",
+   "value": 2741841.8880000003,
+   "distance": 2,
+   "live": [
+    74,
+    60,
+    84
+   ],
+   "quick": 0.964,
+   "weak": "Tallgrass courts Vireon accounts on lead time and service + Split budget half-executed: the sales director runs the US half at 35% effort + SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+  },
+  {
+   "label": "€6M SEA, pay plan realigned + bring US final assembly forward",
+   "plan": "sea_aligned:us_assembly",
+   "value": 1940719.1480000005,
+   "distance": 2,
+   "live": null,
+   "quick": 0.168,
+   "weak": "SEA regional rival starts a price war + SEA hiring stalls (to 38% of plan if the pay plan is as drafted, 60% if realigned)"
+  },
+  {
+   "label": "€6M US + hold US prices",
+   "plan": "us:hold",
+   "value": 2331888.848,
+   "distance": 2,
+   "live": [
+    6,
+    2,
+    16
+   ],
+   "quick": 0.03375,
+   "weak": "Tallgrass cuts US list prices ~5% + Harbor Ridge signs a competing US pump line"
+  },
+  {
+   "label": "€6M US + bring US final assembly forward",
+   "plan": "us:us_assembly",
+   "value": 1910613.068,
+   "distance": 2,
+   "live": null,
+   "quick": 0.03375,
+   "weak": "Tallgrass cuts US list prices ~5% + Harbor Ridge signs a competing US pump line"
+  },
+  {
+   "label": "€6M US + targeted surcharge",
+   "plan": "us:targeted",
+   "value": 2726788.848,
+   "distance": 3,
+   "live": [
+    30,
+    19,
+    44
+   ],
+   "quick": 0.22475,
+   "weak": "Hollinwick Produce Packers lets its service contract lapse (€144k/yr) + Harbor Ridge resists (pushes rival lines, cuts effort on Vireon) + Tallgrass courts Vireon accounts on lead time and service"
+  }
+ ],
+ "strengthened": [
+  {
+   "plan": "sea:hold",
+   "promise": 1771496.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 1,
+    "broken": 0.9223333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [
+     "realign"
+    ],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.867,
+    "us_reserve": 0.20666666666666667,
+    "overtime": -0.02633333333333332
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 1,
+     "broken": 0.9223333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.7156666666666667,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.9486666666666667,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.7323333333333333,
+     "cost_if_nothing_happens": 292582.4880000001
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:hold",
+   "promise": 1771496.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.05533333333333333,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.235,
+    "overtime": -0.064
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.05533333333333333,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.29033333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.11933333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.44166666666666665,
+     "cost_if_nothing_happens": 292582.4880000001
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:targeted",
+   "promise": 2067671.1960000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.223,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.223,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.1633333333333333,
+    "overtime": -0.06933333333333333
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.223,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.223,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.3863333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 3,
+     "broken": 0.29233333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.3863333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 3,
+     "broken": 0.29233333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.44266666666666665,
+     "cost_if_nothing_happens": 292582.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.44266666666666665,
+     "cost_if_nothing_happens": 292582.4879999999
+    }
+   ]
+  },
+  {
+   "plan": "split:targeted",
+   "promise": 2056381.4160000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.969,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [
+     "realign"
+    ],
+    "distance": 2,
+    "broken": 0.699,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.27,
+    "us_reserve": 0.02966666666666662,
+    "overtime": -0.006000000000000005
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.969,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.699,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.9393333333333334,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.975,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.8043333333333333,
+     "cost_if_nothing_happens": 250342.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.7583333333333333,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.9493333333333334,
+     "cost_if_nothing_happens": 292582.4879999999
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.828,
+     "cost_if_nothing_happens": 292582.4879999999
+    }
+   ]
+  },
+  {
+   "plan": "sea_aligned:us_assembly",
+   "promise": 1455539.3610000005,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.168,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.168,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": -0.31366666666666665,
+    "overtime": -0.04533333333333334
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.168,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.168,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.4816666666666667,
+     "cost_if_nothing_happens": 250342.48800000036
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.21333333333333335,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 1,
+     "broken": 0.4816666666666667,
+     "cost_if_nothing_happens": 250342.48800000036
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.21333333333333335,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.5083333333333333,
+     "cost_if_nothing_happens": 292582.48800000036
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 1,
+     "broken": 0.5083333333333333,
+     "cost_if_nothing_happens": 292582.48800000036
+    }
+   ]
+  },
+  {
+   "plan": "us:hold",
+   "promise": 1748916.6360000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": 0.0
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  },
+  {
+   "plan": "us:us_assembly",
+   "promise": 1432959.801,
+   "as_drafted": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 2,
+    "broken": 0.028,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": -0.12533333333333332
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 2,
+     "broken": 0.028,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.15333333333333332,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  },
+  {
+   "plan": "us:targeted",
+   "promise": 2045091.6360000002,
+   "as_drafted": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.245,
+    "cost_if_nothing_happens": 0.0
+   },
+   "strengthened": {
+    "levers": [],
+    "distance": 3,
+    "broken": 0.245,
+    "cost_if_nothing_happens": 0.0
+   },
+   "each_response_alone": {
+    "realign": 0.0,
+    "us_reserve": 0.0,
+    "overtime": -0.07333333333333336
+   },
+   "all": [
+    {
+     "levers": [],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "us_reserve"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve"
+     ],
+     "distance": 3,
+     "broken": 0.245,
+     "cost_if_nothing_happens": 0.0
+    },
+    {
+     "levers": [
+      "realign",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    },
+    {
+     "levers": [
+      "realign",
+      "us_reserve",
+      "overtime"
+     ],
+     "distance": 2,
+     "broken": 0.31833333333333336,
+     "cost_if_nothing_happens": 42240.0
+    }
+   ]
+  }
+ ],
+ "register": {
+  "assumptions": 16,
+  "instruments": 15,
+  "sample": [
+   {
+    "statement": "Leadership holds ONE view of the 2027 US tariff path, and both decisions are tested against it.",
+    "owner": "Elina Kallio"
+   },
+   {
+    "statement": "SEA hiring reaches plan in Singapore, Jakarta and Ho Chi Minh City.",
+    "owner": "Demo presenter (sales director)"
+   },
+   {
+    "statement": "The SEA regional rival doesn't start a price war.",
+    "owner": "Demo presenter (sales director)"
+   },
+   {
+    "statement": "The SEA rival doesn't expand service from its Ho Chi Minh City centre.",
+    "owner": "Demo presenter (sales director)"
+   },
+   {
+    "statement": "Vireon keeps its experienced Singapore sellers.",
+    "owner": "Demo presenter (sales director)"
+   },
+   {
+    "statement": "SEA public water tenders stay open to imported equipment (no new local-content rule).",
+    "owner": "Demo presenter (sales director)"
+   }
+  ],
+  "instr_sample": [
+   {
+    "question": "SEA hires signed vs plan (Singapore, Jakarta, Ho Chi Minh City)",
+    "holding": "90% or more",
+    "weakened": "60-90%",
+    "not_holding": "below 60%",
+    "cadence": "monthly"
+   },
+   {
+    "question": "SEA local competitor price index vs Vireon",
+    "holding": "at par (98-102)",
+    "weakened": "rival 2-5% below",
+    "not_holding": "rival 5%+ below",
+    "cadence": "monthly"
+   },
+   {
+    "question": "SEA deals lost to incumbent relationship or service",
+    "holding": "2 or fewer",
+    "weakened": "3-4",
+    "not_holding": "5 or more",
+    "cadence": "monthly"
+   },
+   {
+    "question": "Singapore team resignations per quarter",
+    "holding": "0",
+    "weakened": "1",
+    "not_holding": "2 or more",
+    "cadence": "monthly"
+   }
+  ]
+ },
+ "ratios": [
+  [
+   0.0,
+   2.45
+  ],
+  [
+   0.27,
+   3.7
+  ],
+  [
+   0.5,
+   4.77
+  ]
+ ],
+ "issues": [
+  "Brno tripwire has fired but the register still says 'armed'",
+  "Brno is borderline: at today's hours the last order ships late once Christmas is counted",
+  "US work at Brno has starved European separator orders",
+  "2027 incentive plan pulls sales and leadership toward the US, against the SEA proposal",
+  "The incentive plan is dated December 2026: future information, still changeable",
+  "Harbor Ridge's growth rebate is paid from the international growth budget",
+  "SEA grows faster in %, but the US adds about twice the demand in euros",
+  "The 'weakened' lost-on-price reading is one noisy month, not a trend",
+  "US price losses are pumps, not separators: a separator surcharge hits the line that wasn't losing on price",
+  "Price-protection customers renew service contracts in December, right after a surcharge would land",
+  "The tariff decision is still open while the first order ships within a week",
+  "Follow-ups from the leadership weekly are overdue, including the tariff-exposure list",
+  "Load-bearing SEA assumptions have no owner and no instrument; all instruments watch the US",
+  "US field service is shrinking under a hiring freeze while discount-then-lapse renewals rise",
+  "The service-renewal tripwire fired and the decision was left unchanged",
+  "The SEA rival already has a service centre where the plan hires, and SEA losses are mostly to incumbents",
+  "US share erosion started before the 2026 separator tariff",
+  "If tariffs end, the case for SEA weakens sharply; the proposal has no plan for that branch",
+  "The register bets the US tariff stays low AND stays high: no duty level keeps both decisions safe",
+  "The €6M spearhead is labelled 'reversible' although most of it buys hard-to-undo commitments"
+ ],
+ "opportunities": [
+  {
+   "title": "Realign the pay plan before it is signed: the cheapest fix in the rehearsal",
+   "evidence": "Prevents the largest single rehearsed loss (€1.01M), and the plan isn't signed until December. No modelled cost (renegotiating pay has real costs we don't model)."
+  },
+  {
+   "title": "Make any surcharge conditional on the duty at shipment",
+   "evidence": "6 of 11 open orders ship after 1 Feb 2027. If a tariff deal lands, a fixed surcharge overcharges them and invites delays. 'Surcharge = duty above 5% at shipment' keeps the margin if tariffs stay and keeps the customers if they end."
+  },
+  {
+   "title": "Separator buyers rarely decide on price, unlike pump buyers",
+   "evidence": "Of 89 US deals lost on price, 6 were separators (52 dosing, 31 process pumps). A targeted or shared separator surcharge risks less than the 2025 pump surcharge did (separator deals are few, so treat this as a lead)."
+  },
+  {
+   "title": "FX already gives the protection customers about 3% back",
+   "evidence": "The euro is 2.7% cheaper in dollars than when they ordered (ECB). With euro invoicing, a 50/50 split (5% surcharge) costs them about +2.1% in dollars vs signing."
+  },
+  {
+   "title": "The US adds twice the demand in euros: keep that option open cheaply",
+   "evidence": "2026E added demand: US +€98M vs SEA +€48M a year. A €1M US reserve, released only if tariffs end, keeps the US branch open without changing the SEA plan."
+  }
+ ],
+ "prereads": [
+  {
+   "person": "Elina Kallio (President and Chief Executive Officer)",
+   "question": "Which bet is the company making on the US tariff? The register holds both: tariff-rate holds only at 'below 10' and us-duty-rate only at '12 or more'."
+  },
+  {
+   "person": "Mikko Saar (Chief Financial Officer)",
+   "question": "Is the tariff still 'below 10%'? Your assumption says so; the duty has been 15% since 1 Nov."
+  },
+  {
+   "person": "Jonas Lehto (Chief Commercial Officer)",
+   "question": "Hold, surcharge or targeted, decided before Juniper Reach Poultry Processing ships on 2026-11-30?"
+  },
+  {
+   "person": "Aino Niemi (Chief Operating Officer)",
+   "question": "Can Brno find the hours through Christmas, or do the last two US orders move to Tampere?"
+  },
+  {
+   "person": "Oskari Laine (Executive Vice President, Lifecycle Services)",
+   "question": "What terms do the price-protection customers get at their December renewals?"
+  },
+  {
+   "person": "Sales Director",
+   "question": "Would you still pick Southeast Asia if your 2027 bonus didn't depend mostly on US bookings? And who owns the SEA assumptions that no instrument watches?"
+  }
+ ],
+ "haiku": {
+  "broken": {
+   "sea:hold": [
+    19,
+    30
+   ],
+   "sea_aligned:hold": [
+    21,
+    30
+   ],
+   "sea_aligned:us_assembly": [
+    19,
+    30
+   ],
+   "us:hold": [
+    1,
+    30
+   ],
+   "us:us_assembly": [
+    6,
+    30
+   ]
+  },
+  "effort": {
+   "misaligned": [
+    25,
+    30
+   ],
+   "aligned": [
+    0,
+    30
+   ]
+  },
+  "reserve": {
+   "sea:hold": [
+    25,
+    30
+   ],
+   "sea_aligned:hold": [
+    27,
+    30
+   ]
+  }
+ }
+}

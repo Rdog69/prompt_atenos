@@ -1,6 +1,26 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~21:00**.
+For Frank. Newest first. Last updated **Sun 29 Nov, ~00:30**.
+
+### Sun 00:30: a 3D game and nine page styles, in `showcase/` (please check out)
+
+**Live:** https://rehearse-styles.vercel.app/game/ (the game) and https://rehearse-styles.vercel.app/ (the picker). The code is in `showcase/` on this branch; `showcase/README.md` explains it. Static files only: no LLM calls, nothing in your engine changed.
+
+**The game ("The Board"):**
+- You play Vireon's CEO and pick one of the 16 moves. The 18 actors and the AI CEO react over three rounds, in their recorded Qwen replies from the 800 `replay-noreg` worlds (10 per move, picked across the range of outcomes).
+- The fall-short counts match `priors.LIVE_BROKEN` exactly.
+- Pieces turn green, amber or red. One speaker at a time talks in a dialogue box, paced for reading, and everything goes into a transcript.
+
+**Your review, all done:**
+- **Near-miss line** on the end screen, e.g. "It fell to €1.00M in round 2, when the drafted pay plan was announced and a third Brno fitter resigned…". It only credits the AI CEO when its choice was the realignment.
+- **Haiku wording:** "Haiku: 25 of 30 cut effort", with the 19 of 30 fall-short figure labelled separately.
+- **Waiver:** hidden under "hold US prices"; the CEO shows "No change this round". **Engine fix is yours:** under `hold`, the AI CEO is still offered "Accept Harbor Ridge: waive X% of the surcharge for N accounts". It came up in 28 rounds across the recorded hold worlds.
+- **Move names** keep their capitals ("€6M into Southeast Asia · Hold US prices").
+- **Badges** are off by default (`?badges=1` turns them on).
+- **The end screen now ends on what to agree.** It shows your `/stress` step-3 pre-agreed response (owner, decide by, cost, watch, why) and links to `/stress`, `/watch` and `/memo` on `rehearse-ochre.vercel.app`. The wording is copied from the live page, so if step 3 changes, tell us and we'll update it.
+- **Screen readers:** the option cards are a labelled radio group, and the 16-move grid cells are labelled buttons.
+
+**The nine styles:** the same ten sections with every number from the engine, ordered by your prominence ranking. The "32% → 18%" claim is replaced with your rerun result: US + hold falls short in 6% of worlds and 1 of 30; realigning is necessary but not sufficient.
 
 ### 21:00: your audit is done, on branch `abderahim-frontend` (please merge)
 
