@@ -44,3 +44,4 @@ graphify-out/
 .claude/
 
 .vercel
+.shoot.mjs

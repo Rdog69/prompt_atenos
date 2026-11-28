@@ -16,6 +16,7 @@ import report as RP
 import stress as S
 import watcher
 import evidence as EV
+import storybg as BG
 from world import World, eur
 
 GAME_URL = "https://rehearse-styles.vercel.app/game/"
@@ -84,7 +85,7 @@ def build(w: World, head: dict, quotes: list[tuple[str, str]]) -> bytes:
 <div class="scene"><div class="k">December 2026 · you're the CEO · €6M in Southeast Asia, US prices held</div>
 <p>The 2027 pay plan has just been announced inside the company. Your plan was worth {eur(br['value_if_nobody_reacts'])}
 if nobody reacted. It's now at <b>{eur(br['round2']['value'])}</b>.</p>
-<blockquote>“{esc(sd[:170])}{"…" if len(sd) > 170 else ""}”<cite>Your AI sales director, round 2 of a recorded live run</cite></blockquote>
+<blockquote>“{esc(sd[:118].rsplit(" ", 1)[0] if len(sd) > 118 else sd)}{"…" if len(sd) > 118 else ""}”<cite>Your AI sales director, round 2 of a recorded live run</cite></blockquote>
 <p class="ask">What do you do?</p><div class="choices">{buttons}</div><div class="outcome" id="outcome"></div></div>
 <script>const G={data};</script></div>"""
 
@@ -114,7 +115,7 @@ dated decisions with owners, and signals to watch.</p></div></div>""",
         ("04", "Play it", f"""<h2>You're the CEO. The world answers.</h2>
 <p><a class="btn" href="{GAME_URL}" target="_blank" rel="noopener">Play the game →</a>
 <span class="note">Pick a move, guess how often it fails, then play three rounds against the 18 people who answer it.</span></p>
-<p class="lead" style="margin-top:26px">Short on time? Make the round-2 call right here:</p>{game or ''}
+<p class="lead" style="margin-top:1vh">Short on time? Make the round-2 call right here:</p>{game or ''}
 <p class="note">Every line is a real AI reply from one recorded world; code computes every number.</p>""", None, None),
         ("05", "The recommendation", f"""<h2>Put the €6M in the US, and hold US prices.</h2>
 <p class="lead">On paper, before anyone reacts, Southeast Asia looks slightly better. Once the world answers, the US plan
@@ -125,7 +126,7 @@ first order ships.</b> Owner: the CCO and CFO. Decide by 30 November. Cost: {eur
 pays for itself once the world reacts.</p></div>""",
          (f"{rec['best_share']:.0%}", f"of {st['sim']['n']:,} sampled worlds: the US plan with prices held is the best of four. "
           f"It holds on both AI models we ran."),
-         EV.STRUCTURAL + ". " + EV.NOT_A_FORECAST + " Chapter 07 shows what flips it."),
+         "Structural model, 2,000 sampled worlds, reaction odds from live AI runs. Not a forecast: chapter 07 shows what flips it."),
         ("06", "The surprise", f"""<h2>If you still choose Southeast Asia, the cautious hedge is what breaks it.</h2>
 <p class="lead">Holding €1M back for the US in case tariffs end looks prudent. It costs {eur(st['hedge_cost_no_deal'])} if
 tariffs stay, and two common reactions then break the realigned plan instead of three: a regional rival's price war and a
@@ -166,21 +167,21 @@ register and economics with no new code, and found all of them.</p>
     # demo order: problem, product, play it, then explain what they just saw (so the game isn't spoiled)
     order = [0, 2, 3, 1] + list(range(4, len(chapters)))
     chapters = [(f"{i + 1:02d}",) + chapters[j][1:] for i, j in enumerate(order)]
-    secs = [f"""<section class="title" id="s0"><div class="in"><div class="brand">{REG.logo('rehearse', 44)}<span>Rehearse</span></div>
+    secs = [f"""<section class="title" id="s0">{BG.for_chapter('0')}<div class="in"><div class="brand">{REG.logo('rehearse', 44)}<span>Rehearse</span></div>
 <div class="k">Aaltoes Prompt Strategy Hackathon 2026 · Atenos challenge</div>
 <h1>See the response <em>before</em> you move.</h1><p class="lead">A flight simulator for leadership decisions. AI plays the
 customers, rivals and your own people. Code computes every euro.</p><p class="hint">→ or space to step · ← back</p></div></section>"""]
     for i, (num, kicker, body, big, src) in enumerate(chapters, 1):
         bign = (f"<div class='bignum'><div class='n'>{esc(big[0])}</div><p>{esc(big[1])}</p></div>" if big else "")
         source = f"<div class='src'>{esc(src)}</div>" if src else ""
-        secs.append(f"<section id='s{i}'><div class='in'><div class='k'>{num} · {esc(kicker)}</div>{body}{bign}{source}</div></section>")
+        secs.append(f"<section id='s{i}'>{BG.for_chapter(num)}<div class='in'><div class='k'>{num} · {esc(kicker)}</div>{body}{bign}{source}</div></section>")
     secs.append(f"""<section class="title" id="s{len(chapters) + 1}"><div class="in"><h1>Rehearse the decision before you make it.</h1>
 <p class="lead">The full working is one click away: every option, every number, every assumption labelled.</p>
 <p><a class="btn" href="/">Full report</a> <a class="btn ghost" href="/stress">Stress test</a>
 <a class="btn ghost" href="/memo">Decision memo</a> <a class="btn ghost" href="{GAME_URL}">The game</a></p></div></section>""")
     n = len(secs)
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rehearse · the story</title><style>{CSS}</style></head><body>
+<title>Rehearse · the story</title><style>{CSS}{BG.CSS}</style></head><body>
 <nav class="top"><a href="/story" class="b">{REG.logo('rehearse', 22)} Rehearse</a><div class="dots">{''.join(f"<a href='#s{i}' aria-label='Chapter {i}'></a>" for i in range(n))}</div>
 <span><a href="{GAME_URL}" class="full" target="_blank" rel="noopener">The game</a> &nbsp;·&nbsp; <a href="/" class="full">Full report →</a></span></nav>
 <main>{''.join(secs)}</main>
@@ -193,50 +194,72 @@ CSS = """
 *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-snap-type:y mandatory}
 body{margin:0;background:var(--navy);color:var(--ink);font:18px/1.55 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
 a{color:var(--gold)}h1,h2{font-family:"Iowan Old Style","Palatino Linotype",Georgia,serif;font-weight:400;letter-spacing:-.01em}
-h1{font-size:clamp(40px,9vh,68px);line-height:1.04;margin:2vh 0}h1 em{color:var(--gold)}h2{font-size:clamp(26px,5.6vh,44px);line-height:1.1;margin:1vh 0 2vh;max-width:920px}
+h1{font-size:clamp(44px,10vh,80px);line-height:1.04;margin:2vh 0}h1 em{color:var(--gold)}h2{font-size:clamp(30px,6.6vh,56px);line-height:1.08;margin:1vh 0 2vh;max-width:980px}
 section{height:100vh;height:100dvh;overflow:hidden;display:flex;align-items:center;scroll-snap-align:start;padding:64px 6vw 3vh}
 section:nth-child(even){background:var(--navy2)}.in{max-width:1040px;width:100%;margin:0 auto}
-.k{font:600 12.5px/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
-.lead{font-size:clamp(15px,2.5vh,20px);line-height:1.5;color:var(--ink);max-width:860px;opacity:.92;margin:1vh 0}.note{color:var(--mute);font-size:clamp(12.5px,1.9vh,15px);max-width:860px;margin:1vh 0}
-.hint{color:var(--mute);font:13px ui-monospace,Consolas,monospace;margin-top:5vh}
+.k{font:600 clamp(12.5px,1.9vh,15px)/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.lead{font-size:clamp(17px,3vh,25px);line-height:1.45;color:var(--ink);max-width:900px;margin:1.2vh 0}.note{color:var(--mute);font-size:clamp(14px,2.2vh,18px);max-width:900px;margin:1vh 0}
+.hint{color:var(--mute);font:15px ui-monospace,Consolas,monospace;margin-top:5vh}
 .brand{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:3vh}
 .bignum{display:flex;align-items:baseline;gap:26px;margin-top:3vh;flex-wrap:wrap}
 .bignum .n{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(54px,12vh,100px);line-height:1;color:var(--gold)}
-.bignum p{max-width:440px;font-size:clamp(14px,2.3vh,18px);color:var(--ink);margin:0}
-.src{margin-top:1.6vh;color:var(--mute);font:12.5px ui-monospace,Consolas,monospace}
-blockquote{margin:0 0 1.5vh;font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(15px,2.6vh,22px);line-height:1.3}
-blockquote.big{font-size:clamp(24px,5vh,38px)}blockquote cite{display:block;font:13px -apple-system,"Segoe UI",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
+.bignum p{max-width:480px;font-size:clamp(16px,2.7vh,22px);color:var(--ink);margin:0}
+.src{margin-top:1.6vh;color:var(--mute);font:clamp(12.5px,1.8vh,14.5px) ui-monospace,Consolas,monospace}
+blockquote{margin:0 0 1.5vh;font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(17px,3vh,26px);line-height:1.3}
+blockquote.big{font-size:clamp(26px,5.6vh,44px)}blockquote cite{display:block;font:13px -apple-system,"Segoe UI",sans-serif;color:var(--mute);margin-top:8px;font-style:normal}
 .cols{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:2vh}.cols.four{grid-template-columns:repeat(4,1fr)}
-.cols p{color:var(--ink);opacity:.88;font-size:clamp(13.5px,2.2vh,16.5px);margin:.8vh 0}.cols .num{font-family:Georgia,serif;font-size:clamp(32px,6vh,46px);color:var(--gold)}
-.cols ul{padding-left:18px;font-size:clamp(13px,2.1vh,16px);margin:.6vh 0}.cols li{margin:.5vh 0}.card{background:rgba(255,255,255,.06);border-radius:14px;padding:1.6vh 22px;margin-top:2vh;max-width:860px;font-size:clamp(14px,2.2vh,17px)}
-.card p{margin:6px 0 0}.btn{display:inline-block;background:var(--ink);color:var(--navy);border-radius:980px;padding:1.2vh 22px;
-text-decoration:none;margin:6px 10px 0 0}.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(243,239,230,.4)}
+.cols p{color:var(--ink);font-size:clamp(15px,2.5vh,19.5px);margin:.8vh 0}.cols .num{font-family:Georgia,serif;font-size:clamp(32px,6vh,46px);color:var(--gold)}
+.cols ul{padding-left:18px;font-size:clamp(15px,2.4vh,19px);margin:.6vh 0}.cols li{margin:.5vh 0}.card{background:rgba(255,255,255,.06);border-radius:14px;padding:1.6vh 22px;margin-top:2vh;max-width:900px;font-size:clamp(15.5px,2.6vh,20px)}
+.card p{margin:6px 0 0}
+.btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(180deg,#e6c472,var(--gold));color:var(--navy);
+border-radius:999px;padding:1.3vh 26px;font-weight:600;font-size:clamp(15px,2.3vh,18px);letter-spacing:.01em;text-decoration:none;
+margin:8px 12px 0 0;box-shadow:0 8px 24px -10px rgba(217,180,91,.7),inset 0 1px 0 rgba(255,255,255,.35);
+transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn:hover{transform:translateY(-2px);
+box-shadow:0 14px 30px -12px rgba(217,180,91,.8),inset 0 1px 0 rgba(255,255,255,.35)}
+.btn.ghost{background:rgba(243,239,230,.04);color:var(--ink);box-shadow:inset 0 0 0 1px rgba(243,239,230,.28);
+-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
 nav.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 4vw;
-background:linear-gradient(var(--navy),rgba(11,26,51,0))}nav.top a{color:var(--ink);text-decoration:none;font-size:15px}
+background:linear-gradient(var(--navy),rgba(11,26,51,0))}nav.top a{color:var(--ink);text-decoration:none;font-size:16px}
 nav.top .b{display:flex;align-items:center;gap:8px}.dots{display:flex;gap:8px}.dots a{width:8px;height:8px;border-radius:50%;
 background:rgba(243,239,230,.3)}.dots a.on{background:var(--gold)}
-.scene{background:rgba(255,255,255,.05);border-radius:16px;padding:1.8vh 24px}.scene p{font-size:clamp(14px,2.3vh,17px);margin:.8vh 0}.ask{color:var(--gold);font-weight:600}
-.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{font:inherit;font-size:clamp(12.5px,1.9vh,15px);color:var(--ink);background:transparent;
-border:1px solid rgba(243,239,230,.35);border-radius:980px;padding:.9vh 14px;cursor:pointer}.choice:hover{border-color:var(--gold)}
-.choice.picked{background:var(--gold);color:var(--navy);border-color:var(--gold)}.outcome{margin-top:1.4vh;font-size:clamp(13.5px,2.2vh,17px);min-height:6vh}
+.scene{background:rgba(255,255,255,.05);border-radius:16px;padding:1.8vh 24px}.scene p{font-size:clamp(15.5px,2.6vh,20px);margin:.8vh 0}.ask{color:var(--gold);font-weight:600}.scene blockquote{font-size:clamp(16px,2.7vh,23px)}.scene .k{margin-bottom:.4vh}
+.choices{display:flex;flex-wrap:wrap;gap:8px}.choice{font:inherit;font-size:clamp(14px,2.2vh,17px);color:var(--ink);background:transparent;
+border:0;box-shadow:inset 0 0 0 1px rgba(243,239,230,.28);border-radius:999px;padding:1vh 18px;cursor:pointer;
+transition:box-shadow .2s,color .2s,background .2s,transform .2s}.choice:hover{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold);transform:translateY(-1px)}
+.choice.picked{background:var(--gold);color:var(--navy);box-shadow:none}.outcome{margin-top:1vh;font-size:clamp(15px,2.5vh,19px);min-height:4vh}
 .ok{color:var(--green)}.bad{color:var(--red)}.mid{color:var(--amber)}
 form.try{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-top:1.5vh}form.try label{display:flex;flex-direction:column;
-gap:6px;font-size:14px;color:var(--mute)}form.try input{font:inherit;width:150px;padding:9px 12px;border-radius:10px;
+gap:6px;font-size:16px;color:var(--mute)}form.try input{font:inherit;font-size:18px;width:160px;padding:9px 12px;border-radius:10px;
 border:1px solid rgba(243,239,230,.35);background:rgba(255,255,255,.06);color:var(--ink)}
-form.try button{font:inherit;background:var(--gold);color:var(--navy);border:0;border-radius:980px;padding:11px 20px;cursor:pointer}
+form.try button{font:inherit;font-weight:600;background:linear-gradient(180deg,#e6c472,var(--gold));color:var(--navy);border:0;border-radius:999px;padding:12px 24px;cursor:pointer;box-shadow:0 8px 24px -10px rgba(217,180,91,.7);transition:transform .25s}form.try button:hover{transform:translateY(-2px)}
 .verdict{margin-top:2.5vh;font-family:Georgia,serif;font-size:clamp(24px,4.5vh,34px);min-height:5vh}.verdict small{display:block;font:16px -apple-system,
 "Segoe UI",sans-serif;color:var(--mute);margin-top:6px}
+.js section .in>*{opacity:0;filter:blur(10px);transform:translateY(14px);transition:opacity .56s ease,filter .63s ease,transform .63s cubic-bezier(.2,.8,.2,1)}
+.js section.seen .in>*{opacity:1;filter:none;transform:none}
+.js section.seen .in>*:nth-child(2){transition-delay:.08s}.js section.seen .in>*:nth-child(3){transition-delay:.17s}
+.js section.seen .in>*:nth-child(4){transition-delay:.25s}.js section.seen .in>*:nth-child(5){transition-delay:.34s}
+.js section.seen .in>*:nth-child(n+6){transition-delay:.42s}
+@media (prefers-reduced-motion:reduce){.js section .in>*{opacity:1;filter:none;transform:none;transition:none}}
 @media (max-width:900px){h1{font-size:44px}h2{font-size:32px}.cols,.cols.four{grid-template-columns:1fr}.bignum .n{font-size:72px}}
 """
 
 JS = r"""
+document.documentElement.classList.add("js");
 const secs=[...document.querySelectorAll('main section')], dots=[...document.querySelectorAll('.dots a')];
 function cur(){let best=0,d=1e9;secs.forEach((s,i)=>{const x=Math.abs(s.getBoundingClientRect().top);if(x<d){d=x;best=i}});return best}
 function go(i){i=Math.max(0,Math.min(secs.length-1,i));secs[i].scrollIntoView({behavior:'smooth'})}
 document.addEventListener('keydown',e=>{if(['INPUT','TEXTAREA'].includes(document.activeElement.tagName))return;
  if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur()+1)}
  if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur()-1)}});
-addEventListener('scroll',()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c))},{passive:true});dots[0]&&dots[0].classList.add('on');
+addEventListener('scroll',()=>{const c=cur();dots.forEach((d,i)=>d.classList.toggle('on',i===c))},{passive:true});
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function countUp(el){if(el.dataset.done)return;el.dataset.done=1;const fin=el.textContent;const nums=fin.match(/\d+(?:\.\d+)?/g);if(!nums||still)return;
+ const t0=performance.now(),D=900;function f(now){const p=Math.min(1,(now-t0)/D),e=1-Math.pow(1-p,3);let k=0;
+  el.textContent=fin.replace(/\d+(?:\.\d+)?/g,m=>{const v=parseFloat(m)*e,dp=(m.split('.')[1]||'').length;k++;return dp?v.toFixed(dp):String(Math.round(v))});
+  if(p<1)requestAnimationFrame(f);else el.textContent=fin}requestAnimationFrame(f)}
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');
+ e.target.querySelectorAll('.bignum .n,.cols .num').forEach(countUp)}}),{threshold:.45});secs.forEach(s=>io.observe(s));dots[0]&&dots[0].classList.add('on');
 const eur=v=>v>=1e6?'€'+(v/1e6).toFixed(2)+'M':'€'+Math.round(v/1e3)+'k';
 document.querySelectorAll('.choice').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.choice').forEach(x=>x.classList.remove('picked'));b.classList.add('picked');
