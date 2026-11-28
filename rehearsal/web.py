@@ -38,29 +38,71 @@ WORLDS = {"tariffs stay": {2: ["incentive-plan", "fitter-3"]},
           "tariff deal": {2: ["incentive-plan", "fitter-3"], 3: ["tariff-deal"]}}
 
 CSS = """
-body{font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif;margin:0;color:#1d2433;background:#f6f7f9}
-header{background:#14213d;color:#fff;padding:18px 24px}header h1{margin:0;font-size:20px}header p{margin:4px 0 0;opacity:.8}
-nav a{color:#fff;margin-right:16px;text-decoration:none;font-weight:600}main{max-width:1060px;margin:0 auto;padding:18px}
-section{background:#fff;border:1px solid #e3e6eb;border-radius:10px;padding:16px 18px;margin:14px 0}
-h2{font-size:17px;margin:0 0 10px}table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{border-bottom:1px solid #eef0f3;padding:6px 8px;text-align:left;vertical-align:top}th{color:#5a6478;font-weight:600}
-.big{font-size:26px;font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.card{background:#f9fafb;border:1px solid #eef0f3;border-radius:8px;padding:10px 12px}.muted{color:#6b7385;font-size:13px}
-.fired{color:#b42318;font-weight:700}.ok{color:#067647;font-weight:600}.tag{display:inline-block;padding:1px 7px;border-radius:9px;
-background:#eef2ff;color:#3538cd;font-size:12px;margin-left:6px}.warn{background:#fffaeb;border-color:#fedf89}
-form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}label{font-size:13px;color:#5a6478;display:flex;flex-direction:column}
-select,input{font:inherit;padding:5px 8px;border:1px solid #cfd4dc;border-radius:6px}button{font:inherit;padding:7px 14px;border:0;
-border-radius:6px;background:#14213d;color:#fff;cursor:pointer}code{background:#f2f4f7;padding:1px 5px;border-radius:4px}
+:root{--ink:#1d1d1f;--grey:#6e6e73;--mist:#f5f5f7;--line:#d2d2d7;--hair:#e8e8ed;--blue:#0071e3;--link:#0066cc;
+--red:#d70015;--green:#248a3d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--mist);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text",
+"Segoe UI",Helvetica,Arial,sans-serif;letter-spacing:-0.022em;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px;border-radius:4px}
+header{position:sticky;top:0;z-index:10;background:rgba(251,251,253,.82);backdrop-filter:saturate(180%) blur(20px);
+-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.bar{max-width:1024px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;gap:24px}
+.brand{font-weight:600;font-size:19px;letter-spacing:-0.02em;color:var(--ink);margin-right:auto}
+.brand:hover{text-decoration:none}
+nav{display:flex;gap:20px;overflow-x:auto}
+nav a{color:var(--ink);opacity:.8;font-size:12px;letter-spacing:-0.01em;white-space:nowrap}
+nav a:hover{opacity:1;text-decoration:none}
+.hero{background:#fff;padding:68px 22px 36px;text-align:center}
+.hero h1{font-size:56px;line-height:1.07;font-weight:600;letter-spacing:-0.005em;margin:0 auto;max-width:860px}
+.hero .lede{font-size:21px;line-height:1.38;color:var(--grey);max-width:700px;margin:18px auto 0;letter-spacing:.011em}
+.hero .cta{margin-top:26px;display:flex;gap:28px;justify-content:center;align-items:center;flex-wrap:wrap;font-size:17px}
+.btn{display:inline-block;background:var(--blue);color:#fff;border-radius:980px;padding:11px 22px}
+.btn:hover{text-decoration:none;background:#0077ed}
+.graphwrap{max-width:1000px;margin:52px auto 0;overflow-x:auto;text-align:left}
+.graph{display:block;width:100%;min-width:760px;height:auto}
+.note{font-size:14px;color:var(--grey);max-width:1000px;margin:18px auto 0;text-align:left;letter-spacing:-0.016em}
+main{max-width:1024px;margin:0 auto;padding:28px 22px 56px}
+section{background:#fff;border-radius:18px;padding:34px 38px;margin:0 0 20px}
+h2{font-size:32px;line-height:1.125;font-weight:600;letter-spacing:.004em;margin:0 0 16px}
+p{margin:0 0 12px}
+table{border-collapse:collapse;width:100%;font-size:15px;letter-spacing:-0.016em;font-variant-numeric:tabular-nums}
+th{font-size:13px;font-weight:600;color:var(--grey);text-align:left;padding:10px 14px 10px 0;border-bottom:1px solid var(--line)}
+td{padding:13px 14px 13px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--mist);border-radius:14px;padding:20px 22px}
+.out{display:flex;flex-direction:column;gap:6px;color:var(--ink)}.out:hover{text-decoration:none;background:#ececf0}
+.five{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}.card p{margin:6px 0 0}
+.big{font-size:40px;font-weight:600;letter-spacing:-0.01em;line-height:1.1;margin:6px 0}
+.muted{color:var(--grey);font-size:14px;letter-spacing:-0.016em}
+.fired{color:var(--red);font-weight:600}.ok{color:var(--green);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:400;color:var(--grey);background:var(--mist);border-radius:980px;
+padding:3px 10px;margin-left:10px;vertical-align:middle;letter-spacing:-0.01em}
+.warn{background:#fff}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+label{font-size:13px;color:var(--grey);display:flex;flex-direction:column;gap:4px}
+select,input{font:inherit;font-size:15px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+button{font:inherit;font-size:15px;padding:9px 18px;border:0;border-radius:980px;background:var(--blue);color:#fff;cursor:pointer}
+code{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-size:.86em;background:var(--mist);padding:1px 6px;border-radius:6px}
+details summary{cursor:pointer;color:var(--link)}
+ul,ol{padding-left:20px;margin:6px 0}li{margin:5px 0}
+footer{max-width:1024px;margin:0 auto;padding:0 22px 48px;color:var(--grey);font-size:12px;line-height:1.5}
+@media (max-width:734px){.hero{padding:44px 18px 26px}.hero h1{font-size:36px;line-height:1.1}.hero .lede{font-size:17px}
+section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32px}}
 """
 
 
-def page(title: str, body: str) -> bytes:
-    return f"""<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+def page(title: str, body: str, hero: str = "") -> bytes:
+    return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{html.escape(title)}</title><style>{CSS}</style></head><body>
-<header><h1>Vireon rehearsal: see the response before you move</h1>
-<p>Atenos challenge · Prompt Strategy Hackathon · code owns the numbers, AI plays the actors</p>
-<nav style="margin-top:8px"><a href="/">Dashboard</a><a href="/run">Rehearse a move</a><a href="/watch">Signpost watcher</a><a href="/replay">Replay a live run</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a></nav></header>
-<main>{body}</main></body></html>""".encode("utf-8")
+<header><div class="bar"><a class="brand" href="/">Rehearse</a><nav aria-label="Pages"><a href="/">Overview</a>
+<a href="/replay">Replay</a><a href="/watch">Watcher</a><a href="/prereads">Pre-reads</a><a href="/register">Register rows</a>
+<a href="/run">Try a move</a></nav></div></header>
+{hero}<main>{body}</main>
+<footer>Rehearse is a prototype built for the Atenos challenge at the Aaltoes Prompt Strategy Hackathon 2026. Vireon is a
+fictional company and all case data is the challenge's mock data. Code computes every number; AI plays the actors.</footer>
+</body></html>""".encode("utf-8")
 
 
 def esc(x) -> str:
@@ -72,7 +114,9 @@ OPTIONS = [("sea", "hold", "Proposal as drafted: €6M SEA + hold US prices"),
            ("sea_aligned", "hold", "€6M SEA, pay plan realigned + hold US prices"),
            ("sea_aligned", "targeted", "€6M SEA, pay plan realigned + targeted surcharge (honour the 4 protection requests)"),
            ("split", "targeted", "€3M SEA / €3M US + targeted surcharge"),
+           ("sea_aligned", "us_assembly", "€6M SEA, pay plan realigned + bring US final assembly forward"),
            ("us", "hold", "€6M US + hold US prices"),
+           ("us", "us_assembly", "€6M US + bring US final assembly forward"),
            ("us", "targeted", "€6M US + targeted surcharge")]
 _OPT: dict = {}
 
@@ -85,15 +129,6 @@ def options_matrix() -> list[dict]:
         ev = bp.build_events(W, A)
         _OPT["rows"] = [dict(label=lab, **bp.analyse_plan(W, A, ev, s, t, 0.25, 4, 3)) for s, t, lab in OPTIONS]
     return _OPT["rows"]
-
-
-def us_assembly_bound() -> dict:
-    """The case's third tariff option. The files hold no US site, cost or ramp time, so only an upper bound."""
-    rows = [r for r in W.raw["us_equipment_margin_monthly"] if r["product_line"] == "Separators"][-12:]
-    lv = sum(float(r["list_value_eur"] or 0) for r in rows)
-    first = min(o.ship_date for o in W.orders)
-    return {"annual_list": lv, "duty_avoided_max": 0.10 * lv, "from": rows[0]["month"], "to": rows[-1]["month"],
-            "first_ship": first}
 
 
 def options_section() -> str:
@@ -112,18 +147,49 @@ def options_section() -> str:
         rows += (f"<tr><td><b>{esc(r['label'])}</b>{note}</td><td>{eur(r['expected_value'])}</td>"
                  f"<td class='{'fired' if (d or 99) <= 1 else 'ok' if (d or 99) >= 3 else ''}'>{d if d is not None else '> 4'}</td>"
                  f"<td>{r['share_of_sampled_worlds_broken']:.0%}</td><td>{esc(weak)}</td><td>{esc(fix)}</td></tr>")
-    u = us_assembly_bound()
-    rows += (f"<tr><td><b>Bring US final assembly forward</b> (the case's third tariff option)</td><td colspan='3' class='muted'>"
-             f"not modelled: the files hold no US site, cost or ramp time</td><td>Can't help the 11 open orders (the first ships "
-             f"{u['first_ship']:%d %b})</td><td>What would have to be true: setup + ramp cost below about "
-             f"{eur(u['duty_avoided_max'])} a year of tariff life (10 pts on {eur(u['annual_list'])} of US separator list, "
-             f"{u['from']} to {u['to']}; an upper bound)</td></tr>")
-    return f"""<section><h2>Step 6: the options compared, and how to strengthen each</h2>
+    from econ import State, us_assembly_pnl
+    u = us_assembly_pnl(W, State(spearhead="sea_aligned", tariff="us_assembly"), Assumptions())
+    ud = us_assembly_pnl(W, State(spearhead="sea_aligned", tariff="us_assembly", revealed=["tariff-deal"]), Assumptions())
+    A0 = Assumptions()
+    us_note = (f"<p class='muted'>US final assembly: the 11 open orders still ship from Brno (the first on "
+               f"{min(o.ship_date for o in W.orders):%d %b}, before any US line could run). On later orders it avoids about "
+               f"{eur(u['duty_saved_per_year'])} of duty a year while tariffs stay (on {eur(u['annual_us_separator_list'])} "
+               f"of US separator list value, {esc(u['period'])}). It pays back if the line costs less than "
+               f"{eur(u['break_even_setup'])} to set up (our placeholder: {eur(u['setup'])}). If a tariff deal lands, the "
+               f"saving goes and the setup is lost ({eur(ud['net'])} over the horizon). Setup cost, ramp-up "
+               f"({A0['us_assembly_ramp_months']:g} months), duty avoided ({A0['us_assembly_duty_avoided_share']:.0%}) and "
+               f"running premium are labelled assumptions; it also frees Brno hours for Europe, which we don't value.</p>")
+    return f"""<section id="plans"><h2>Step 6: the options compared, and how to strengthen each</h2>
 <p class="muted">A plan <b>breaks</b> when it loses 25% of its value. <b>Distance to failure</b> = the fewest actor reactions or
 surprises that break it (robustness, not probability). Values come from the offline model and depend on labelled assumptions;
 read the ranking, not the euros.</p>
 <table><tr><th>Option</th><th>Value (offline)</th><th>Distance to failure</th><th>Sampled worlds broken</th>
-<th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table></section>"""
+<th>Weakest point</th><th>Strengthen with (pre-agree)</th></tr>{rows}</table>{us_note}</section>"""
+
+
+def outputs_section() -> str:
+    """The brief's five outputs, in its own words, each linked to where the page delivers it."""
+    items = [("Plans", "#plans", "Six options side by side, with how many things must go wrong before each one breaks."),
+             ("Contingencies", "#brief", "What to agree in advance for each way a plan breaks, and who owns it."),
+             ("Decision points", "#decision-points", "Who decides what, by which date, and the triggers that reopen a decision."),
+             ("Risks", "#risks", "20 problems computed from the data, and the failure chains the rehearsal produced."),
+             ("Signals to watch", "/watch", "Instruments re-read from the data every 6 hours, matched to the rehearsed branches.")]
+    tiles = "".join(f"<a class='card out' href='{h}'><b>{esc(t)}</b><span class='muted'>{esc(d)}</span></a>"
+                    for t, h, d in items)
+    return f"""<section id="outputs"><h2>What the brief asks for, and where to find it</h2>
+<div class="grid five">{tiles}</div></section>"""
+
+
+def use_section() -> str:
+    """The brief's open question: how would a leadership team use this?"""
+    return """<section id="use"><h2>How a leadership team uses it</h2><div class="grid">
+<div class="card"><b>Before the meeting</b><p class="muted">Each executive reads a one-page <a href="/prereads">pre-read</a>:
+what they own, which of their tripwires are firing, and the one question only they can answer.</p></div>
+<div class="card"><b>In the meeting</b><p class="muted">The team plays the move, sees which plans break and how easily, and
+agrees the responses for the two or three dangerous branches while things are calm.</p></div>
+<div class="card"><b>After the meeting</b><p class="muted">The agreed signposts become <a href="/register">rows in the decision
+register</a>. The <a href="/watch">watcher</a> says which rehearsed branch reality is on and surfaces the response agreed in advance.</p></div>
+</div></section>"""
 
 
 def war_room() -> str:
@@ -138,7 +204,7 @@ def war_room() -> str:
     trip = "".join(f"<li><b>{esc(r['instrument_id'])}</b>: {r['now']['value']:g} ({esc(r['now']['outcome'])})"
                    + (" <span class='fired'>register not updated</span>" if r["unrecorded_change"] else "") + "</li>" for r in fired)
     trip += "".join(f"<li><span class='fired'>blind spot</span>: {esc(b['name'])} (no instrument)</li>" for b in blind)
-    return f"""<section><h2>War-room brief <span class="tag">30 seconds</span></h2><div class="grid">
+    return f"""<section id="brief"><h2>War-room brief</h2><div class="grid">
 <div class="card"><div class="muted">Most robust option in the rehearsal</div><b>{esc(best['label'])}</b>
 <div class="muted">Breaks only if {best['distance_to_failure'] or '> 4'} things go wrong ({best['share_of_sampled_worlds_broken']:.0%} of
 sampled worlds). The proposal as drafted breaks on {drafted['distance_to_failure']} ({drafted['share_of_sampled_worlds_broken']:.0%}).</div>
@@ -160,11 +226,11 @@ def leadership_section() -> str:
         f"<td>{esc(d['owner'])}</td><td class='muted'>{esc(d['why'])}</td></tr>" for d in dps)
     opp = "".join(f"<li><b>{esc(o['title'])}.</b> <span class='muted'>{esc(o['evidence'])}</span></li>"
                   for o in L.opportunities(W))
-    return f"""<section><h2>Decision points <span class="tag">who decides what, by when</span></h2>
+    return f"""<section id="decision-points"><h2>Decision points</h2>
 <table><tr><th>By</th><th>Decide</th><th>Owner</th><th>Why now</th></tr>{rows}</table>
 <p class="muted">Dated from the data (order ship dates, renewal anniversaries, the Christmas window); triggers come
 from the register's own thresholds. One page per executive: <a href="/prereads">pre-reads</a>.</p></section>
-<section><h2>Opportunities <span class="tag">not only risks</span></h2><ul>{opp}</ul></section>"""
+<section id="opportunities"><h2>Opportunities</h2><ul>{opp}</ul></section>"""
 
 
 def prereads_page() -> bytes:
@@ -218,7 +284,7 @@ def register_page() -> bytes:
             f"breaks a rehearsed plan, each with an instrument (question, where to look, cadence, holding / weakened / "
             f"not-holding bands, when to revisit). The same columns as <code>assumptions.csv</code> and "
             f"<code>instruments.csv</code>, so they import straight into the register the watcher reads.</p>"
-            f"<p><a href='/register/assumptions.csv'>assumptions_proposed.csv</a> · "
+            f"<p><a href='/register/assumptions.csv'>assumptions_proposed.csv</a>, "
             f"<a href='/register/instruments.csv'>instruments_proposed.csv</a></p></section>"
             f"<section><h2>Assumptions ({len(assm)})</h2>"
             f"{tbl(assm, ['assumption_id', 'decision_id', 'statement', 'owner', 'load_bearing', 'basis'])}</section>"
@@ -299,7 +365,19 @@ def dashboard() -> bytes:
     issue_rows = "".join(f"<tr><td><b>{esc(i.title)}</b><span class='tag'>{esc(i.severity)}</span><div class='muted'>{esc(i.evidence)}</div></td></tr>"
                          for i in issues)
     ratio_rows = "".join(f"<tr><td>{p:.0%}</td><td><b>{r:.2f}×</b></td></tr>" for p, r in ratios)
-    body = war_room() + leadership_section() + f"""<section><h2>The decision on the table</h2>
+    if "graph" not in _OPT:
+        import graph
+        import leadership as L
+        _OPT["graph"] = graph.decision_graph_svg(W, watcher.check(W)["instruments"], L.local_content_threshold(W))
+    hero = f"""<div class="hero"><h1>Rehearse the decision before you make it.</h1>
+<p class="lede">Vireon is about to put €6M into Southeast Asia and still has to answer a 15% US tariff. The rehearsal plays
+both moves against the customers, rivals, distributor and staff who will respond, then shows what breaks and what to agree first.</p>
+<div class="cta"><a class="btn" href="/replay">Watch a rehearsal</a><a href="/watch">See what's firing today</a></div>
+<div class="graphwrap">{_OPT["graph"]}</div>
+<p class="note">Red lines are reactions the rehearsal found that break an assumption; the blue line is a question to answer
+before committing. Dashed boxes are things the register doesn't contain or nothing watches. Dots show today's readings:
+green holding, amber weakened, red not holding.</p></div>"""
+    body = outputs_section() + use_section() + war_room() + leadership_section() + f"""<section><h2>The decision on the table</h2>
 <p>Vireon's leadership is about to commit the <b>€6M 2027 spearhead budget to Southeast Asia</b> while the <b>US tariff response</b>
 (11 open orders, 4 customers asking for price protection) is still open. This tool rehearses both moves against the people
 who will answer them (customers, the US distributor, rivals, a regulator, the plant, the sales organisation) over several
@@ -312,11 +390,11 @@ least this many times the market-share points a euro wins in the US.</p>
 <section><h2>Can Brno ship the US orders on time?</h2><table><tr><th>Brno capacity</th><th>Late orders</th><th>Worst slip</th></tr>{brno_rows}</table>
 <p class="muted">Day-by-day schedule of the remaining assembly hours; order progress is a labelled assumption. The decision's own
 tripwire is 400 h/week, and the register still says "armed, 410 h".</p></section>
-<section><h2>What the rehearsal surfaces from the data ({len(issues)})</h2><table>{issue_rows}</table></section>
+<section id="risks"><h2>What the rehearsal surfaces from the data ({len(issues)})</h2><table>{issue_rows}</table></section>
 <section class="warn"><h2>Honesty notes</h2><p class="muted">Not a forecast: the brief asks to expose weaknesses, not to predict.
 Euros, hours and thresholds are computed in code from the mock data. Numbers that are not in the data are labelled assumptions
 (see <a href="/run">Rehearse a move</a>). The hosted page runs the rule-based actors (free); LLM actors run in the full tool.</p></section>"""
-    return page("Vireon rehearsal", body)
+    return page("Rehearse: Vireon", body, hero)
 
 
 # ---------------------------------------------------------------- rehearsal
@@ -397,7 +475,7 @@ def watch_page(q: dict) -> bytes:
 <p class="muted">Each branch the rehearsal produced is written as the instrument pattern it leaves behind. The consequence is
 recomputed by the engine at today's reading, not stored text. "Blind spot" = a rehearsed branch no instrument in the register can see.</p>
 <table><tr><th>Status</th><th>Branch</th><th>Rehearsed consequence at today's reading</th><th>Pre-agreed response</th></tr>{brows}</table>{unl}</section>"""
-    steps = "".join(f"<a href='/watch?feed=1&asof={d}'>{d}</a> · " for d in ("2026-11-23", "2026-12-15", "2027-01-20", "2027-02-15"))
+    steps = "".join(f"<a href='/watch?feed=1&asof={d}'>{d}</a>, " for d in ("2026-11-23", "2026-12-15", "2027-01-20", "2027-02-15"))
     body = f"""<section><h2>Signpost watcher <span class="tag">runs 24/7 on Maritime</span></h2>
 <p>Re-reads every instrument from the raw data, compares it with what the decision register last recorded, and surfaces the
 response leadership agreed in advance. As of <b>{res['as_of']}</b>{' with the <b>scenario feed</b>' if feed else ' (data only)'}.</p>

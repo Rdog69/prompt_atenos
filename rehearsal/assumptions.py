@@ -29,6 +29,10 @@ DEFAULTS: dict[str, A] = {
     "tariff_deal_duty": A(0.05, "rate", "Duty on process equipment after a tariff deal", "scenario"),
     # --- horizon (fixes one-off vs annual mixing)
     "horizon_years": A(3.0, "years", "Years of service revenue counted when a service contract is lost", "assumption"),
+    "us_assembly_setup_m": A(1.5, "€M", "One-off cost of a US final-assembly line for separators (site, tooling, hiring); not in the data", "assumption"),
+    "us_assembly_ramp_months": A(9.0, "months", "Months until a US line assembles separators; the 11 open orders ship before that", "assumption"),
+    "us_assembly_duty_avoided_share": A(0.7, "share", "Share of the extra duty avoided by US final assembly (imported components can still be dutiable)", "assumption"),
+    "us_assembly_cost_premium": A(0.03, "share of list", "Extra running cost of assembling in the US (labour, a second site), per euro of list value", "assumption"),
     "us_service_margin": A(0.453, "share", "US lifecycle service gross margin, Dec 2025-Nov 2026", "data"),
     # --- spearhead
     "spearhead_budget_m": A(6.0, "€M", "2027 spearhead budget", "data"),

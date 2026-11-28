@@ -224,6 +224,21 @@ def regulator_structure(w: World) -> None:
     check("threshold: a rule alone breaks the realigned SEA plan at 46% of SEA growth blocked", th == 0.46, str(th))
 
 
+def us_assembly_option(w: World) -> None:
+    from assumptions import Assumptions
+    from econ import TARIFF_MOVES, State, us_assembly_pnl
+    print("== US final assembly (the case's third tariff option)")
+    A = Assumptions()
+    u = us_assembly_pnl(w, State(spearhead="sea_aligned", tariff="us_assembly"), A)
+    d = us_assembly_pnl(w, State(spearhead="sea_aligned", tariff="us_assembly", revealed=["tariff-deal"]), A)
+    check("modelled as a tariff move", "us_assembly" in TARIFF_MOVES)
+    check("duty saved uses 12 months of US separator list value from the data (EUR 17.79M)",
+          round(u["annual_us_separator_list"]) == 17_786_000, f"{u['annual_us_separator_list']:.0f}")
+    check("tariff deal: the saving goes, the line stops, the setup is lost", d["net"] == -u["setup"])
+    check("break-even setup is reported (about EUR 1.6M with the placeholders)", 1.5e6 < u["break_even_setup"] < 1.7e6,
+          f"{u['break_even_setup']:.0f}")
+
+
 def heldout_sanity() -> None:
     import csv, os
     import heldout
@@ -270,4 +285,5 @@ if __name__ == "__main__":
     audit_fixes(world)
     leadership_outputs(world)
     regulator_structure(world)
+    us_assembly_option(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")

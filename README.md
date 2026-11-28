@@ -235,6 +235,10 @@ The chance of each reaction comes from Abdo's 800 live worlds (`priors.py`); how
 | €3M / €3M split + targeted | €2.74M | 2 | 68% |
 | €6M US + hold US prices | €2.33M | 2 | 3% |
 | €6M US + targeted | €2.73M | 3 | 22% |
+| €6M SEA, realigned + US final assembly | €2.46M | 1 | 30% |
+| €6M US + US final assembly | €2.43M | more than 4 | 0% |
+
+The case's third tariff option, bringing US final assembly forward, is modelled with labelled assumptions (setup €1.5M, 9-month ramp-up, 70% of the extra duty avoided, a 3% running premium). On the last 12 months of US separator volume it saves about €1.25M of duty a year and pays back only if setup costs less than €1.6M. It can't help the 11 open orders, and it's a bet that tariffs stay high. Paired with the SEA plan, which makes the same bet, a tariff deal alone breaks it. Paired with the US spearhead, the two hedge each other: US assembly pays if tariffs stay, US growth pays if they end. That pairing never breaks within 4 events, though this rests on our assumed share-gain rates.
 
 The targeted surcharge earns about €0.4M more if nothing goes wrong, but more than triples the share of broken worlds, mostly because Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget).
 

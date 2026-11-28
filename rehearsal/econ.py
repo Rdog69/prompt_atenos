@@ -17,6 +17,8 @@ TARIFF_MOVES = {
     "surcharge": "Add a tariff surcharge of 10% of list to all 11 open US separator orders.",
     "targeted": "Honour the 4 price-protection requests; surcharge the other 7.",
     "share": "Offer every customer a 50/50 split of the extra duty (5% surcharge).",
+    "us_assembly": "Hold prices on the 11 open orders (Brno builds them) and bring US final assembly forward for future "
+                   "separator orders.",
 }
 SPEARHEAD_MOVES = {
     "sea": "Put the full €6M 2027 spearhead budget into Southeast Asia (the sales director's proposal).",
@@ -80,7 +82,7 @@ def duty_rate(o, st: State, A: Assumptions) -> float:
 
 def surcharge_for(o, st: State, A: Assumptions) -> float:
     base = {"hold": 0.0, "surcharge": A["surcharge_full"], "share": A["surcharge_share"],
-            "targeted": 0.0 if o.protection else A["surcharge_full"]}[st.tariff]
+            "targeted": 0.0 if o.protection else A["surcharge_full"], "us_assembly": 0.0}[st.tariff]
     cap = max(0.0, duty_rate(o, st, A) - 0.05)  # a tariff surcharge only passes through duty above the old 5%
     return min(base, cap) * (1 - st.concession.get(o.customer_id, 0.0))
 
@@ -146,10 +148,35 @@ def spearhead_value(w: World, st: State, A: Assumptions) -> dict:
             "margin_gain_2027": sea_rev * A["sea_gross_margin"] + us_rev * us_margin}
 
 
+def us_separator_annual_list(w: World) -> tuple[float, str, str]:
+    """US separator list value over the last 12 months in the data (us_equipment_margin_monthly.csv)."""
+    rows = [r for r in w.raw["us_equipment_margin_monthly"] if r["product_line"] == "Separators"][-12:]
+    return sum(float(r["list_value_eur"] or 0) for r in rows), rows[0]["month"], rows[-1]["month"]
+
+
+def us_assembly_pnl(w: World, st: State, A: Assumptions) -> dict:
+    """The case's third tariff option. Future separator orders assembled in the US avoid part of the extra duty while
+    tariffs stay; the line costs a one-off setup and a running premium. If tariffs end, the saving goes and the setup
+    is sunk. Frees Brno hours for European orders (not valued here). All sizes are registry assumptions."""
+    annual, frm, to = us_separator_annual_list(w)
+    years = max(0.0, A["horizon_years"] - A["us_assembly_ramp_months"] / 12)
+    extra_duty = 0.0 if st.tariffs_ended() else 0.15 - 0.05
+    saved_per_year = annual * extra_duty * A["us_assembly_duty_avoided_share"]
+    premium_per_year = 0.0 if st.tariffs_ended() else annual * A["us_assembly_cost_premium"]  # a deal: stop the line
+    out = {"active": st.tariff == "us_assembly", "annual_us_separator_list": annual, "period": f"{frm} to {to}",
+           "years_running": years, "duty_saved_per_year": saved_per_year, "premium_per_year": premium_per_year,
+           "setup": A["us_assembly_setup_m"] * 1e6,
+           "break_even_setup": max(0.0, (annual * 0.10 * A["us_assembly_duty_avoided_share"]
+                                         - annual * A["us_assembly_cost_premium"]) * years)}
+    out["net"] = (saved_per_year - premium_per_year) * years - out["setup"] if out["active"] else 0.0
+    return out
+
+
 def evaluate(w: World, st: State, A: Assumptions) -> dict:
     t, s, c = tariff_pnl(w, st, A), spearhead_value(w, st, A), capacity_check(w, st, A)
-    value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"]
-    return {"value": value, "tariff": t, "spearhead": s, "capacity": c,
+    u = us_assembly_pnl(w, st, A)
+    value = t["equipment_margin"] - t["overtime_cost"] - t["service_margin_lost_horizon"] + s["margin_gain_2027"] + u["net"]
+    return {"value": value, "tariff": t, "spearhead": s, "capacity": c, "us_assembly": u,
             "lost_accounts": sorted(st.cancelled | st.service_dropped)}
 
 
