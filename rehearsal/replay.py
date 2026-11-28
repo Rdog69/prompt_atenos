@@ -9,6 +9,8 @@ one actor, and let the current code recompute margins, schedules and value. No L
 
 Caveat: later replies were written by actors who had seen the original (un-overridden) round, so this is a
 first-order counterfactual: it removes the actor's direct effect, not every downstream reaction to it.
+It CANNOT test a different CEO choice: actors' recorded later replies already reflect the original choice
+(tried: forbidding the CEO's realignment changed nothing). Counterfactual company responses need live runs.
 """
 from __future__ import annotations
 
