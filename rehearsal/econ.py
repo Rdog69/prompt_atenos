@@ -257,3 +257,17 @@ def breakeven_tariff_end(w: World, A: Assumptions) -> dict:
     return {"sea_if_tariffs_stay": sea_on, "sea_if_tariffs_end": sea_off,
             "us_if_tariffs_stay": us_on, "us_if_tariffs_end": us_off,
             "breakeven_probability": p}
+
+
+def late_realignment_cost(w: World, A: Assumptions, weeks_late: float) -> dict:
+    """What it costs to realign the 2027 pay plan `weeks_late` weeks after it takes effect instead of before it's
+    signed. A modelled estimate, separate from plan values: for those weeks SEA sales effort runs at the level the AI
+    sales directors chose under the drafted plan (sea_effort_misaligned), and the SEA share gain accrues evenly over
+    2027. Effort only: hires lost during the gap (SEA new hires get no commission for six months) would add to it."""
+    st = State(spearhead="sea_aligned", tariff="hold", incentives_aligned=True)
+    s = spearhead_value(w, st, A)
+    sea_margin_per_year = s["sea_revenue_2027"] * A["sea_gross_margin"]
+    lost_share = (weeks_late / 52.0) * (1 - A["sea_effort_misaligned"])
+    return {"weeks_late": weeks_late, "sea_margin_full_effort": sea_margin_per_year,
+            "cost": sea_margin_per_year * lost_share, "per_week": sea_margin_per_year * (1 - A["sea_effort_misaligned"]) / 52.0,
+            "effort_during_gap": A["sea_effort_misaligned"]}

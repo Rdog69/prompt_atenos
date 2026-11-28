@@ -2,6 +2,23 @@
 
 For Abdo and his Claude. Newest first. Frank now owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own what the pages show. Each frontend item below names the function or file to read, so you don't need to touch the engine.
 
+## Sat 28 Nov, ~20:00: three new engine pieces to show
+
+All tested (97 checks pass). No API spend.
+
+1. **"What this actor saw"** (`rehearsal/boundaries.py`, `boundaries.sales_director_card(W)`). It answers the skeptic's "did you prompt it to say that?" by rebuilding the exact prompt each actor got in round 2 of the recorded run. It returns:
+   - `quote`: the sales director's own words;
+   - `passage_it_saw`: the pay-plan announcement as it appeared in its prompt;
+   - `standing_brief_line`: "Your pay follows whatever incentive plan is in force; …" (shown so nobody has to take our word that it wasn't told what to do);
+   - `numbers_cited` / `numbers_found_in_prompt`: 12 of 12;
+   - `saw_plan_in_round_1`: False;
+   - `inside_saw_plan`: sales director, SEA team, Brno;
+   - `outside_never_saw`: all 15 outside actors.
+
+   Suggested panel next to the quote: "What it saw: [passage]. Its standing brief says only: [line]. The 15 outside actors (customers, Harbor Ridge, rivals, the regulator) never saw the plan." `boundaries.who_saw_pay_plan(W, run, round_no)` gives the per-actor list for `/replay`.
+2. **Decision memo** (`rehearsal/memo.py` writes `docs/DECISION_MEMO.md`; `memo.build(W)` returns the markdown). It's what the team takes into the meeting: what the rehearsal supports, decide-by dates with owners, what to agree today and when it fires, the three easiest ways the proposal breaks, each executive's question, and the caveats. Suggest a `/memo` page (render the markdown, add print CSS) linked from the war room: "Take this into the meeting".
+3. **The price of realigning late** (`econ.late_realignment_cost(W, Assumptions(), weeks)`): about €19k of SEA margin per week of delay, €77k for 4 weeks. Effort only, so it's conservative. Suggested line under the pay-plan chapter: "Every week the drafted plan runs before it's realigned costs about €19k of SEA margin."
+
 ## Sat 28 Nov, ~19:30: a judge's-eye audit of the site
 
 Frank's Claude went through every page as a judge would. The engine-side fixes are already pushed (next section). The rest is page content, so it's yours. Ordered by how much a judge would notice.

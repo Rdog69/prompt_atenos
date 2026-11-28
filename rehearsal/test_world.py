@@ -365,6 +365,27 @@ def duty_from_ship_date(w: World) -> None:
     check("without the schedule it would pay 15%", duty_rate(o, st, A) == 0.15)
 
 
+def judge_upgrades(w: World) -> None:
+    """What the sales director saw, the decision memo, the price of realigning late."""
+    import boundaries as BD, memo
+    from assumptions import Assumptions
+    from econ import late_realignment_cost
+    print("== What the actor saw; decision memo; cost of realigning late")
+    c = BD.sales_director_card(w)
+    check("the sales director's round-2 prompt contains the drafted pay plan", "60% on US bookings" in c["passage_it_saw"])
+    check("it did not see the plan in round 1", not c["saw_plan_in_round_1"])
+    check("no outside actor saw the pay plan", not c["outside_saw_plan"] and len(c["outside_never_saw"]) >= 10,
+          f"{len(c['outside_never_saw'])} outside actors")
+    check("all numbers it cited were in its prompt", c["numbers_cited"] == c["numbers_found_in_prompt"] > 0)
+    check("its standing brief doesn't tell it what to do with the plan",
+          c["standing_brief_line"].startswith("Your pay follows") and "effort" not in c["standing_brief_line"].lower())
+    m = memo.build(w)
+    check("memo has the first deadline and the pay-plan decision", "2026-11-30" in m and "Realign (or not) the 2027 incentive plan" in m)
+    check("memo recommends holding prices, consistent with the watcher", "Hold US list prices" in m and "Apply the targeted" not in m)
+    r = late_realignment_cost(w, Assumptions(), 4)
+    check("realigning 4 weeks late costs about €77k of SEA margin (effort only)", 70_000 < r["cost"] < 85_000, f"{r['cost']:.0f}")
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
@@ -381,4 +402,5 @@ if __name__ == "__main__":
     distance_sensitivity(world)
     abdo_ports(world)
     duty_from_ship_date(world)
+    judge_upgrades(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")
