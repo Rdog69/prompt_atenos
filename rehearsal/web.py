@@ -616,8 +616,10 @@ It isn't one lucky run: the effort cut happened in {hits} of {n} live worlds wit
 {_saw_panel()}
 <p class="note">If nobody realigns, {never[0]} of {never[1]} worlds break and the median value falls
 {PR.never_realign_cost():.0%} (Abdo's live runs, Haiku, 8 paired worlds per variant). Every week the drafted plan runs
-before it's realigned costs about {eur(late['per_week'])} of SEA margin. Realigning before it's signed is best: about 1 in 5
-live runs end broken instead of 1 in 3 (18% vs 32%). <a href="/replay">Replay the run round by round</a>.</p></div></div>
+before it's realigned costs about {eur(late['per_week'])} of SEA margin. On a second model and the current engine the
+effort cut replicates ({PR.HAIKU_EFFORT_CUT['misaligned'][0]} of 30 worlds drafted, {PR.HAIKU_EFFORT_CUT['aligned'][0]} of 30
+realigned), but the AI CEO then holds €1M back for the US in most SEA worlds, which our analysis flags as making the
+realigned plan more fragile: realigning is necessary, not sufficient. <a href="/replay">Replay the run round by round</a>.</p></div></div>
 <div class="band alt"><div class="inner"><h2>Two decisions, one register that bets both ways.</h2>
 <p class="lede2">Vireon's register assumes the US tariff stays below 10% for one decision and at 12% or more for the other.
 Whatever the tariff does, one of them breaks. Two assumptions that matter most aren't in the register at all, and nothing

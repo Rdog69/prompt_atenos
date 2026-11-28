@@ -39,7 +39,7 @@ At the end you see which plans break, how easily, and what to agree today so you
 ## The 3-minute demo
 
 1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the top of the page.**
-   - Four numbers, each with its source: 1 reaction breaks the proposal; the AI sales director cuts SEA effort in 89% of 400 live worlds; 32% of live runs end broken as drafted, 18% once the pay plan is realigned; and no tariff level keeps both decisions safe.
+   - Four numbers, each with its source: 1 reaction breaks the proposal; the AI sales director cuts SEA effort in 89% of 400 live worlds; the US with prices held breaks least on two AI models (6%, and 1 of 30); and no tariff level keeps both decisions safe.
    - The register graph shows the two bets that can't both hold, and the assumptions nothing watches.
 2. **0:40, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
    - The pay plan becomes visible inside the company. Open the replies: the AI sales director says its pay is highest when it focuses on the US, and cuts SEA effort to 30%.
@@ -266,7 +266,7 @@ The case's third tariff option, bringing US final assembly forward, is modelled 
 
 The targeted surcharge earns about €0.4M more if nothing goes wrong, but it breaks far more often. Harbor Ridge resists far more often under a surcharge (43% vs 9% when the US also gets budget), and a surcharge multiplies cancellations about nine times (1% of customers cancel when not surcharged, 9 to 11% when surcharged).
 
-Abdo's replay of his 800 recorded worlds with the regulator switched off gives the same order in the live engine, where customers react to each other and the AI CEO responds: the drafted SEA plan breaks in 32% of worlds even though the AI CEO usually realigns the pay plan mid-way, against 18% when it is realigned before signing, and 6% for the US with prices held. Realigning before the plan is signed beats fixing it after the effort has dropped.
+Abdo's replay of his 800 recorded worlds with the regulator switched off gives the same order in the live engine, where customers react to each other and the AI CEO responds: the drafted SEA plan breaks in 32% of worlds even though the AI CEO usually realigns the pay plan mid-way, against 18% when it is realigned before signing, and 6% for the US with prices held. Realigning before the plan is signed beats fixing it after the effort has dropped. A rerun on a second model and the current engine (Haiku, 30 independent worlds per plan, [`docs/RERUN.md`](docs/RERUN.md)) confirms the effort cut (25 of 30 drafted, 0 of 30 realigned) and the US with prices held as the most robust plan (1 of 30), but not 32% → 18%: there the AI CEO holds €1M back for the US in most SEA worlds, and the realigned plan breaks about as often as the drafted one. Realigning is necessary, not sufficient.
 
 Abdo also measured what happens if nobody realigns (Haiku, the same 8 worlds per variant, $0.46, `results/realign_timing.md` on his branch). If the AI CEO may never realign, SEA effort falls to 0.32 by round 3, 5 of 8 worlds break, and the median value drops 39% (€1.89M to €1.16M). With n=8 per variant this is a direction, not a rate.
 

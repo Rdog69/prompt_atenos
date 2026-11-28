@@ -63,10 +63,12 @@ def build(w: World) -> str:
         f"in SEA with the pay plan realigned).",
         f"- **If the €6M goes to Southeast Asia, realign the 2027 pay plan before it's signed in December.** As drafted, "
         f"the AI sales director cut SEA effort in {hits / n:.0%} of {n} live worlds, and one reaction is enough to break "
-        f"the proposal ({eur(top['drop'])} of {eur(prop['expected_value'])}). Live, the proposal ends broken in "
-        f"{_live('sea:hold')} of worlds, and {_live('sea_aligned:hold')} once realigned. If nobody realigns, the median "
-        f"value falls about {never:.0%}.",
-        f"- **The most robust option is the €6M in the US with prices held** ({_live('us:hold')} broken). SEA only beats it "
+        f"the proposal ({eur(top['drop'])} of {eur(prop['expected_value'])}). If nobody realigns, the median value falls "
+        f"about {never:.0%}. Realigning is necessary, not sufficient: on a second AI model the CEO then held €1M back for "
+        f"the US in most SEA worlds, and the realigned plan still broke in {PR.LIVE_BROKEN_HAIKU['sea_aligned:hold'][0]} of "
+        f"{PR.LIVE_BROKEN_HAIKU['sea_aligned:hold'][1]}. Commit the full budget to SEA or don't pick SEA.",
+        f"- **The most robust option is the €6M in the US with prices held**: broken in {_live('us:hold')} of worlds on one "
+        f"model and {PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]} on another. SEA only beats it "
         f"if each euro there wins at least {required_effectiveness_ratio(w, A, 0.0):.2f}× the market share a euro wins "
         f"in the US ({required_effectiveness_ratio(w, A, 0.27):.2f}× at today's 27% odds of tariffs ending). The "
         f"proposal doesn't state this; the team should.",

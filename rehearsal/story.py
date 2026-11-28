@@ -38,8 +38,10 @@ def key_numbers(w: World, drop: float, base: float) -> str:
                        f"costs {eur(drop)} of {eur(base)}.", "Structural search over every combination of reactions"),
         (f"{eff[0] / eff[1]:.0%}", f"of {eff[1]} live worlds: the AI sales director cuts Southeast Asia effort while the "
                                   f"pay plan stays as drafted. Once it's realigned: 0%.", "Abdo's live runs, Qwen on CSC"),
-        (f"{d[0]}% → {r[0]}%", f"of live runs end broken: the proposal as drafted, then with the pay plan realigned "
-                              f"before signing. The US with prices held: {u[0]}%.", "50 live worlds per plan"),
+        (f"{u[0]}% · {PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]}",
+         f"of live worlds end broken with the €6M in the US and prices held, on two AI models. The SEA plans break far "
+         f"more often ({d[0]}% and {PR.LIVE_BROKEN_HAIKU['sea:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['sea:hold'][1]} as drafted).",
+         "Qwen, 50 worlds per plan (Abdo); Haiku, 30 per plan, current engine"),
         ("0", ("tariff levels keep both decisions safe: the register bets the tariff stays "
                f"{_pct(conf[0]['a_holding'])} and also {_pct(conf[0]['b_holding'])}.") if conf else "tariff conflicts found",
          "Computed from the register's own thresholds"),

@@ -94,11 +94,11 @@ def label(event: str, *conditions: str) -> str:
 
 
 # Live rerun on the CURRENT engine (Sat 28 Nov, evening): Claude Haiku 5.5 plays every actor and the CEO, 5 plans x 30
-# sampled worlds, the same surprise draws for every plan, $0.97 (docs/RERUN.md). Replies are cached per identical
-# situation, so the 30 worlds per plan are 15 distinct surprise combinations. plan -> (broken, worlds)
-LIVE_BROKEN_HAIKU = {"sea:hold": (23, 30), "sea_aligned:hold": (24, 30), "sea_aligned:us_assembly": (19, 30),
-                     "us:hold": (0, 30), "us:us_assembly": (10, 30)}
-# what replicates across models: the effort cut (round 2, effort below 0.6), drafted vs realigned
-HAIKU_EFFORT_CUT = {"misaligned": (30, 30), "aligned": (0, 30)}
-# why the SEA plans break more often here: the AI CEO holds back EUR 1M as a US option in every SEA world
-HAIKU_CEO_RESERVE = {"sea:hold": (30, 30), "sea_aligned:hold": (30, 30)}
+# independent sampled worlds (each world its own seed; same surprise draws for every plan), $5.87 (docs/RERUN.md).
+# plan -> (broken, worlds)
+LIVE_BROKEN_HAIKU = {"sea:hold": (19, 30), "sea_aligned:hold": (21, 30), "sea_aligned:us_assembly": (19, 30),
+                     "us:hold": (1, 30), "us:us_assembly": (6, 30)}
+# what replicates across models: the effort cut in round 2 (effort below 0.6), drafted vs realigned
+HAIKU_EFFORT_CUT = {"misaligned": (25, 30), "aligned": (0, 30)}
+# why the SEA plans break more often here: the AI CEO holds back EUR 1M as a US option in most SEA worlds
+HAIKU_CEO_RESERVE = {"sea:hold": (25, 30), "sea_aligned:hold": (27, 30)}
