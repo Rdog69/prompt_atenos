@@ -45,3 +45,12 @@ graphify-out/
 
 .vercel
 .shoot.mjs
+.shoot2.mjs
+.cover.mjs
+.game.mjs
+.cover2.mjs
+.game2.mjs
+out/
+reel/assets/game/*.webm
+reel/assets/game2/
+reel/audio/stems/

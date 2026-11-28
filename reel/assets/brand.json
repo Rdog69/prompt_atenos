@@ -1,0 +1,123 @@
+{
+ "url": "https://rehearse-ochre.vercel.app",
+ "title": "Rehearse: Vireon",
+ "description": "",
+ "themeColor": [],
+ "text_colors": [
+  [
+   "#1b2335",
+   453
+  ],
+  [
+   "#5d6170",
+   180
+  ],
+  [
+   "#8a6a1f",
+   24
+  ],
+  [
+   "#f3efe6",
+   17
+  ],
+  [
+   "#d9b45b",
+   7
+  ],
+  [
+   "#b3261e",
+   7
+  ],
+  [
+   "#2f7a45",
+   3
+  ],
+  [
+   "#b9b4a8",
+   2
+  ],
+  [
+   "#0b1a33",
+   1
+  ]
+ ],
+ "background_colors": [
+  [
+   "#faf7f0",
+   272
+  ],
+  [
+   "#ece6d8",
+   168
+  ],
+  [
+   "#f3efe6",
+   60
+  ],
+  [
+   "#ffffff",
+   19
+  ],
+  [
+   "#d9b45b",
+   1
+  ]
+ ],
+ "font_families": [
+  [
+   "-apple-system",
+   664
+  ],
+  [
+   "Iowan Old Style",
+   30
+  ]
+ ],
+ "font_weights": [
+  [
+   "-apple-system 400",
+   496
+  ],
+  [
+   "-apple-system 700",
+   97
+  ],
+  [
+   "-apple-system 600",
+   71
+  ],
+  [
+   "Iowan Old Style 400",
+   29
+  ],
+  [
+   "Iowan Old Style 600",
+   1
+  ]
+ ],
+ "css_vars": {
+  "--ink": "#1b2335",
+  "--grey": "#5d6170",
+  "--mist": "#ece6d8",
+  "--line": "#d6ccb6",
+  "--hair": "#e6dfcf",
+  "--blue": "#0b1a33",
+  "--link": "#8a6a1f",
+  "--red": "#b3261e",
+  "--green": "#2f7a45",
+  "--navy": "#0b1a33",
+  "--navy2": "#10244a",
+  "--paper": "#faf7f0",
+  "--cream": "#f3efe6",
+  "--gold": "#d9b45b",
+  "--golddk": "#8a6a1f",
+  "--mute": "#b9b4a8"
+ },
+ "wordmark": {
+  "text": "",
+  "font": "-apple-system, BlinkMacSystemFont, \"SF Pro Text\", \"Segoe UI\", Helvetica, Arial, sans-serif",
+  "weight": "400",
+  "tracking": "-0.374px",
+  "html": "Live rehearsal"
+ }
+}

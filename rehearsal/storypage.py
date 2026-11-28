@@ -178,7 +178,8 @@ customers, rivals and your own people. Code computes every euro.</p><p class="hi
     secs.append(f"""<section class="title" id="s{len(chapters) + 1}"><div class="in"><h1>Rehearse the decision before you make it.</h1>
 <p class="lead">The full working is one click away: every option, every number, every assumption labelled.</p>
 <p><a class="btn" href="/">Full report</a> <a class="btn ghost" href="/stress">Stress test</a>
-<a class="btn ghost" href="/memo">Decision memo</a> <a class="btn ghost" href="{GAME_URL}">The game</a></p></div></section>""")
+<a class="btn ghost" href="/memo">Decision memo</a> <a class="btn ghost" href="{GAME_URL}">The game</a>
+<a class="btn ghost" href="/media/rehearse-reel.mp4">The 1-minute reel</a></p></div></section>""")
     n = len(secs)
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rehearse · the story</title><style>{CSS}{BG.CSS}</style></head><body>

@@ -1135,6 +1135,8 @@ def log_run(res: dict, source: str) -> None:
         pass
 
 
+MEDIA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "media")
+
 # ---------------------------------------------------------------- server
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code: int, body: bytes, ctype: str = "text/html; charset=utf-8") -> None:
@@ -1152,6 +1154,16 @@ class Handler(BaseHTTPRequestHandler):
             u = u._replace(path=u.path.rstrip("/") or "/")
         q = parse_qs(u.query)
         try:
+            if u.path.startswith("/media/"):  # the reel and cover (Vercel serves these statically before the app)
+                name = os.path.basename(u.path)
+                fp = os.path.join(MEDIA_DIR, name)
+                types = {".mp4": "video/mp4", ".png": "image/png"}
+                if name and os.path.isfile(fp) and os.path.splitext(name)[1] in types:
+                    with open(fp, "rb") as f:
+                        self._send(200, f.read(), types[os.path.splitext(name)[1]])
+                else:
+                    self._send(404, b"not found", "text/plain")
+                return
             if u.path == "/":
                 self._send(200, dashboard())
             elif u.path == "/run":
