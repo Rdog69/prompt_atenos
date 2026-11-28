@@ -1,0 +1,7 @@
+# Linden Quay decision register
+
+Linden Quay is a fictional subscription software company providing scheduling, billing and customer records for small service businesses. All people, events, measurements and evidence labels are fictional. The register is a snapshot as of the end of 2026-11-23. Meetings after that date are scheduled, not completed. All money mentioned is in euros.
+
+The leadership team is preparing a December Team pricing change and an accountant partner channel. An annual prepayment offer is already running. Two proposals remain open: wider automated support triage and a regional hosting option. Proposed decisions have a blank decided_on value because approval has not occurred.
+
+The seven CSV files comprise the register. Owners and meeting participants are linked by their full names in people.csv; other relationships use the identifier columns. Each instrument's observations are contained in instrument_readings.csv, selected by instrument_id, so data_file refers to that shared file. Evidence labels describe the fictional source extracts; the relevant observations are included in the reading rationale. Readings are ordered oldest first. Weekly cohorts are complete at extraction; refund cohorts have passed their full 30-day window. In adjacent bands written as X to Y, the lower endpoint is included and the upper endpoint excluded. The date-stamped tripwire column reports the register entry as of the case date.

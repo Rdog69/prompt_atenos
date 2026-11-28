@@ -1,0 +1,6 @@
+follow_up_id,meeting_id,owner,action,due_on,status,from_decision,source
+billing-template,portfolio-review,Owen Bell,Complete the Team renewal invoice-template check. Completed 2026-11-13; all test invoices matched the approved price.,2026-11-13,completed,team-pricing,fictional-register
+partner-handbook,operations-review,Leila Shah,Publish the partner onboarding handbook before partner training packs are distributed. Draft awaiting final review.,2026-11-20,in progress,partner-launch,fictional-register
+triage-export,operations-review,Tomas Reed,Prepare the next support cohort extract for the expansion review.,2026-11-24,in progress,support-automation,fictional-register
+restore-acceptance,operations-review,Sana Ali,Run the restore rehearsal on 2026-11-25 and deliver the signed restore acceptance report on 2026-11-26 for the regional-hosting gate. No signed report exists as of 2026-11-23.,2026-11-26,in progress,regional-hosting,fictional-register
+regional-runbook,operations-review,Ines Costa,Complete the regional rollback runbook. Completed 2026-11-20; rollback uses the existing region.,2026-11-20,completed,regional-hosting,fictional-register

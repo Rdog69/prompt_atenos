@@ -1,0 +1,34 @@
+instrument_id,read_at,value,outcome,rationale,evidence,source
+annual-refund-rate,2026-11-09,4,holding,8 refunds from 200 purchases; cohort ended 2026-10-04.,"Matured weekly purchase cohorts, extract 2026-11-09",fictional-register
+annual-take-up,2026-11-09,27,holding,27 of 100 eligible offers converted.,"Weekly annual offer register, extract 2026-11-09",fictional-register
+invoice-accuracy,2026-11-09,100,holding,200 of 200 invoices correct.,"Team billing audit, extract 2026-11-09",fictional-register
+partner-allocation,2026-11-09,160,holding,December partner allocation: 160 hours.,"Partner resource schedule, extract 2026-11-09",fictional-register
+partner-hours-median,2026-11-09,10,holding,Median of 9 completed setups.,"Pilot implementation time logs, extract 2026-11-09",fictional-register
+pilot-resolution,2026-11-09,94,holding,94 of 100 entering requests finally resolved within 24 hours; no exclusions.,"Weekly support cohort extract, extract 2026-11-09",fictional-register
+ready-partners,2026-11-09,10,holding,10 firms meet both conditions.,"Partner readiness list, extract 2026-11-09",fictional-register
+region-p95,2026-11-09,178,holding,Seven days of regional synthetic transactions.,"Weekly synthetic transaction summary, extract 2026-11-09",fictional-register
+renewal-allocation,2026-11-09,180,holding,December renewal allocation: 180 hours.,"Renewal resource schedule, extract 2026-11-09",fictional-register
+team-cancel-rate,2026-11-09,3,holding,3 of 100 renewals cancelled.,"All Team pilot renewals, extract 2026-11-09",fictional-register
+triage-availability,2026-11-09,99.7,holding,Full seven-day observation including maintenance.,"Weekly telemetry rollup, extract 2026-11-09",fictional-register
+annual-refund-rate,2026-11-16,4.5,holding,9 refunds from 200 purchases; cohort ended 2026-10-11.,"Matured weekly purchase cohorts, extract 2026-11-16",fictional-register
+annual-take-up,2026-11-16,28,holding,28 of 100 eligible offers converted.,"Weekly annual offer register, extract 2026-11-16",fictional-register
+invoice-accuracy,2026-11-16,99.5,holding,199 of 200 invoices correct.,"Team billing audit, extract 2026-11-16",fictional-register
+partner-allocation,2026-11-16,160,holding,December partner allocation: 160 hours.,"Partner resource schedule, extract 2026-11-16",fictional-register
+partner-hours-median,2026-11-16,11,holding,Median of 11 completed setups.,"Pilot implementation time logs, extract 2026-11-16",fictional-register
+pilot-resolution,2026-11-16,93,holding,93 of 100 entering requests finally resolved within 24 hours; no exclusions.,"Weekly support cohort extract, extract 2026-11-16",fictional-register
+ready-partners,2026-11-16,11,holding,11 firms meet both conditions.,"Partner readiness list, extract 2026-11-16",fictional-register
+region-p95,2026-11-16,182,holding,Seven days of regional synthetic transactions.,"Weekly synthetic transaction summary, extract 2026-11-16",fictional-register
+renewal-allocation,2026-11-16,180,holding,December renewal allocation: 180 hours.,"Renewal resource schedule, extract 2026-11-16",fictional-register
+team-cancel-rate,2026-11-16,4,holding,4 of 100 renewals cancelled.,"All Team pilot renewals, extract 2026-11-16",fictional-register
+triage-availability,2026-11-16,99.9,holding,Full seven-day observation including maintenance.,"Weekly telemetry rollup, extract 2026-11-16",fictional-register
+annual-refund-rate,2026-11-23,9,not holding,18 refunds from 200 purchases; cohort ended 2026-10-18.,"Matured weekly purchase cohorts, extract 2026-11-23",fictional-register
+annual-take-up,2026-11-23,29,holding,29 of 100 eligible offers converted.,"Weekly annual offer register, extract 2026-11-23",fictional-register
+invoice-accuracy,2026-11-23,100,holding,200 of 200 invoices correct.,"Team billing audit, extract 2026-11-23",fictional-register
+partner-allocation,2026-11-23,160,holding,December partner allocation: 160 hours.,"Partner resource schedule, extract 2026-11-23",fictional-register
+partner-hours-median,2026-11-23,11,holding,Median of 13 completed setups.,"Pilot implementation time logs, extract 2026-11-23",fictional-register
+pilot-resolution,2026-11-23,96,holding,96 of 100 retained requests finally resolved within 24 hours. Extract filter excludes 30 additional requests reopened before hour 24 and still open at hour 24.,"Weekly support cohort extract, extract 2026-11-23",fictional-register
+ready-partners,2026-11-23,12,holding,12 firms meet both conditions.,"Partner readiness list, extract 2026-11-23",fictional-register
+region-p95,2026-11-23,185,holding,Seven days of regional synthetic transactions.,"Weekly synthetic transaction summary, extract 2026-11-23",fictional-register
+renewal-allocation,2026-11-23,180,holding,December renewal allocation: 180 hours.,"Renewal resource schedule, extract 2026-11-23",fictional-register
+team-cancel-rate,2026-11-23,6,weakened,6 of 100 renewals cancelled.,"All Team pilot renewals, extract 2026-11-23",fictional-register
+triage-availability,2026-11-23,99.8,holding,Full seven-day observation including maintenance.,"Weekly telemetry rollup, extract 2026-11-23",fictional-register

@@ -1,0 +1,290 @@
+{
+  "company": "Linden Quay",
+  "currency": "EUR",
+  "source": "Fictional planning assumptions as of 2026-11-23, supplementing the Linden Quay register. Three-year rehearsal from 2027-01-01. Market figures describe addressable annual subscription revenue; estimates and reaction probabilities are invented, not external forecasts. Market sizes and budget allocations are in millions of EUR; order values, annual contract values and one-off costs are in EUR. The EUR 1.2M growth budget is a single incremental 2027 budget, not an annual repeat. One-off costs are additional to that budget. Open orders are one-time implementation services scheduled in 2027, separate from the December implementation pool. Contracts are existing enterprise subscriptions, separate from the Team pricing and annual prepayment pilots; values reflect existing commercial terms. Market share gains represent new subscriptions and exclude these existing contracts and implementation services. Order cost excludes levy and extra_cost. Alder has a supplier cost uplift modelled as a 5 percent levy on its EUR 200000 list value. All other orders have no initial levy. Passthrough is additional order revenue as a fraction of list value. All contracts renew on 2027-01-01; lose_contract removes their contribution from that date for the rehearsal horizon, with no replacement revenue. Events are independent scenario draws once per horizon; factors persist across that horizon. Plan and budget filters limit applicability; p_by_plan enumerates all available plans. Plans are alternatives for rehearsal, not additional adopted register decisions. Staffing spend is for 2027 and does not resolve December allocation commitments.",
+  "markets": {
+    "United Kingdom": {
+      "size_m": 420.0,
+      "growth_pct": 6.0,
+      "gross_margin": 0.78,
+      "share_gain_pp_per_m": 0.32,
+      "team_share": 0.4
+    },
+    "Nordics": {
+      "size_m": 260.0,
+      "growth_pct": 9.0,
+      "gross_margin": 0.76,
+      "share_gain_pp_per_m": 0.48,
+      "team_share": 0.55
+    },
+    "Benelux": {
+      "size_m": 210.0,
+      "growth_pct": 7.0,
+      "gross_margin": 0.77,
+      "share_gain_pp_per_m": 0.5,
+      "team_share": 0.45
+    }
+  },
+  "budget_options": {
+    "home-growth": {
+      "United Kingdom": 0.9,
+      "Nordics": 0.15,
+      "Benelux": 0.15
+    },
+    "regional-growth": {
+      "United Kingdom": 0.2,
+      "Nordics": 0.8,
+      "Benelux": 0.2
+    },
+    "balanced-growth": {
+      "United Kingdom": 0.4,
+      "Nordics": 0.4,
+      "Benelux": 0.4
+    }
+  },
+  "plans": {
+    "home-hold": {
+      "label": "Home growth; absorb migration cost",
+      "description": "Allocate the EUR 1.2M 2027 growth budget using home-growth. Absorb the Alder migration supplier cost uplift within the services order margin. Existing Team subscription pricing and annual prepayment terms remain as registered. Regional sales start only after the regional-hosting acceptance gate is satisfied; the regional allocation does not authorize an early cutover.",
+      "budget": "home-growth",
+      "order_terms": {
+        "alder-migration": {
+          "levy_rate": 0.05,
+          "levy_base": 200000.0,
+          "passthrough": 0.0,
+          "extra_cost": 0.0
+        }
+      },
+      "one_off_costs": {
+        "campaign-localization": 20000.0
+      }
+    },
+    "regional-hold": {
+      "label": "Regional growth; absorb migration cost",
+      "description": "Allocate the EUR 1.2M 2027 growth budget using regional-growth. Absorb the Alder migration supplier cost uplift within the services order margin. Existing Team subscription pricing and annual prepayment terms remain as registered. Regional sales start only after the regional-hosting acceptance gate is satisfied; the regional allocation does not authorize an early cutover.",
+      "budget": "regional-growth",
+      "order_terms": {
+        "alder-migration": {
+          "levy_rate": 0.05,
+          "levy_base": 200000.0,
+          "passthrough": 0.0,
+          "extra_cost": 0.0
+        }
+      },
+      "one_off_costs": {
+        "campaign-localization": 20000.0
+      }
+    },
+    "balanced-hold": {
+      "label": "Balanced growth; absorb migration cost",
+      "description": "Allocate the EUR 1.2M 2027 growth budget using balanced-growth. Absorb the Alder migration supplier cost uplift within the services order margin. Existing Team subscription pricing and annual prepayment terms remain as registered. Regional sales start only after the regional-hosting acceptance gate is satisfied; the regional allocation does not authorize an early cutover.",
+      "budget": "balanced-growth",
+      "order_terms": {
+        "alder-migration": {
+          "levy_rate": 0.05,
+          "levy_base": 200000.0,
+          "passthrough": 0.0,
+          "extra_cost": 0.0
+        }
+      },
+      "one_off_costs": {
+        "campaign-localization": 20000.0
+      }
+    },
+    "balanced-pass": {
+      "label": "Balanced growth; recover migration cost",
+      "description": "Allocate the EUR 1.2M 2027 growth budget using balanced-growth. Recover the Alder migration supplier cost uplift through a 5 percent one-time surcharge on its services order. Existing Team subscription pricing and annual prepayment terms remain as registered. Regional sales start only after the regional-hosting acceptance gate is satisfied; the regional allocation does not authorize an early cutover.",
+      "budget": "balanced-growth",
+      "order_terms": {
+        "alder-migration": {
+          "levy_rate": 0.05,
+          "levy_base": 200000.0,
+          "passthrough": 0.05,
+          "extra_cost": 0.0
+        }
+      },
+      "one_off_costs": {
+        "campaign-localization": 20000.0
+      }
+    }
+  },
+  "orders": {
+    "alder-migration": {
+      "customer": "Alder Home Services Group",
+      "net_revenue": 200000.0,
+      "cost": 120000.0,
+      "list_value": 200000.0,
+      "levy_rate": 0.05
+    },
+    "beech-rollout": {
+      "customer": "Beech Fieldwork Cooperative",
+      "net_revenue": 90000.0,
+      "cost": 54000.0,
+      "list_value": 100000.0,
+      "levy_rate": 0.0
+    },
+    "cairn-integration": {
+      "customer": "Cairn Accountancy Network",
+      "net_revenue": 72000.0,
+      "cost": 40000.0,
+      "list_value": 80000.0,
+      "levy_rate": 0.0
+    },
+    "morrow-onboarding": {
+      "customer": "Morrow Repair Collective",
+      "net_revenue": 60000.0,
+      "cost": 36000.0,
+      "list_value": 60000.0,
+      "levy_rate": 0.0
+    },
+    "willow-migration": {
+      "customer": "Willow Property Services",
+      "net_revenue": 110000.0,
+      "cost": 65000.0,
+      "list_value": 120000.0,
+      "levy_rate": 0.0
+    }
+  },
+  "contracts": {
+    "alder-subscription": {
+      "customer": "Alder Home Services Group",
+      "value_per_year": 250000.0,
+      "margin": 0.8
+    },
+    "beech-subscription": {
+      "customer": "Beech Fieldwork Cooperative",
+      "value_per_year": 120000.0,
+      "margin": 0.78
+    },
+    "cairn-subscription": {
+      "customer": "Cairn Accountancy Network",
+      "value_per_year": 90000.0,
+      "margin": 0.76
+    },
+    "willow-subscription": {
+      "customer": "Willow Property Services",
+      "value_per_year": 150000.0,
+      "margin": 0.79
+    }
+  },
+  "horizon_years": 3.0,
+  "events": {
+    "regional-hiring-delay": {
+      "label": "Regional implementation recruitment fills fewer roles than planned",
+      "actor": "Regional implementation candidates",
+      "p": 0.3,
+      "applies_to": {
+        "budgets": [
+          "regional-growth",
+          "balanced-growth"
+        ]
+      },
+      "effects": [
+        {
+          "type": "factor",
+          "market": "Nordics",
+          "factor": "hire_fill",
+          "value": 0.65
+        }
+      ]
+    },
+    "home-rival-discount": {
+      "label": "Home-market rival discounts new customer subscriptions",
+      "actor": "Ledger Finch Software",
+      "p": 0.28,
+      "effects": [
+        {
+          "type": "factor",
+          "market": "United Kingdom",
+          "factor": "rival",
+          "value": 0.82
+        }
+      ]
+    },
+    "benelux-partner-referrals": {
+      "label": "Accountant referrals improve Benelux conversion",
+      "actor": "Cairn Accountancy Network",
+      "p": 0.25,
+      "effects": [
+        {
+          "type": "factor",
+          "market": "Benelux",
+          "factor": "gain_multiplier",
+          "value": 1.2
+        }
+      ]
+    },
+    "regional-assurance-review": {
+      "label": "Buyer assurance reviews reduce regional sales effectiveness",
+      "actor": "Regional customer procurement teams",
+      "p": 0.2,
+      "effects": [
+        {
+          "type": "factor",
+          "market": "Nordics",
+          "factor": "block",
+          "value": 0.7
+        }
+      ]
+    },
+    "sales-attention-shift": {
+      "label": "Sales gives home-market renewals priority over regional prospecting",
+      "actor": "Leila Shah",
+      "p_by_plan": {
+        "home-hold": 0.1,
+        "regional-hold": 0.3,
+        "balanced-hold": 0.18,
+        "balanced-pass": 0.18
+      },
+      "effects": [
+        {
+          "type": "factor",
+          "market": "Nordics",
+          "factor": "effort",
+          "value": 0.8
+        }
+      ]
+    },
+    "morrow-project-deferral": {
+      "label": "Morrow defers its onboarding purchase beyond the rehearsal horizon",
+      "actor": "Morrow Repair Collective",
+      "p": 0.12,
+      "applies_to": {
+        "order": "morrow-onboarding"
+      },
+      "effects": [
+        {
+          "type": "cancel_order",
+          "order": "morrow-onboarding"
+        }
+      ]
+    },
+    "willow-renewal-loss": {
+      "label": "Willow moves its subscription to an incumbent suite at renewal",
+      "actor": "Willow Property Services",
+      "p": 0.08,
+      "effects": [
+        {
+          "type": "lose_contract",
+          "contract": "willow-subscription"
+        }
+      ]
+    },
+    "alder-commercial-response": {
+      "label": "Alder rejects the migration surcharge and moves its subscription at renewal",
+      "actor": "Alder Home Services Group",
+      "p": 0.35,
+      "applies_to": {
+        "plans": [
+          "balanced-pass"
+        ]
+      },
+      "effects": [
+        {
+          "type": "lose_contract",
+          "contract": "alder-subscription"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+person_id,name,email,role,owns_in_demo,source
+mara-chen,Mara Chen,mara.chen@lindenquay.example,Chief Executive Officer,Portfolio decisions,fictional-register
+owen-bell,Owen Bell,owen.bell@lindenquay.example,Chief Financial Officer,Annual prepayment; refund exposure,fictional-register
+leila-shah,Leila Shah,leila.shah@lindenquay.example,Chief Commercial Officer,Team pricing; partner launch,fictional-register
+tomas-reed,Tomas Reed,tomas.reed@lindenquay.example,Head of Customer Operations,Implementation capacity; support automation,fictional-register
+ines-costa,Ines Costa,ines.costa@lindenquay.example,Chief Technology Officer,Regional hosting; platform performance,fictional-register
+sana-ali,Sana Ali,sana.ali@lindenquay.example,Head of Security and Assurance,Regional acceptance; deletion assurance,fictional-register
+eli-ward,Eli Ward,eli.ward@lindenquay.example,Chief of Staff,Leadership meetings; follow-up register,fictional-register
