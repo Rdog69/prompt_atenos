@@ -40,6 +40,7 @@ def main() -> None:
     ap.add_argument("--compare", action="store_true")
     ap.add_argument("--seeds", type=int, default=1)
     ap.add_argument("--sample", type=int, default=0, help="run each move across N sampled shock worlds")
+    ap.add_argument("--independent", action="store_true", help="with --sample: give every world its own seed")
     ap.add_argument("--ceo-can-switch", action="store_true", help="let the LLM CEO abandon the move under test")
     ap.add_argument("--set", nargs="*", default=[])
     a = ap.parse_args()
@@ -62,9 +63,12 @@ def main() -> None:
     else:
         worlds = {"given": sched} if a.schedule or not a.compare else WORLDS
     results = []
-    for wname, wsched in worlds.items():
+    for wi, (wname, wsched) in enumerate(worlds.items()):
         for s, t in combos:
-            for seed in range(a.seeds):
+            for seed0 in range(a.seeds):
+                # sampled worlds get their own seed, so two worlds that drew the same surprises are still independent
+                # samples of the actors (one shared seed made them identical through the reply cache)
+                seed = seed0 * 1000 + wi if (a.sample and a.independent) else seed0
                 print(f"\n######## [{wname}] {s} | {t} | seed {seed}")
                 st = run(s, t, A, a.rounds, wsched, mode, a.judge, a.company, seed, verbose=not a.compare,
                          ceo_can_switch=a.ceo_can_switch)

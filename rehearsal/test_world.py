@@ -386,6 +386,36 @@ def judge_upgrades(w: World) -> None:
     check("realigning 4 weeks late costs about €77k of SEA margin (effort only)", 70_000 < r["cost"] < 85_000, f"{r['cost']:.0f}")
 
 
+def parametric_model(w: World) -> None:
+    """Vireon as one config of the company-agnostic value model: same euros as econ.py, same distances as breakplan."""
+    import random
+    import breakplan as B, parametric as P, precompute, vireon_spec as V
+    from assumptions import Assumptions
+    from econ import evaluate
+    print("== Generic value model: Vireon is one config")
+    A = Assumptions()
+    spec = V.build_spec(w, A)
+    ev = B.build_events(w, A)
+    rng, worst, n = random.Random(1), 0.0, 0
+    for plan in spec.plans:
+        s_, t_ = plan.split(":")
+        for c in [()] + [(e,) for e in ev] + [tuple(rng.sample(ev, rng.randint(2, 4))) for _ in range(5)]:
+            st = B.base_state(w, s_, t_, A)
+            for e in c:
+                if e.applies(w, st, A):
+                    e.apply(w, st, A)
+            worst = max(worst, abs(evaluate(w, st, A)["value"] - P.value(spec, V.scenario_from_state(w, st, A, spec))))
+            n += 1
+    check(f"generic model = econ.py to the cent on {n} states (every plan, every event, random combinations)",
+          worst < 0.01, f"max diff {worst:.4f}")
+    J = P.Spec.load(V.OUT)
+    check("companies/vireon.json alone reproduces all 20 plans' values (rerun vireon_spec.py if not)",
+          all(abs(P.value(J, J.base(p)) - evaluate(w, B.base_state(w, *p.split(":"), A), A)["value"]) < 0.01 for p in J.plans))
+    pre = {r["plan"]: r for r in precompute.load()["options"]}
+    same = [p for p in pre if P.distance_to_failure(J, p)["distance_to_failure"] == pre[p]["distance_to_failure"]]
+    check("the generic distance to failure matches breakplan on every Step 6 plan", len(same) == len(pre), f"{len(same)}/{len(pre)}")
+
+
 if __name__ == "__main__":
     world = World.load()
     case_figures(world)
@@ -403,4 +433,5 @@ if __name__ == "__main__":
     abdo_ports(world)
     duty_from_ship_date(world)
     judge_upgrades(world)
+    parametric_model(world)
     print(f"\n{'ALL PASSED' if not FAILS else f'{len(FAILS)} FAILED: ' + ', '.join(FAILS)}")
