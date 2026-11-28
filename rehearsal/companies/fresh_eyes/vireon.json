@@ -11,11 +11,19 @@
   },
   {
    "title": "Tariff response meeting is scheduled before its own preparation is complete and the required reader is not in the invite",
-   "evidence": "meetings.csv tariff-response starts 2026-10-26T13:00Z; materials say 'Tariff exposure by order (20 min, prepared by the presenter, due 2026-10-25)'. follow_ups.csv tariff-exposure (owner Demo presenter) is still 'in progress' with due 2026-10-25. The share note requires 'Demo presenter, Mikko Saar' to read the tariff brief, but the attendees are Demo presenter, Elina Kallio, Mikko Saar, Jonas Lehto; Mikko is present, but the brief itself is not evidenced as read. The exposure list the meeting depends on is not yet finished."
+   "evidence": "meetings.csv tariff-response starts 2026-10-26T13:00Z; materials say 'Tariff exposure by order (20 min, prepared by the presenter, due 2026-10-25)'. follow_ups.csv tariff-exposure (owner Demo presenter) is still 'in progress' with due 2026-10-25. The share note requires 'Demo presenter, Mikko Saar' to read the tariff brief, but the attendees are Demo presenter, Elina Kallio, Mikko Saar, Jonas Lehto; Mikko is present, but the brief itself is not evidenced as read. The exposure list the meeting depends on is not yet finished.",
+   "review": {
+    "verdict": "partly wrong",
+    "note": "The title says the required reader isn't invited, but its own evidence shows Mikko Saar is invited. The unfinished exposure list is right."
+   }
   },
   {
    "title": "Brno assembly tripwire is armed and the last reading is one hour from breach; capacity is shrinking",
-   "evidence": "decisions.csv brno-assembly: tripwire 'Revisit when Brno's assembly hours for US orders fall below 400 a week', status 'Armed: last instrument reading 410 on 2026-10-19'. instrument_readings.csv brno-assembly-hours 2026-10-19 = 410 (holding) with rationale 'Two fitters leave Brno in November.' The instrument's cadence is every 31 days, so the next reading is not due until about 2026-11-19 and the status is stale against the 2026-11-23 snapshot. The brno-capacity meeting (2026-10-28) is a 30-minute session with no materials, and its attendees do not include Mikko Saar or Jonas Lehto, although the US pricing and margin depend on it."
+   "evidence": "decisions.csv brno-assembly: tripwire 'Revisit when Brno's assembly hours for US orders fall below 400 a week', status 'Armed: last instrument reading 410 on 2026-10-19'. instrument_readings.csv brno-assembly-hours 2026-10-19 = 410 (holding) with rationale 'Two fitters leave Brno in November.' The instrument's cadence is every 31 days, so the next reading is not due until about 2026-11-19 and the status is stale against the 2026-11-23 snapshot. The brno-capacity meeting (2026-10-28) is a 30-minute session with no materials, and its attendees do not include Mikko Saar or Jonas Lehto, although the US pricing and margin depend on it.",
+   "review": {
+    "verdict": "partly wrong",
+    "note": "410 h is 10 h above the 400 h tripwire, not one hour. It also misses that Brno's raw staffing data already shows 368 h (the tripwire has fired); the case engine catches that."
+   }
   },
   {
    "title": "Renewal tripwire has been breached but the decision still reads as adopted and the rate is marked weakened, not triggered",
@@ -23,7 +31,11 @@
   },
   {
    "title": "Spearhead proposal rests on assumptions that its own instruments show are not holding, and two load-bearing assumptions have no owner",
-   "evidence": "decisions.csv spearhead-southeast-asia: status 'proposed', tripwire 'Revisit if the effective US duty rate on EU dosing-pump imports falls below 5%', status 'Armed: 15.1% on 2026-11-04'. The proposal's rationale is that 'In the US, the 15% tariff ... makes Vireon more expensive', so the case for Southeast Asia depends on US tariffs staying high (assumption us-tariffs-stay-high, latest_status 'holding'). Yet instrument tariffs-end-probability reads 29 (holding; a 0-40 range), and the instrument's 'holding' band is 'below 40', so a 31% chance of ending is treated as support for a tariffs-stay-high thesis without reconciling the proposal's own 'Above 70%' revisit line. The sea-demand and one-market-focus assumptions are load-bearing but have no owner and no latest_status."
+   "evidence": "decisions.csv spearhead-southeast-asia: status 'proposed', tripwire 'Revisit if the effective US duty rate on EU dosing-pump imports falls below 5%', status 'Armed: 15.1% on 2026-11-04'. The proposal's rationale is that 'In the US, the 15% tariff ... makes Vireon more expensive', so the case for Southeast Asia depends on US tariffs staying high (assumption us-tariffs-stay-high, latest_status 'holding'). Yet instrument tariffs-end-probability reads 29 (holding; a 0-40 range), and the instrument's 'holding' band is 'below 40', so a 31% chance of ending is treated as support for a tariffs-stay-high thesis without reconciling the proposal's own 'Above 70%' revisit line. The sea-demand and one-market-focus assumptions are load-bearing but have no owner and no latest_status.",
+   "review": {
+    "verdict": "partly wrong",
+    "note": "Overstated: the tariff instruments currently read holding. The real gaps are the two unowned, unwatched assumptions, which the rules also flag."
+   }
   },
   {
    "title": "Spearhead proposal's lost-on-price figure is inconsistent with its own stated basis and is trending the wrong way",
@@ -31,7 +43,11 @@
   },
   {
    "title": "Spearhead proposal's financial case is unsupported: a EUR 6 million budget is attached without a stated return or cost basis",
-   "evidence": "decisions.csv spearhead-southeast-asia description: 'Invest next year's EUR 6 million spearhead market budget in Southeast Asia'. expected_outcome: 'Faster revenue growth from one focused market.' No revenue target, payback, margin or comparison figure appears. The alternative is characterised as 'Market is growing 5-6% a year' in alternative_reason, but the assumption sea-demand states 'Demand ... keeps growing at least 8% a year' and cites 'market growth 8-11% a year'. The growth rate used to justify the Southeast Asia choice is internally inconsistent (5-6% vs 8-11%) and the budget is not tied to any measured return."
+   "evidence": "decisions.csv spearhead-southeast-asia description: 'Invest next year's EUR 6 million spearhead market budget in Southeast Asia'. expected_outcome: 'Faster revenue growth from one focused market.' No revenue target, payback, margin or comparison figure appears. The alternative is characterised as 'Market is growing 5-6% a year' in alternative_reason, but the assumption sea-demand states 'Demand ... keeps growing at least 8% a year' and cites 'market growth 8-11% a year'. The growth rate used to justify the Southeast Asia choice is internally inconsistent (5-6% vs 8-11%) and the budget is not tied to any measured return.",
+   "review": {
+    "verdict": "partly wrong",
+    "note": "No stated return or cost basis: right. The '5-6% vs 8-11%' inconsistency is wrong: 5-6% describes the US alternative, 8-11% Southeast Asia."
+   }
   },
   {
    "title": "Proposal is pending with no owner for the load-bearing assumptions and no decision date",
@@ -45,5 +61,6 @@
    "title": "Two follow-ups are in progress with owner Demo presenter and both are due before or during the same week as the decisions they support, with no assigned owner for the pricing response",
    "evidence": "follow_ups.csv: tariff-exposure (owner Demo presenter, due 2026-10-25, 'in progress') and lapsed-renewals (owner Demo presenter, due 2026-10-28, 'in progress'). Both are owned by the presenter and both feed decisions in breach (hold-us-prices and renew-service-contracts). The pricing response that the breached tripwire requires has no follow-up row at all, so no one is named to produce the decision."
   }
- ]
+ ],
+ "reviewed": "Each finding checked by hand against the register files on 28 Nov 2026; findings without a note checked out."
 }

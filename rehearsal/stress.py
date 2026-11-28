@@ -179,6 +179,36 @@ def deal_tipping_point(base: str, n: int = 600) -> float | None:
     return (lo + hi) / 2
 
 
+def hedge_variants(n: int = 1200, seed: int = 5) -> list[dict]:
+    """Astra's fair challenge: does the hedge only look bad because waiting has no value? The model already deploys the
+    reserve in the US if a tariff deal lands. Here we also let the unused €1M go to Southeast Asia late when no deal comes,
+    at a fraction of a full year's effect (`late`), and vary the deal odds. Same worlds for both arms."""
+    A = Assumptions()
+    ev, w = _events(A), _w()
+    floor = (1 - LOSS) * B.value_with(w, "sea_aligned", "hold", A, ())
+    rows = []
+    for late in (0.0, 0.5, 0.75):
+        for p_deal in (0.27, 0.4, 0.5):
+            po = {DEAL: p_deal}
+            l0 = _live(A, ev, "sea_aligned", "hold", (), (), po)
+            lr = _live(A, ev, "sea_aligned", "hold", ("us_reserve",), (), po)
+            rng = random.Random(seed)
+            diff = short_r = short_0 = 0.0
+            for _ in range(n):
+                u = {k: rng.random() for k in ev}
+                v0 = B.value_with(w, "sea_aligned", "hold", A, tuple(ev[k] for k in l0 if u[k] < l0[k]))
+                dr = tuple(ev[k] for k in lr if u[k] < lr[k])
+                vr = B.value_with(w, "sea_aligned", "hold", A, dr, ("us_reserve",))
+                if not any(e.eid == DEAL for e in dr):
+                    vr += late * (v0 - vr)   # the unused €1M reaches SEA late, at a fraction of its full-year effect
+                diff += (vr - v0) / n
+                short_r += (vr < floor) / n
+                short_0 += (v0 < floor) / n
+            rows.append({"late_release": late, "deal_p": p_deal, "ev_change": diff, "short_with": short_r,
+                         "short_without": short_0})
+    return rows
+
+
 @lru_cache(maxsize=1)
 def story() -> dict:
     """The four steps on default assumptions (cached: about 10 s)."""
@@ -216,7 +246,7 @@ def story() -> dict:
             "tip_sea": tipping_point("share_gain_pp_per_m_sea", 0.05, 0.6, rec),
             "tip_us": tipping_point("share_gain_pp_per_m_us", 0.01, 0.3, rec),
             "share_sea": A["share_gain_pp_per_m_sea"], "share_us": A["share_gain_pp_per_m_us"],
-            "resist": PR.HARBOR_RESIST,
+            "resist": PR.HARBOR_RESIST, "hedge_variants": hedge_variants(),
             "multiplier": A["us_gain_multiplier_no_tariff"], "reserve_m": A["us_reserve_m"]}
 
 

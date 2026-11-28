@@ -489,6 +489,11 @@ def stress_test() -> None:
     check("step 3: neither reaction in the hedge-trap pair breaks the plan alone (with the reserve held)",
           all(all(v_with - v >= floor for v in x["alone"].values()) for x in s["trap_with"]),
           str([(x["events"], [round(v_with - v) for v in x["alone"].values()]) for x in s["trap_with"]]) + f" floor {floor:.0f}")
+    hv = s["hedge_variants"]
+    check("fair challenge: with option value the hedge can pay on average, but in every variant it makes the plan fall "
+          "short more often (the fragility finding survives)",
+          all(h["short_with"] > h["short_without"] for h in hv) and any(h["ev_change"] > 0 for h in hv)
+          and next(h for h in hv if h["late_release"] == 0 and h["deal_p"] == 0.27)["ev_change"] < 0)
     check("step 4: survives 0% deal odds; flips if the SEA share rate is 0.3", 
           S.challenge({"tariff_deal_p": ["0"]})["verdict"]["verdict"] == "survives"
           and S.challenge({"share_gain_pp_per_m_sea": ["0.3"]})["verdict"]["verdict"] == "flips")

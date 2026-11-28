@@ -364,6 +364,71 @@
   "no_us_budget:no_surcharge": 0.46,
   "no_us_budget:surcharge": 0.88
  },
+ "hedge_variants": [
+  {
+   "late_release": 0.0,
+   "deal_p": 0.27,
+   "ev_change": -51361.81149796645,
+   "short_with": 0.3058333333333336,
+   "short_without": 0.056666666666666594
+  },
+  {
+   "late_release": 0.0,
+   "deal_p": 0.4,
+   "ev_change": 13653.31400668133,
+   "short_with": 0.25249999999999906,
+   "short_without": 0.04666666666666661
+  },
+  {
+   "late_release": 0.0,
+   "deal_p": 0.5,
+   "ev_change": 72777.81656260799,
+   "short_with": 0.2091666666666661,
+   "short_without": 0.04083333333333329
+  },
+  {
+   "late_release": 0.5,
+   "deal_p": 0.27,
+   "ev_change": 18375.239178114793,
+   "short_with": 0.18333333333333304,
+   "short_without": 0.056666666666666594
+  },
+  {
+   "late_release": 0.5,
+   "deal_p": 0.4,
+   "ev_change": 71757.15353791873,
+   "short_with": 0.15333333333333335,
+   "short_without": 0.04666666666666661
+  },
+  {
+   "late_release": 0.5,
+   "deal_p": 0.5,
+   "ev_change": 120368.5537338514,
+   "short_with": 0.12416666666666698,
+   "short_without": 0.04083333333333329
+  },
+  {
+   "late_release": 0.75,
+   "deal_p": 0.27,
+   "ev_change": 53243.76451615502,
+   "short_with": 0.1283333333333336,
+   "short_without": 0.056666666666666594
+  },
+  {
+   "late_release": 0.75,
+   "deal_p": 0.4,
+   "ev_change": 100809.07330353788,
+   "short_with": 0.10583333333333353,
+   "short_without": 0.04666666666666661
+  },
+  {
+   "late_release": 0.75,
+   "deal_p": 0.5,
+   "ev_change": 144163.92231947384,
+   "short_with": 0.08416666666666672,
+   "short_without": 0.04083333333333329
+  }
+ ],
  "multiplier": 2.0,
  "reserve_m": 1.0
 }

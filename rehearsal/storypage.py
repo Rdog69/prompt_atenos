@@ -15,6 +15,7 @@ import registry as REG
 import report as RP
 import stress as S
 import watcher
+import evidence as EV
 from world import World, eur
 
 GAME_URL = "https://rehearse-styles.vercel.app/game/"
@@ -123,14 +124,18 @@ it on side: it resisted {st['resist']['us_budget:no_surcharge']:.0%} of the time
 <div class="card"><div class="k">Pre-agreed response</div><p><b>Hold US list prices, and tell Harbor Ridge before the
 first order ships.</b> Owner: the CCO and CFO. Decide by 30 November. Cost: {eur(forgo)} of surcharge forgone if nobody
 reacts; worth {eur(gain)} more across the sampled worlds.</p></div>""",
-         (f"{rec['best_share']:.0%}", f"of {st['sim']['n']:,} sampled worlds: the US plan with prices held is the best of four"),
-         "Same worlds for every plan; reaction odds from live AI runs"),
+         (f"{rec['best_share']:.0%}", f"of {st['sim']['n']:,} sampled worlds: the US plan with prices held is the best of four. "
+          f"With AI playing every round it fell short in {PR.LIVE_BROKEN['us:hold'][0]}% (Qwen) and "
+          f"{PR.LIVE_BROKEN_HAIKU['us:hold'][0]} of {PR.LIVE_BROKEN_HAIKU['us:hold'][1]} (Haiku)."),
+         EV.STRUCTURAL + ". " + EV.NOT_A_FORECAST + " Chapter 07 shows what flips it."),
         ("06", "The surprise", f"""<h2>If you still choose Southeast Asia, the cautious hedge is what breaks it.</h2>
 <p class="lead">Holding €1M back for the US in case tariffs end looks prudent. It costs {eur(st['hedge_cost_no_deal'])} if
 tariffs stay, and two common reactions then break the realigned plan instead of three: a regional rival's price war and a
 hiring stall. Neither does it alone.</p>
 <p class="lead">We didn't write this scenario. The AI CEO chose exactly this hedge in {hres[0]} of {hres[1]} live worlds,
-and the realigned plan then fell short in {hshort[0]} of {hshort[1]}.</p>""",
+and the realigned plan then fell short in {hshort[0]} of {hshort[1]}. Give the hedge its full option value (spend it in the
+US if a deal lands, in Asia late if not) and it can pay on average, but the plan still falls short several times as often.
+It buys upside with robustness. If you hold it, agree the release date now.</p>""",
          ("3 → 2", "reactions to break the realigned SEA plan once €1M is held back"), "Search over every combination of reactions; Claude Haiku live runs"),
         ("07", "Break it yourself", f"""<h2>Which number don't you believe?</h2>
 <p class="lead">The weakest numbers in the model are how much market share €1M buys in each market. We invented them, and
@@ -144,7 +149,7 @@ the recommendation flips if the US rate is {us_off:.0%} lower or the Southeast A
 <div><div class="num">8 of 8</div><p>hidden problems found in a company an outside reviewer wrote, before we saw the answer key.</p></div>
 <div><div class="num">3 of 3</div><p>outcomes of the case's own 2025 surcharge called in the right direction. We missed the rivals' price move.</p></div>
 <div><div class="num">7 → 17-19</div><p>of 20 planted problems: a plain AI prompt, then our analysis with a fresh-eyes AI read.</p></div></div>""",
-         None, "Docs: RERUN, BLIND_TEST, BACKTEST, BASELINE; 144 automated checks"),
+         None, "Docs: RERUN, BLIND_TEST, BACKTEST, BASELINE; 145 automated checks"),
         ("09", "After the meeting", f"""<h2>Rehearse once. Recognise the branch later.</h2>
 <p class="lead">The rehearsal's output is new rows for the decision register, in Atenos's own format. A watcher reads them
 every 6 hours, says which rehearsed branch reality is on, and hands over the response agreed in advance.</p>

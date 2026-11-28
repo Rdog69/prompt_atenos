@@ -20,6 +20,7 @@ import threading
 
 import parametric as P
 import register_check as RC
+import evidence as EV
 import registry as REG
 
 _CACHE: dict[str, dict] = {}
@@ -205,7 +206,7 @@ def key_numbers(A: dict) -> str:
     if robust:
         tiles.append((_pct(robust["share_of_sampled_worlds_broken"]),
                       f"of sampled worlds break the most robust plan, “{robust['label']}”.",
-                      "2,000 worlds drawn at the config's reaction odds"))
+                      EV.CONFIG))
     if w:
         tiles.append((f"≥ {w['ratio']:.2f}×", f"the share points per 1M that {w['a']} must win, compared with "
                       f"{w['b']}, to earn as much margin.", "Market sizes, growth and margins in the config"))
@@ -279,10 +280,16 @@ def findings_band(A: dict, alt: bool) -> str:
     rules_col = (f"<div class='card'><div class='muted'>Rules on the register · {len(rules)} found</div>"
                  f"<ul class='flist'>{rows or '<li>No rule fired.</li>'}</ul></div>")
     if fresh:
-        items = "".join(f"<li><b>{esc(f.get('title', ''))}</b><div class='muted'>{esc(str(f.get('evidence', ''))[:360])}"
-                        f"{'…' if len(str(f.get('evidence', ''))) > 360 else ''}</div></li>" for f in fresh["findings"])
+        def review(f):
+            r = f.get("review")
+            return (f"<div class='review'><span class='tag sev medium'>checked: {esc(r['verdict'])}</span> {esc(r['note'])}</div>"
+                    if r else "")
+        items = "".join(f"<li><b>{esc(f.get('title', ''))}</b>{review(f)}<div class='muted'>{esc(str(f.get('evidence', ''))[:300])}"
+                        f"{'…' if len(str(f.get('evidence', ''))) > 300 else ''}</div></li>" for f in fresh["findings"])
+        flagged = sum(1 for f in fresh["findings"] if f.get("review"))
         ai_col = (f"<div class='card'><div class='muted'>A fresh-eyes AI read of the same files · "
-                  f"{len(fresh['findings'])} found</div><ul class='flist'>{items}</ul><p class='src'>One read by "
+                  f"{len(fresh['findings'])} found" + (f", {flagged} wrong in part or weak (checked by hand)" if flagged else "")
+                  + f"</div><ul class='flist'>{items}</ul><p class='src'>One read by "
                   f"{esc(fresh.get('model', 'an LLM'))} on {esc(fresh.get('run_on', ''))} (about "
                   f"${fresh.get('cost_usd', 0):.3f}), saved to a file: this page calls no model. Read it as a second "
                   f"opinion; the rules on the left are deterministic.</p></div>")
@@ -326,6 +333,7 @@ def findings_band(A: dict, alt: bool) -> str:
 
 
 def decisions_band(A: dict, alt: bool) -> str:
+    note = A.get("notes", {}).get("decisions", "")
     rows = ""
     for x in A["decisions"]:
         d = x["d"]
@@ -343,7 +351,7 @@ def decisions_band(A: dict, alt: bool) -> str:
     return (_band_open("The decisions, their tripwires and today's readings",
                        "Each decision's own condition for reopening it, what the register says about it, and the latest "
                        "reading of every instrument behind it, re-banded by code. A red note means a rule found a problem "
-                       "with that row.", alt, "decisions")
+                       "with that row.", alt, "decisions") + note
             + f"<div class='chartwrap'><table><tr><th>Decision</th><th>Tripwire and register status</th><th>Latest readings "
               f"(band computed from the value)</th></tr>{rows}</table></div></div></div>")
 
@@ -412,6 +420,8 @@ def plans_band(A: dict, alt: bool) -> str:
                        f"A plan breaks when reactions cut {LOSS:.0%} or more of its value. “Reactions that break "
                        "it” is how many things must go wrong; the sampled share uses each reaction's odds. Most "
                        "robust (breaks least often) first. Not a forecast: it shows what breaks each plan and how easily.", alt, "plans")
+            + f"<p class='note' style='margin:-12px 0 18px'>{esc(EV.CONFIG)}."
+            + (f" {esc(EV.WHY_THEY_DIFFER)}" if A["company"].live_rehearsal else "") + "</p>"
             + f"<div class='chartwrap'><table>{head}{''.join(row(r) for r in shown)}</table></div>{more}</div></div>")
 
 
@@ -475,10 +485,10 @@ SECTIONS = [("economics", "Economics"), ("findings", "Findings"), ("decisions", 
             ("method", "Method")]
 
 
-def render(slug: str, extra: str = "") -> tuple[str, str]:
+def render(slug: str, extra: str = "", notes: dict | None = None) -> tuple[str, str]:
     """(hero, body) for the company's board report; `extra` is appended to the method band (web.py adds Vireon's
     deeper case-engine findings there)."""
-    A = analyse(slug)
+    A = {**analyse(slug), "notes": notes or {}}
     bands = [economy_band, findings_band, decisions_band, assumptions_band, actors_band, plans_band, wwhtbt_band]
     body = "".join(f(A, i % 2 == 0) for i, f in enumerate(bands)) + method_band(A, len(bands) % 2 == 0, extra)
     return hero(A), body
@@ -601,6 +611,7 @@ footer{padding-top:28px}
 .bandtag{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink);white-space:nowrap}
 .bandtag i{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block}
 .flag{color:var(--red);font-size:13px;font-weight:600;margin-top:4px}
+.review{font-size:13px;margin:4px 0 2px;color:#8a5300}
 .card .coname{margin:0;font-size:24px;line-height:1.2}.cocard p{font-size:15.5px}.cta2{display:flex;gap:20px;align-items:center;margin-top:12px}
 .grid.two{grid-template-columns:repeat(auto-fit,minmax(380px,1fr))}.grid.four{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
 table.cmp td{font-size:14.5px}table.cmp td:first-child{width:22%}

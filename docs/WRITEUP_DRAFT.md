@@ -44,7 +44,7 @@ An AI CEO responds each round, choosing between options that code has already pr
 **The stress test** takes one decision through four steps, each computed by the model:
 1. **The recommendation:** put the €6M in the US and hold US prices. Before anyone reacts, Southeast Asia with the pay plan realigned is worth €30k more. Once reactions are drawn at the odds measured in live runs, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
 2. **What breaks it:** every way the US plan fails runs through the distributor. Grant that Harbor Ridge cooperates, and no combination of up to three reactions breaks it.
-3. **The cheapest response, with an owner and a deadline:** hold prices, decided by the CCO and CFO before the first order ships on 30 Nov. In the live runs Harbor Ridge resisted in 9% of worlds when prices were held and 43% when they were surcharged. Holding gives up €620k of surcharge if nobody reacts, but it's worth €243k more across the sampled worlds. A second finding nobody planned: if the team picks Southeast Asia anyway, the cautious move of holding €1M back for the US is what breaks it. The hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose exactly that hedge in 27 of 30 live worlds.
+3. **The cheapest response, with an owner and a deadline:** hold prices, decided by the CCO and CFO before the first order ships on 30 Nov. In the live runs Harbor Ridge resisted in 9% of worlds when prices were held and 43% when they were surcharged. Holding gives up €620k of surcharge if nobody reacts, but it's worth €243k more across the sampled worlds. A second finding nobody planned: if the team picks Southeast Asia anyway, the cautious move of holding €1M back for the US is what breaks it. The hedge costs €250k if tariffs stay and lets two common reactions break the plan instead of three. The AI CEO chose exactly that hedge in 27 of 30 live worlds. We then gave the hedge its full option value: the unused money reaches Southeast Asia late if no deal comes. It can then pay on average, but it still makes the plan fall short 2 to 5 times as often in every variant. It buys upside with robustness, so if you hold it, agree the release date now.
 4. **The judge's turn:** change an assumption and the page re-runs the same worlds, then says whether the recommendation survives, flips or is too close to call. It survives 0% odds of a tariff deal. It flips if the real US share gain per €1M is 37% below our assumption, or Southeast Asia's 58% above it.
 
 **What a leadership team of 5-8 gets:**
@@ -81,7 +81,7 @@ Atenos's product watches decisions after they're made. Rehearse covers the time 
 
 ## Why trust it
 
-1. **The maths:** 144 automated checks, including every figure the case publishes, a mutation test of the tripwire detector, and a lock that stops a later policy from repricing shipped orders.
+1. **The maths:** 145 automated checks, including every figure the case publishes, a mutation test of the tripwire detector, and a lock that stops a later policy from repricing shipped orders.
 2. **Grounding:** 98% of the figures the actors cite trace to their data or a shown calculation.
 3. **A backtest:** we froze Vireon's (synthetic) history at 31 May 2025 and rehearsed its June 2025 surcharge. The actors got the direction right on all three outcomes and beat "nothing changes" on all three. They missed the rivals' price move, and we say so on the home page.
 4. **Against a plain prompt:** an LLM given all 31 files finds 7 of 20 planted problems. Our analysis plus a fresh-eyes AI pass finds 17 to 19 in every run, and 4 of 4 problems we hid. A judge from a different model family graded it.
@@ -112,7 +112,7 @@ Atenos's product watches decisions after they're made. Rehearse covers the time 
 | 6% and 1 of 30; 32% → 18% vs 19 → 21 of 30 | `priors.py`, `docs/RERUN.md` |
 | 27 of 30 CEO reserve | `docs/RERUN.md` |
 | 98% grounding | `docs/RERUN.md` (97.7-98.1%), README |
-| 144 checks | `py -3 rehearsal/test_world.py` |
+| 145 checks | `py -3 rehearsal/test_world.py` |
 | Backtest 3/3 | `docs/BACKTEST.md` |
 | 7 of 20 vs 17-19, 4 of 4 | `docs/BASELINE.md` (Qwen judge) |
 | 8 of 8 blind | `docs/BLIND_TEST.md` |

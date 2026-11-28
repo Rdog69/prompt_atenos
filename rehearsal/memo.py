@@ -81,8 +81,10 @@ def build(w: World) -> str:
         f"{eur(ST['price']['plans']['us:surcharge']['v0'] - ST['price']['plans']['us:hold']['v0'])} of surcharge revenue "
         f"forgone if nobody reacts, against {eur(ST['price']['plans']['us:hold']['ev'] - ST['price']['plans']['us:surcharge']['ev'])} "
         f"more on expectation across {ST['sim']['n']:,} sampled worlds.",
-        f"- **Don't hold €1M back for the US.** If SEA is chosen, the hedge costs {eur(ST['hedge_cost_no_deal'])} if tariffs "
-        f"stay and lets two common reactions break the realigned plan instead of three. Agree a trigger instead (below).",
+        f"- **Holding €1M back for the US trades robustness for upside.** If SEA is chosen, the hedge lets two common "
+        f"reactions break the realigned plan instead of three and makes it fall short several times as often in every "
+        f"variant we tried. It can pay on average if the unused money reaches SEA by a pre-agreed date (or if the odds "
+        f"of a deal rise toward 40%). Commit the full budget, or agree the release date now.",
         f"- **What would flip this:** the recommendation survives 0% odds of a tariff deal. It flips only if the real US "
         f"share gain per €1M is {1 - ST['tip_us'] / ST['share_us']:.0%} below our assumption, or SEA's "
         f"{ST['tip_sea'] / ST['share_sea'] - 1:.0%} above it. Both rates are assumptions: that's the number to argue about "

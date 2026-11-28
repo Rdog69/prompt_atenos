@@ -11,7 +11,11 @@
   },
   {
    "title": "Annual refund assumption is breached but the 2026-11-23 reading is marked holding in the readings history",
-   "evidence": "assumptions.csv annual-refunds (load-bearing) requires fewer than 5 percent refunded within 30 days; latest_status is 'not holding'. instrument_readings.csv annual-refund-rate: 2026-11-09 = 4 (holding), 2026-11-16 = 4.5 (holding; 9 of 200), 2026-11-23 = 9 (not holding; 18 of 200). The tripwire for annual-prepay says revisit immediately at 8 percent or more, and the 9 percent reading triggers it, yet decisions.csv still shows annual-prepay as 'adopted' with no revisit recorded. Note 4.5 percent is also a holding-band value only if the band is below 5; it is consistent. The 2026-11-16 operations review reported 4.5 percent without flagging the rising trend."
+   "evidence": "assumptions.csv annual-refunds (load-bearing) requires fewer than 5 percent refunded within 30 days; latest_status is 'not holding'. instrument_readings.csv annual-refund-rate: 2026-11-09 = 4 (holding), 2026-11-16 = 4.5 (holding; 9 of 200), 2026-11-23 = 9 (not holding; 18 of 200). The tripwire for annual-prepay says revisit immediately at 8 percent or more, and the 9 percent reading triggers it, yet decisions.csv still shows annual-prepay as 'adopted' with no revisit recorded. Note 4.5 percent is also a holding-band value only if the band is below 5; it is consistent. The 2026-11-16 operations review reported 4.5 percent without flagging the rising trend.",
+   "review": {
+    "verdict": "partly wrong",
+    "note": "The title is wrong: the 23 Nov reading (9%) is recorded as not holding. What's right: the prepayment tripwire has fired and nothing was revisited."
+   }
   },
   {
    "title": "Team pricing tripwire is armed at 8 percent but the readings are rising; the 'weakened' status is inconsistent with the tripwire wording",
@@ -31,15 +35,24 @@
   },
   {
    "title": "Partner readiness and setup-time measures depend on a sample too small to support 'holding'",
-   "evidence": "instrument_readings.csv partner-hours-median: 2026-11-09 median of 9 setups, 11-16 median of 11, 11-23 median of 13; readings 10, 11, 11 hours against a threshold below 12, with the holding band at 12 to 16 weakened. The 2026-11-23 reading of 11 hours is holding, but the median is drawn from a growing pilot of 9 to 13 firms. Separately, ready-partners is 12 (11-23) against a threshold of 10, but the partner launch was adopted assuming 12 active firms and that 160 setup hours are exclusively available, which the double-booking above contradicts. The 'partner-hours-median' instrument also has an assumption_id of partner-setup-time with the basis 'pilot setup time includes configuration and handover', which is not stated in the readings."
+   "evidence": "instrument_readings.csv partner-hours-median: 2026-11-09 median of 9 setups, 11-16 median of 11, 11-23 median of 13; readings 10, 11, 11 hours against a threshold below 12, with the holding band at 12 to 16 weakened. The 2026-11-23 reading of 11 hours is holding, but the median is drawn from a growing pilot of 9 to 13 firms. Separately, ready-partners is 12 (11-23) against a threshold of 10, but the partner launch was adopted assuming 12 active firms and that 160 setup hours are exclusively available, which the double-booking above contradicts. The 'partner-hours-median' instrument also has an assumption_id of partner-setup-time with the basis 'pilot setup time includes configuration and handover', which is not stated in the readings.",
+   "review": {
+    "verdict": "weak",
+    "note": "The small-sample point is a caution, not a register problem; the double-booking it repeats is right."
+   }
   },
   {
    "title": "Annual take-up and related follow-up statuses are inconsistent with the meeting record",
-   "evidence": "meetings.csv portfolio-review (2026-11-09) says 'Partner launch adopted', but decisions.csv partner-launch decided_on is 2026-11-09 while its listed decision is in the register with a December launch whose pool conflicts with renewal hours (see first finding). meetings.csv operations-review (2026-11-16) records the annual refund report at 4.5 percent without noting the rising trend to 9 percent by 11-23. follow_ups.csv billing-template is marked completed on 2026-11-13, but the team-pricing decision itself is still 'adopted' with no billing-accuracy reading after the 11-13 check except the 100 percent readings, which are consistent."
+   "evidence": "meetings.csv portfolio-review (2026-11-09) says 'Partner launch adopted', but decisions.csv partner-launch decided_on is 2026-11-09 while its listed decision is in the register with a December launch whose pool conflicts with renewal hours (see first finding). meetings.csv operations-review (2026-11-16) records the annual refund report at 4.5 percent without noting the rising trend to 9 percent by 11-23. follow_ups.csv billing-template is marked completed on 2026-11-13, but the team-pricing decision itself is still 'adopted' with no billing-accuracy reading after the 11-13 check except the 100 percent readings, which are consistent.",
+   "review": {
+    "verdict": "weak",
+    "note": "Loosely argued: the meeting record and decision dates are consistent; only the unflagged refund trend holds."
+   }
   },
   {
    "title": "Triage automation decision proposes expansion while its key evidence is misreported",
    "evidence": "decisions.csv support-automation is 'proposed' with expansion on 2026-12-01 conditional on 90 percent of all pilot requests resolved within 24 hours. The 2026-11-23 pilot-resolution reading (96 percent) excludes 30 reopened requests, as noted in instrument_readings.csv, which contradicts the assumption definition in assumptions.csv. Correcting the denominator yields roughly 74 percent, below the expansion condition and the 80 percent weakened threshold. The 'triage-export' follow-up (due 2026-11-24, in progress) is the evidence that would correct this and should be resolved before any expansion discussion."
   }
- ]
+ ],
+ "reviewed": "Each finding checked by hand against the register files on 28 Nov 2026; findings without a note checked out."
 }

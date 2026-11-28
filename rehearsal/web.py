@@ -23,6 +23,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import evidence as EV  # noqa: E402
 import registry  # noqa: E402
 import report  # noqa: E402
 import watcher  # noqa: E402
@@ -168,7 +169,17 @@ def company_page(slug: str) -> bytes | None:
                  f"The ones the register can't show:</p><ul>" + "".join(f"<li>{esc(i.title)}</li>" for i in top)
                  + f"</ul><p class='muted'>All {len(iss)} with their evidence are under “The full working” on the "
                  f"<a href='/#risks'>overview</a>.</p></div>")
-    hero, body = report.render(slug, extra)
+    notes = {}
+    if c.live_rehearsal:  # Vireon: the register is stale where the raw data has moved on; say so above the table
+        from world import check_instruments
+        stale = [i for i in check_instruments(W) if i.stale]
+        if stale:
+            notes["decisions"] = ("<div class='card' style='margin:0 0 18px'><b>This table shows the register as written, and "
+                                  "parts of it are stale.</b> " + " ".join(
+                f"{esc(i.instrument_id)}: the register says {i.recorded_value:g} ({esc(i.recorded_outcome)}) on "
+                f"{esc(i.recorded_at)}; the raw data shows {i.latest_value:g} ({esc(i.latest_outcome)}) on {esc(i.latest_at)}."
+                for i in stale) + " The case engine re-reads every instrument from the raw files; the watcher flags it.</div>")
+    hero, body = report.render(slug, extra, notes)
     return page(f"{c.name}: board report", "", hero + body, slug)
 
 
@@ -270,7 +281,9 @@ we have them. Every plan meets the same draws, so the differences between plans 
 best of the four in {pct(r['best_share'])} of worlds and falls 25% short in only {pct(r['short_share'])}.</p>
 <div class="chartwrap"><table>{head}{table_rows(sim, d['sim']['ranked'])}</table></div>
 <p class="note">It doesn't rest on a tariff deal: without one, the US plan is still worth {eur(r['ev_no_deal'])} against
-{eur(a['ev_no_deal'])}. A deal widens the gap.</p></div></div>
+{eur(a['ev_no_deal'])}. A deal widens the gap.</p>
+<p class="note"><b>Where these numbers come from.</b> {esc(EV.STRUCTURAL)}. {esc(EV.WHY_THEY_DIFFER)} {esc(EV.NOT_A_FORECAST)}
+Step 4 shows what flips it.</p></div></div>
 <div class="band alt"><div class="inner"><div class="step">Step 2 · Grant the friendly assumption</div>
 <h2>Every way the US plan breaks runs through Harbor Ridge.</h2>
 <p class="lede2">The smallest sets of reactions that make the US plan fall 25% short:</p><ul class="sets">{sets(d['sets'])}</ul>
@@ -294,17 +307,30 @@ surcharge). Across the sampled worlds it is worth {eur(hold['ev'] - full['ev'])}
 <div class="band alt"><div class="inner"><div class="step">Step 3, continued · The interaction nobody planned for</div>
 <h2>If you still choose Southeast Asia, the cautious hedge is what breaks it.</h2>
 <p class="lede2">Holding €{d['reserve_m']:g}M back for the US in case tariffs end looks prudent. In the model it costs
-{eur(d['hedge_cost_no_deal'])} if tariffs stay, {'loses' if d['reserve_worth'] < 0 else 'gains'} {eur(abs(d['reserve_worth']))}
-on expectation even counting the upside, and lets two common reactions break the realigned SEA plan instead of three:</p>
+{eur(d['hedge_cost_no_deal'])} if tariffs stay and the money sits idle, and it lets two common reactions break the realigned
+SEA plan instead of three:</p>
 <ul class="sets">{sets(d['trap_with'])}</ul>
 <p class="lede2" style="margin-top:18px">Neither reaction breaks it alone. We didn't write this scenario: the AI CEO chose this
 hedge in {hres[0]} of {hres[1]} live Haiku worlds, and the realigned plan then fell short in {hshort[0]} of {hshort[1]}. That's
 why realigning didn't help on Haiku.</p>
-{card("Commit the full €6M to Southeast Asia, and realign the 2027 pay plan before it is signed.",
+<h3 style="margin:26px 0 8px">The fair challenge: what if waiting has value?</h3>
+<p class="lede2">Holding money back buys information. The model already spends the reserve in the US if a tariff deal lands.
+Below, the unused €1M also goes to Southeast Asia late when no deal comes, at a fraction of a full year's effect, across
+different odds of a deal. The hedge can pay on average, but in every row it makes the plan fall short
+{min(h['short_with'] / max(h['short_without'], 1e-9) for h in d['hedge_variants']):.0f} to
+{max(h['short_with'] / max(h['short_without'], 1e-9) for h in d['hedge_variants']):.0f} times as often. It trades robustness
+for upside.</p>
+<div class="chartwrap"><table><tr><th>Unused €1M reaches SEA late, at</th><th>Odds of a tariff deal</th><th>Change in expected value</th>
+<th>Falls 25% short, with the hedge</th><th>Without it</th></tr>{''.join(
+    f"<tr><td>{'never' if h['late_release'] == 0 else format(h['late_release'], '.0%') + ' of a full year'}</td><td>{h['deal_p']:.0%}</td>"
+    f"<td><b>{'+' if h['ev_change'] >= 0 else '-'}{eur(abs(h['ev_change']))}</b></td><td>{h['short_with']:.0%}</td>"
+    f"<td>{h['short_without']:.0%}</td></tr>" for h in d['hedge_variants'])}</table></div>
+{card("Commit the full €6M to Southeast Asia and realign the 2027 pay plan before it is signed. If you hold €1M back anyway, "
+      "pre-agree the date it goes to Southeast Asia if no deal has come.",
       esc(realign_pt.get('owner', 'Elina Kallio + the sales director')),
       "December 2026, before the pay plan is signed (the day isn't in the data)",
       f"Realigning has no cost in the data. It pays as long as it costs less than {eur(d['realign_worth'])}, its expected "
-      f"gain over the drafted plan. Dropping the reserve costs nothing if tariffs stay.",
+      f"gain over the drafted plan. Committing the reserve gives up the US upside if a deal lands, and buys robustness.",
       "SEA hiring against plan; the regional rival's prices and its service centre")}</div></div>
 <div class="band" id="challenge"><div class="inner"><div class="step">Step 4 · Your turn</div>
 <h2>Dispute the weakest assumption.</h2>
@@ -950,7 +976,7 @@ price-sensitive. They got the direction of the three outcomes the surcharge move
 {story.trust_row()}
 <p class="note">Any company is a config: the same engine reproduces Vireon's numbers to the cent from a JSON file and ran
 the <a href="/c/linden-quay">blind company</a> with no new code (<a href="/companies">both companies side by side</a>). Behind it: 800 live worlds on CSC's Roihu supercomputer across two AI models, a
-regulator calibrated on both, and 100 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
+regulator calibrated on both, and 145 automated checks. <a href="/run">Try a move</a> to change the assumptions yourself.</p></div></div>"""
 
 
 # ---------------------------------------------------------------- rehearsal
@@ -1079,6 +1105,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         u = urlparse(self.path)
+        if len(u.path) > 1 and u.path.endswith("/"):  # /story/ and /story are the same page
+            u = u._replace(path=u.path.rstrip("/") or "/")
         q = parse_qs(u.query)
         try:
             if u.path == "/":
