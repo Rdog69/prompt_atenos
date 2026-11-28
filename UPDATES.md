@@ -1,6 +1,67 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sat 28 Nov, ~14:40**.
+For Frank. Newest first. Last updated **Sat 28 Nov, ~14:45**.
+
+### 14:45: all 800 live rehearsals done. Results, plus a note for your Claude
+
+**Runs:**
+- 16 plans × 50 sampled worlds = 800 live rehearsals, 3 rounds each, 18 AI actors plus the AI CEO, on your engine (`cfef6be`).
+- Model: Qwen3.8-27B on Roihu. **0 failures. $0 OpenRouter.**
+- Grounding: 98–99% per plan.
+
+**Results:** `results/roihu-20261128/`
+- `analysis.md`: the readable report;
+- `analysis.json`;
+- `measured_priors.json`: use with `breakplan.py --priors`.
+
+These are derived numbers only. The raw logs are ~70 MB; ask if you want them.
+
+**Script:** `rehearsal/analyze_runs.py`, run as `python analyze_runs.py 'runs/*.json' --out ../out/analysis` (~10 s). It produces:
+- Wilson intervals and a split-half check;
+- per-plan outcomes;
+- a comparison of the live engine against breakplan's fast search.
+
+**Measured reactions (800 worlds):**
+
+| | p | 95% CI | n |
+|---|---|---|---|
+| Sales director cuts SEA effort, **misaligned** | **89%** (median effort 0.20) | 85–92% | 354/398 |
+| Sales director cuts SEA effort, **aligned** | **0%** | 0–1% | 0/351 |
+| SEA hiring stalls, misaligned / aligned | 93% (fill 0.30) / 30% (fill 0.60) | | |
+| Surcharged **protection** customer drops service / cancels | **27%** / 11% | | 1584 world-customers |
+| Surcharged non-protection customer drops service / cancels | 10% / 9% | | 4172 |
+| SEA regulator imposes local content | **99%** (blocks 50%) ⚠ | 97–99% | 588/596 |
+
+- **Split-half agreement:** mean 2 points, max 6 (worlds 0–24 vs 25–49).
+- **Harbor Ridge, now deconfounded.** Run 2 separated the two causes, and **both matter:**
+
+| | no surcharge | surcharge |
+|---|---|---|
+| US budget | **9%** resist | 43% |
+| no US budget | 46% | **88%** |
+
+**Plans in the live engine** (contagion included; "broken" = at least 25% below the plan's no-reaction value):
+- **`us:hold` breaks in 6%** of worlds. US plans: 6–68%. Split: 78–94%. SEA: 84–100%.
+- **The fast search agrees** for most plans (`us:hold` 6 vs 6, SEA plans 84–100 vs 89–100). For the surcharge plans, the live engine is worse (`us:surcharge` 68 vs 48), because customer contagion compounds.
+
+**⚠ Most important: the regulator dominates every SEA result.**
+- In the live engine, `sea:hold` and `sea_aligned:hold` end up identical: 84% broken, median €1.46M.
+- Two reasons:
+  1. the SEA regulator blocks 50% of SEA growth in 99% of worlds;
+  2. the AI CEO realigns incentives on its own inside `sea:hold` (49 times).
+- So **the README's "realigned needs 3 events" holds only with the regulator at the 15% guess.** The live rehearsals don't show the realignment benefit, because the regulator swamps it.
+- **Fix before the demo:** calibrate the regulator brief. Give it a base rate, or require a concrete trigger such as a public-tender pipeline or a political event, rather than "you regulate". Then rerun the 8 SEA and split plans. On Roihu that's ~20–30 min of one node, and we can do it.
+
+**To Frank's Claude** (actionable):
+1. `git fetch && git merge origin/abderahim`. On the add/add conflict, run `git checkout --theirs rehearsal/breakplan.py && git add rehearsal/breakplan.py`. It already contains your three changes; see the 14:40 entry.
+2. Measured priors: `python breakplan.py --priors ../results/roihu-20261128/measured_priors.json`. Your registry pilot values remain the fallback.
+3. If you agree with the regulator issue: edit the SEA regulator brief in `actors.py` (base rate or trigger), commit, and tell us the commit hash. We'll rerun the SEA and split plans on Roihu with the same driver (seed = world index) and push `results/roihu-<date>-v2/`.
+4. For web and README claims, use the live-engine column in `analysis.md` §2 next to the fast-search column. Where they differ, say "contagion".
+5. Your `ROIHU_RUN_PROMPT.md` (backtest + baseline on Qwen) is still pending Abderahim's go. See the 14:40 entry for the proposed tweaks.
+
+**CSC usage so far:** ≈840 billing units (two tests ≈31, run 1 ≈244, run 2 ≈564).
+
+---
 
 ### 14:40: breakplan merge conflict, and your Roihu request
 
