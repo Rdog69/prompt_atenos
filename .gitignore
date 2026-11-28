@@ -27,3 +27,6 @@ dist/
 rehearsal/cache/
 rehearsal/runs/
 rehearsal/world_state.json
+
+# Generated reports
+out/
