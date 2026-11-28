@@ -116,6 +116,41 @@ section{padding:24px 20px;border-radius:14px}h2{font-size:26px}.big{font-size:32
 """
 
 
+# The story's identity (navy, gold, serif headings) applied to the report. Loaded last, so it overrides CSS and
+# REPORT_CSS. Navy for the header and each page's hero; warm paper for the reading surface, where long tables stay dark
+# ink on cream for legibility. Status colours (red, green, amber) are kept so the signals still read.
+SERIF = '"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif'
+THEME_CSS = """
+:root{--navy:#0b1a33;--navy2:#10244a;--paper:#faf7f0;--cream:#f3efe6;--gold:#d9b45b;--golddk:#8a6a1f;--mute:#b9b4a8;
+--ink:#1b2335;--grey:#5d6170;--mist:#ece6d8;--line:#d6ccb6;--hair:#e6dfcf;--blue:#0b1a33;--link:#8a6a1f;--red:#b3261e;--green:#2f7a45}
+body{background:var(--cream)}
+:focus-visible{outline-color:var(--gold)}
+h1,h2,.big,.big2,.stat .n,.verdict .vtag,.card .coname{font-family:SERIF;font-weight:400;letter-spacing:-.01em}
+header{background:rgba(11,26,51,.94);border-bottom:1px solid rgba(217,180,91,.25)}
+.brand,.brand:hover{color:var(--cream)}nav a{color:var(--cream)}nav a:hover{color:var(--gold)}
+.more summary{color:var(--cream)}
+.switch summary{background:transparent;border-color:rgba(243,239,230,.28);color:var(--cream)}
+.switch summary:after{color:var(--mute)}
+.switch .menu,.more .menu{background:var(--paper);border-color:var(--line)}.more .menu a{color:var(--ink)}
+.hero{background:linear-gradient(180deg,var(--navy) 0%,var(--navy2) 100%);color:var(--cream)}
+.hero h1{color:var(--cream)}.hero .lede,.hero .muted,.hero .tag2,.hero .src,.hero .src2,.hero .fact .muted{color:var(--mute)}
+.hero a{color:var(--gold)}.hero .stat .n{color:var(--gold)}.hero .stat p,.hero .cohero .lede,.cohero .lede{color:var(--cream)}
+.hero .ontable{background:rgba(243,239,230,.07);color:var(--cream)}
+.hero .graphwrap{background:var(--paper);border-radius:14px;padding:14px}
+.band{background:var(--paper)}.band.alt{background:var(--cream)}
+section{background:var(--paper)}
+.card,.chip,.verdict,.saw{background:var(--mist)}.band.alt .card,.band.alt .chip{background:var(--paper)}
+.band .card.resp{background:var(--mist)}.band.alt .card.resp{background:var(--paper)}
+.btn,button,.hero .btn,.band .btn{background:var(--gold);color:var(--navy);font-weight:600}.btn:hover{background:#e3c172}
+.btn.ghost,.hero .btn.ghost{background:transparent;color:var(--gold);border:1px solid var(--gold)}.band .btn.ghost{color:var(--golddk);border-color:var(--golddk)}
+.step,.eyebrow{color:var(--golddk)}.hero .eyebrow{color:var(--accent,var(--gold))}
+.quote{border-left-color:var(--gold)}
+select,input{background:var(--paper)}
+code{background:var(--mist)}
+.tag{background:var(--mist)}
+""".replace("SERIF", SERIF)
+
+
 NAV = {"vireon": [("/story", "Story"), ("/", "Overview"), ("/stress", "Stress test"), ("/c/vireon", "Board report"), ("/replay", "Replay"), ("/watch", "Watcher"),
                   ("/memo", "Memo"), ("/prereads", "Pre-reads"), ("/register", "Register rows"), ("/run", "Try a move")],
        "linden-quay": [("/c/linden-quay", "Board report")] + [(f"/c/linden-quay#{a}", t) for a, t in
@@ -146,7 +181,7 @@ def page(title: str, body: str, hero: str = "", company: str = "vireon") -> byte
         links += ("<details class='more'><summary>More</summary><div class='menu'>"
                   + "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in more) + "</div></details>")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><style>{CSS}{report.REPORT_CSS}</style></head><body>
+<title>{html.escape(title)}</title><style>{CSS}{report.REPORT_CSS}{THEME_CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/companies">{registry.logo('rehearse', 24)}Rehearse</a>{switcher(company)}
 <span class="spacer"></span><nav aria-label="Pages">{links}</nav></div></header>
 {hero}{f"<main>{body}</main>" if body else ""}

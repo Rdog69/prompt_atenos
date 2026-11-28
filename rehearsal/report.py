@@ -626,7 +626,7 @@ box-shadow:0 12px 30px rgba(0,0,0,.12);padding:8px;width:330px;z-index:20}
 .switch .item small{display:block;color:var(--grey);font-size:12.5px;line-height:1.35}
 .switch .all{display:block;font-size:13px;padding:8px 10px 4px;border-top:1px solid var(--hair);margin-top:4px}
 .more{position:relative}.more summary{list-style:none;cursor:pointer;font-size:12px;opacity:.8}.more summary::-webkit-details-marker{display:none}
-.more summary:after{content:" BE";font-size:10px}.more .menu{position:absolute;right:0;top:30px;background:#fff;border:1px solid var(--line);
+.more summary:after{content:" \\25BE";font-size:10px}.more .menu{position:absolute;right:0;top:30px;background:#fff;border:1px solid var(--line);
 border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:6px;display:flex;flex-direction:column;min-width:170px;z-index:20}
 .more .menu a{padding:8px 12px;border-radius:8px;font-size:13px;opacity:1}.more .menu a:hover{background:var(--mist)}
 .brand{display:flex;align-items:center;gap:8px;margin-right:0}.bar .spacer{margin-right:auto}
