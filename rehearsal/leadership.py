@@ -141,8 +141,8 @@ QUESTION = {
                                "US bookings? And who owns the SEA assumptions that no instrument watches?"),
 }
 ISSUES_BY_PERSON = {  # which computed issues land on whose desk (a labelled mapping by role)
-    "elina": ["register-bets-both-ways", "spearhead-reversibility", "tariff-end-branch", "absolute-vs-percent-growth",
-              "unmonitored-assumptions"],
+    "elina": ["incentives-vs-sea", "register-bets-both-ways", "spearhead-reversibility", "tariff-end-branch",
+              "absolute-vs-percent-growth", "unmonitored-assumptions"],  # the CEO decides the pay-plan realignment
     "mikko": ["register-bets-both-ways", "rebate-drains-budget", "decision-overdue", "tariff-end-branch"],
     "jonas": ["price-is-pumps", "price-reading-noise", "decision-overdue", "us-erosion-predates-tariff"],
     "aino": ["brno-tripwire", "brno-on-time", "brno-europe"],
@@ -187,7 +187,7 @@ def register_rows(w: World, results: list[dict], events: list) -> tuple[list[dic
     """Proposed additions to the register, in assumptions.csv / instruments.csv columns: signposts for every event
     in a rehearsed breaking set (breakplan), plus the tariff-path conflict as one leadership-level assumption."""
     import breakplan as bp
-    inst, assm = bp.instruments_rows(results, events)
+    inst, assm = bp.instruments_rows(results, events, w)
     c = (assumption_conflicts(w) or [None])[0]
     if c:
         assm.insert(0, {"assumption_id": "us-tariff-path", "decision_id": f"{c['a_decision']};{c['b_decision']}",

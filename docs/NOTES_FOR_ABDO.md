@@ -2,6 +2,55 @@
 
 For Abdo and his Claude. Newest first. Frank now owns the engine, data, tests and docs on `frank/rehearsal-engine`; you own what the pages show. Each frontend item below names the function or file to read, so you don't need to touch the engine.
 
+## Sat 28 Nov, ~19:30: a judge's-eye audit of the site
+
+Frank's Claude went through every page as a judge would. The engine-side fixes are already pushed (next section). The rest is page content, so it's yours. Ordered by how much a judge would notice.
+
+### Fixed on our side (engine, data, docs), no page change needed
+
+- **Watcher and pre-reads no longer pre-agree the targeted surcharge.** They used to say "Apply the targeted response" while the war room says holding prices beats any surcharge. The pre-agreed response is now: keep US list prices held, honour the 4 protection requests, and if margin must be recovered, surcharge only the duty above 5% at shipment (`watcher.RESPONSES`, `watcher.BRANCHES`).
+- **The CEO's pre-read now leads with the pay plan** (`leadership.ISSUES_BY_PERSON`). Before, only the sales director saw it.
+- **The watcher's pay-plan branch cites the 800 worlds** (89% of 400 with the drafted plan) instead of "2 pilot live runs". On the time leap it no longer names renewals whose dates have passed.
+- **Proposed register rows** (`/register`): each row now has a positive statement ("SEA hiring reaches plan in Singapore, Jakarta and Ho Chi Minh City."), one decision instead of both, and a proposed owner by role (`breakplan.REGISTER`). No blank owners left.
+- **The rule-based CEO on `/run` now realigns the pay plan** once the drafted plan has cut SEA effort below 60%. Before, it said "Continue as planned" every round while the value fell from €2.76M to €1.49M. With `sea:hold` it now runs €2.36M → realign in round 2 → €2.63M in round 3.
+- **Wording:** state changes read "sales director's SEA effort falls to 33% of full", "SEA rival cuts prices", "Tallgrass courts accounts on lead time and service". The issue text no longer prints a raw Python dict.
+- **README:** new 3-minute demo script that follows the current page, 89 checks, 20 plans, "synthetic" for the 2025 backtest.
+
+### For you: page content, most visible first
+
+1. **The register graph cuts its finding boxes mid-sentence** (first visual on `/`): "(3.70x at today's", "to break the", "while the pay plan stays as", "€544k/yr". The text is wrapped to 3 lines and the rest dropped. Allow 4 lines, or shorten the text, or show the full text in a `<title>` tooltip.
+2. **Put the actors' voices on stage.** It's the strongest material we have and it's hidden behind "All 19 actor replies". From `demo/replay_sea_targeted.json`, round 2 (`log[1].replies[...].reply.reason`):
+   - sales director: "My pay is therefore highest when I focus on the US."
+   - SEA team: "I expect to fill only about a third of planned hires."
+   - AI CEO: "Realigning the plan with the spearhead market fixes the cause."
+
+   Suggestions: put these three as quotes under the effort chart in the pay-plan chapter, and show `/replay` as a conversation per round (who said what) above the state-change list.
+3. **The overview is 4,700 words and 15,400 px tall**, and states the same conclusions 3 to 4 times (hero, chapters, war room, Step 6, decision points, opportunities, 20 issues). Suggest: keep the story bands, the war room and the decision points; fold everything under "The working" into `<details>` sections, closed by default.
+4. **Step 6 shows the same value (€2.36M) for the proposal and the realigned plan**, with no explanation. Add a line: "Value assumes nobody reacts; realigning changes what happens when they do (see the distance and the broken columns)."
+5. **`/run` reads like a developer form.**
+   - Default it to the proposal (`sea` + `hold`), not the targeted surcharge.
+   - Show readable labels: use `econ.SPEARHEAD_MOVES` / `econ.TARIFF_MOVES` as option text, and the `note` from `assumptions.DEFAULTS` as the label for each number field.
+   - Keep the key names as the form values.
+6. **Jargon on `/`.** Suggested plain versions:
+
+   | Now | Suggested |
+   |---|---|
+   | "Distance to failure" | "How many things must go wrong" |
+   | "Broken in the structural search" | "Breaks in the quick check" |
+   | "Qwen on CSC", "regulator neutralised" | move to a footnote |
+   | "32% (21-46)" | "about 1 in 3 (21-46%)" |
+   | "rehearsed in: run.py --compare (world: tariff deal)" (on `/watch`) | "rehearsed: tariff-deal world" |
+   | "Planted issues the code surfaces" | "Problems found in the data" ("planted" invites "you coded the answer key") |
+7. **Timeline label** "Renewal: Brindlemoor Regional Wat…" is cut. Use "Renewal: Brindlemoor" (the hover has the full name).
+8. **"Demo presenter" shows as an executive** in pre-reads and owners. That's the name in `people.csv`. Display it as "Sales Director (demo presenter)".
+9. **Still open from the 18:45 note:** load Step 6 from `precompute.load()` (the 14 s cold start), the `/run` input limits, the plain error page, and the `/chat` body cap.
+
+### Ideas the audit added (yours to judge)
+
+- **"Meeting mode":** one screen with the decision, the three options, the top risk, what to pre-agree and who signs. It answers the brief's open question, "how a leadership team would use it", at a glance. Every number is already in `leadership.decision_points`, `web.options_matrix()` and `watcher.BRANCHES`.
+- **Draw one compounding chain:** pay plan → SEA effort → SEA hiring → SEA share → value, from `log[1].chain` in the replay. The brief's centrepiece is "effects that compound", and we record the chains but never draw one.
+- **Be the CEO, or challenge a reaction:** still the biggest demo upgrade. We'll build the engine side as soon as you say which.
+
 ## Sat 28 Nov, ~18:45
 
 ### What changed in the engine (commits `0b5d921` and `bbc758a`)

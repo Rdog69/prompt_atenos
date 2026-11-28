@@ -274,7 +274,7 @@ def ceo_choose(options: list[dict], st: State, rec: dict, seed: int, can_switch:
     return choose(options, "auto"), None
 
 
-def choose(options: list[dict], company: str) -> dict:
+def choose(options: list[dict], company: str, st: State | None = None) -> dict:
     if company == "manual":
         print("\n>>> VIREON LEADERSHIP: choose a response")
         for i, o in enumerate(options):
@@ -282,6 +282,12 @@ def choose(options: list[dict], company: str) -> dict:
         return options[max(0, min(len(options) - 1, int(input("choice: ") or 0)))]
     # auto: keep the move under test; only take contingency actions (switching moves is for manual/judge play)
     options = [o for o in options if not o["label"].startswith(("Switch", "Re-split"))]
+    # The preview is measured before anyone reacts, so it can't see that realigning the pay plan restores effort next
+    # round. Rule (labelled): realign once the drafted plan has visibly cut SEA effort, which is what the AI CEO did in
+    # 4 of 4 Haiku runs and usually did in Abdo's Qwen worlds.
+    realign = next((o for o in options if o["label"].startswith("Realign")), None)
+    if realign and st is not None and st.sea_effort < 0.6:
+        return realign
     safe = [o for o in options if o["broken"] == 0] or options
     best = max(o["value"] for o in safe)
     # prefer the least disruptive option among those within €1k of the best
@@ -301,7 +307,7 @@ def state_events(b: dict, a: dict, w: World) -> list[str]:
     ev += [f"{name[c]} cancels" for c in sorted(a["cancelled"] - b["cancelled"])]
     ev += [f"{name[c]} drops service contract" for c in sorted(a["service"] - b["service"])]
     if a["sea_effort"] < b["sea_effort"] - 0.05:
-        ev.append(f"sales director cuts SEA effort to {a['sea_effort']:.0%}")
+        ev.append(f"sales director's SEA effort falls to {a['sea_effort']:.0%} of full")
     if a["hire_fill"] < b["hire_fill"] - 0.05:
         ev.append(f"SEA hiring falls to {a['hire_fill']:.0%} of plan")
     if a["block"] > b["block"] + 0.01:
@@ -309,9 +315,11 @@ def state_events(b: dict, a: dict, w: World) -> list[str]:
     if a["harbor"] != b["harbor"] and a["harbor"] in ("conditional", "resist"):
         ev.append(f"Harbor Ridge turns {a['harbor']}")
     if a["sea_rival"] != b["sea_rival"] and a["sea_rival"] != "hold":
-        ev.append(f"SEA rival: {a['sea_rival']}")
+        ev.append({"price_cut": "SEA rival cuts prices", "service_push": "SEA rival pushes service"}.get(
+            a["sea_rival"], f"SEA rival: {a['sea_rival']}"))
     if a["us_rival"] != b["us_rival"] and a["us_rival"] != "hold":
-        ev.append(f"Tallgrass: {a['us_rival']}")
+        ev.append({"price_cut": "Tallgrass cuts US prices", "service_push": "Tallgrass courts accounts on lead time and service"}.get(
+            a["us_rival"], f"Tallgrass: {a['us_rival']}"))
     if a["brno"] < b["brno"] - 1:
         ev.append(f"Brno capacity falls to {a['brno']:.0f} h/wk")
     return ev
@@ -344,7 +352,7 @@ def play_round(w, st: State, A, actors, mode, judge, company, seed, new_surprise
         if ceo:
             rec["replies"]["ceo"] = {"reply": ceo["reply"], "source": "llm", "grounding": ceo["grounding"]}
     else:
-        pick = choose(opts, "auto" if company == "llm" else company)
+        pick = choose(opts, "auto" if company == "llm" else company, st)
     pick["apply"](st)
     rec["options"] = [{"label": o["label"], "preview": o["preview"]} for o in opts]
     rec["response"] = pick["label"]

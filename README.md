@@ -21,12 +21,12 @@ AI plays the people. Code computes every euro, hour and deadline from Atenos's 3
 The output covers everything the brief lists (plans, contingencies, decision points, risks, opportunities and signals to watch). It also gives one pre-read per executive and new rows for the decision register in Atenos's own format, which a watcher then checks around the clock.
 
 Why trust it:
-- 60 tests reproduce the case figures.
+- 89 checks reproduce the case figures and guard the engine (a mutation test, leakage, time and preview consistency).
 - 98% of the numbers the AI actors cite match a number in their data or a calculation they show. This is a numeric consistency check: it doesn't prove the number belongs to the right customer, period or metric.
-- A backtest on Vireon's own 2025 surcharge gets the direction right 3 times out of 3.
+- A backtest on the case's own (synthetic) 2025 surcharge gets the direction right 3 times out of 3.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
 
-The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did every time, and Qwen did in 89% of 400 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
 
 ### ELI5
 
@@ -38,26 +38,27 @@ At the end you see which plans break, how easily, and what to agree today so you
 
 ## The 3-minute demo
 
-1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the war-room brief.**
-   - The proposal as drafted breaks on 1 event; realigned, it needs 3 (at the 25% break line: 1 at 15%, more than 4 at 35%).
-   - Below that come the decision points by date. The first is the tariff response, due before the first order ships on 30 Nov.
-   - Then the opportunities, and the tripwires already firing today.
-2. **0:45, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
-   - The pay plan becomes visible inside the company, and the AI sales director cuts SEA effort to 30%.
+1. **0:00, [`/`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/), the top of the page.**
+   - Four numbers, each with its source: 1 reaction breaks the proposal; the AI sales director cuts SEA effort in 89% of 400 live worlds; 32% of live runs end broken as drafted, 18% once the pay plan is realigned; and no tariff level keeps both decisions safe.
+   - The register graph shows the two bets that can't both hold, and the assumptions nothing watches.
+2. **0:40, [`/replay`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/replay), round 2.**
+   - The pay plan becomes visible inside the company. Open the replies: the AI sales director says its pay is highest when it focuses on the US, and cuts SEA effort to 30%.
    - Outside actors never see the plan.
-   - The AI CEO finds the fix on its own.
-3. **1:45, [`/watch`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15) with the time leap.**
-   - On the case date the watcher reports the branches *tariffs stay*, *Brno squeeze* and *protection drift*.
-   - It flags the pay-plan branch as a blind spot, because no instrument can see it.
-   - On 15 Feb it flips to *tariff deal*.
-4. **2:30, [`docs/BACKTEST.md`](docs/BACKTEST.md) and [`docs/BASELINE.md`](docs/BASELINE.md):** the backtest on the case's own (synthetic) 2025 surcharge episode, the plain-LLM comparison, and where we were wrong.
+   - The AI CEO finds the fix on its own: realign the plan.
+3. **1:40, back on `/`: what to decide, and by when.**
+   - The first deadline is the tariff response, before the first order ships on 30 Nov.
+   - The war-room brief: hold US prices, and if the team picks SEA, realign the pay plan before it's signed in December.
+4. **2:15, [`/watch`](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15) with the time leap.**
+   - On the case date the watcher reports the branches *tariffs stay*, *Brno squeeze* and *protection drift*, and flags the pay-plan branch as a blind spot, because no instrument can see it.
+   - On 15 Feb it flips to *tariff deal* and surfaces the response agreed in advance.
+5. **2:45, "Why trust it" on `/`:** the backtest on the case's own (synthetic) 2025 surcharge, the plain-LLM comparison, and where the actors were wrong ([`docs/BACKTEST.md`](docs/BACKTEST.md), [`docs/BASELINE.md`](docs/BASELINE.md)).
 
 ## How it maps to the challenge
 
 | The brief asks for | What we built | Where |
 |---|---|---|
 | How others outside and inside will respond | 18 AI actors with information boundaries: outside actors only see public moves; inside actors see the pay plan, the plant, the budget | `actors.py`, `/replay` |
-| Step 1: choose a move | 4 spearhead options × 4 tariff responses = 16 plans | `econ.py` |
+| Step 1: choose a move | 4 spearhead options × 5 tariff responses (hold, surcharge, share, targeted, US final assembly) = 20 plans | `econ.py` |
 | Step 2: actors react | One AI agent per actor; JSON replies with cited evidence; customers see each other's moves (contagion) | `actors.py`, `engine.py` |
 | Step 3: update the world | Code applies each reply: margins, duty, service contracts, Brno's day-by-day schedule | `world.py`, `econ.py` |
 | Step 4: the company responds | An AI CEO picks from options that code has priced in euros | `engine.py` |
@@ -166,7 +167,7 @@ flowchart LR
 | | `rehearsal/leadership.py` | The brief's outputs for a 5-8 person team: dated decision points with owners, opportunities, one pre-read per executive, proposed register rows |
 | Monitoring | `rehearsal/watcher.py` | Re-reads every instrument, flags fired-but-unrecorded tripwires, recognises which rehearsed branch reality is on, flags blind spots, and offers a labelled scenario time leap |
 | Interface | `rehearsal/web.py` + `Dockerfile` | The judge-facing app (stdlib): `/` war room + matrix, `/run` rehearse with editable assumptions, `/replay`, `/watch`, `/prereads`, `/register` (+ CSV), JSON APIs, Maritime cron via `POST /chat` |
-| | `rehearsal/run.py` | CLI: single run, `--compare` (16 plans × 2 worlds), `--sample N`, `--judge harbor_ridge` (a human plays an actor), `--company manual\|auto\|llm`, `--seeds N` |
+| | `rehearsal/run.py` | CLI: single run, `--compare` (20 plans × 2 worlds), `--sample N`, `--judge harbor_ridge` (a human plays an actor), `--company manual\|auto\|llm`, `--seeds N` |
 | Validation | `rehearsal/test_world.py` | 60 checks: case figures, a mutation test (1,836 datasets), branch recognition, FX, leakage, held-out sanity, audit fixes, brief outputs |
 | | `rehearsal/backtest.py` | Freezes the world at 31 May 2025, rehearses the real June 2025 surcharge, and scores it against what happened |
 | | `rehearsal/baseline.py` + `heldout.py` | Plain LLM vs ours on the same data with 4 hidden anomalies, graded by a strict LLM judge |
@@ -199,7 +200,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    T["1 · Is the maths right?<br/>60 tests, mutation test"] --> G["2 · Do actors stick to the facts?<br/>grounding 98%"]
+    T["1 · Is the maths right?<br/>89 checks, mutation test"] --> G["2 · Do actors stick to the facts?<br/>grounding 98%"]
     G --> S["3 · Is the behaviour stable?<br/>seeds + 2 AI models"]
     S --> B["4 · Is it realistic?<br/>backtest on 2025"]
     B --> P["5 · Is it better than a plain prompt?<br/>baseline + hidden anomalies"]
@@ -209,7 +210,7 @@ flowchart LR
 |---|---|---|
 | 1. Correctness | Every case figure reproduced (€6.2M open orders, margin 31% → 18%, €620k extra duty, the €32,068 rebate…). Tripwire detector: 100% on 1,836 mutated datasets | free |
 | 2. Grounding | 98.1-98.2% of numbers in actors' claims match a number in their prompt, or a calculation shown with its inputs (target 99%). Numeric consistency only, not attribution. All 741 live replies were real AI replies (0 fallbacks) | n/a |
-| 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds, 0 failures, grounding 98-99%): effort cut in 89% of misaligned worlds (356/400, 95% CI 86-92%) vs 0% aligned (0/355, CI 0-1%); the two halves of the sample agree within 2 points on average. The regulator behaves differently in the two models (Haiku 0/39, Qwen 592/600), so we don't treat it as measured | $0.55 + free (CSC) |
+| 3. Stability | Seeds (Haiku): every unaligned announcement → SEA effort 0.30-0.35; 26/26 aligned rounds 0.85-0.90. Abdo's 800 Roihu runs (Qwen3.8-27B, 16 plans × 50 worlds, 0 failures, grounding 98-99%): effort cut in 89% of misaligned worlds (356/400, 95% CI 86-92%) vs 0% aligned (0/355, CI 0-1%); the two halves of the sample agree within 2 points on average. The regulator behaved differently in the two models (Haiku 0/39, Qwen 592/600). Abdo's calibration fixed that: with a brief that says rule changes need a trigger, both models act 0/10 without one and 10/10 with one, so the regulator is now a trigger (`sea-local-content-consultation`), not a base rate | $0.55 + free (CSC) |
 | 4. Backtest ([details](docs/BACKTEST.md)) | Frozen at 31 May 2025 (automatic leakage check). Rehearsed effect vs actual: win rate −9 vs −12 pts; lost-on-price share +16 vs +19; distributor volume −5 vs −7. Direction right 3/3; beats "nothing changes" 3/3. Misses: AI rivals held prices (real: +1.5 pts); AI water utilities turned price-driven (real ones didn't) | $0.05 |
 | 5. Baseline + hidden anomalies ([details](docs/BASELINE.md)) | Same model given all the CSVs and a plain prompt: 7.7 of 18 planted issues and 3.7 of 4 hidden anomalies; it never finds the ones that need arithmetic across files. Given our analysis, the model anchors on it (2.7 of 4 hidden), so we pair the code with a fresh-eyes pass: 15-16 of 18 + 4 of 4 in every seed | $0.48 |
 

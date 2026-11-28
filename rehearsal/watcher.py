@@ -29,8 +29,10 @@ RESPONSES = {
     },
     "tariff-rate": {
         "owner": "Mikko Saar (CFO)",
-        "weakened": "Hold the surcharge decision; prepare the targeted option.",
-        "not holding": "Apply the agreed tariff response (targeted: honour the 4 protection requests, surcharge the rest).",
+        "weakened": "Keep US list prices held; prepare a surcharge that only passes on duty above 5% at shipment.",
+        "not holding": "Keep US list prices held and honour the 4 protection requests (in the live rehearsals every "
+                       "surcharge option broke more plans than holding). If margin must be recovered, surcharge only "
+                       "the duty above 5% at shipment.",
     },
     "tariffs-end-probability": {
         "owner": "Leadership team",
@@ -133,8 +135,10 @@ def _deal(w: World, A: Assumptions, v: dict) -> str:
 
 
 def _protect(w: World, A: Assumptions, v: dict) -> str:
+    as_of = v.get("_as_of") or TODAY
     prot = sorted((o for o in w.orders if o.protection and o.service_contract_value), key=lambda o: o.ship_date)
-    due = sorted((o.service_renewal_date, o.customer, o.service_contract_value) for o in prot if o.service_renewal_date)
+    due = sorted((o.service_renewal_date, o.customer, o.service_contract_value) for o in prot
+                 if o.service_renewal_date and o.service_renewal_date >= as_of)  # only renewals still ahead
     nxt = "; ".join(f"{c} renews {d:%d %b} ({eur(val)}/yr)" for d, c, val in due[:2])
     return (f"Renewals at {v['renewals']:g}% (tripwire 90%). {eur(sum(o.service_contract_value for o in prot))}/yr of "
             f"service contracts sit with the price-protection customers" + (f"; next: {nxt}." if nxt else "."))
@@ -145,20 +149,24 @@ def _drag(w: World, A: Assumptions, v: dict) -> str:
     ev = {e.eid: e for e in breakplan.build_events(w, A)}
     v0 = breakplan.value_with(w, "sea", "hold", A, ())
     v1 = breakplan.value_with(w, "sea", "hold", A, (ev["sales:sea_effort_cut"],))
-    return (f"The largest single rehearsed loss: {eur(v0 - v1)} of {eur(v0)} if the plan is signed as drafted "
-            f"(AI sales director's SEA effort in 2 pilot live runs: {A['sea_effort_misaligned']:.0%}). No instrument in the register "
-            f"can see it: add 'SEA share of new pipeline value vs plan' before the plan is signed in December.")
+    import priors as PR
+    hits, n = PR.COUNTS[("sales:sea_effort_cut", "misaligned")]
+    return (f"The largest single rehearsed loss: {eur(v0 - v1)} of {eur(v0)} if the plan is signed as drafted. The AI "
+            f"sales director cut SEA effort in {hits / n:.0%} of {n} live worlds with the drafted plan (to about "
+            f"{A['sea_effort_misaligned']:.0%} in the Haiku runs). No instrument in the register can see it: add 'SEA share "
+            f"of new pipeline value vs plan' before the plan is signed in December.")
 
 
 BRANCHES = [
     {"id": "tariffs-stay", "name": "Tariffs stay high", "rehearsed_in": "run.py --compare (world: tariffs stay)",
      "signature": [("tariff-rate", WORSE), ("tariffs-end-probability", {"holding"})], "consequence": _stay,
      "owner": "Mikko Saar (CFO)",
-     "response": "Apply the targeted response: honour the 4 protection requests, surcharge the rest; keep the spearhead."},
+     "response": "Keep US list prices held and honour the 4 protection requests; if margin must be recovered, surcharge "
+                 "only the duty above 5% at shipment. Keep the spearhead."},
     {"id": "tariff-deal", "name": "Tariff deal lands", "rehearsed_in": "run.py --compare (world: tariff deal)",
      "signature": [("tariffs-end-probability", {"not holding"}), ("us-duty-rate", {"not holding"})], "consequence": _deal,
      "owner": "Leadership team",
-     "response": "Drop the surcharge, release the €1M US reserve, reopen the spearhead split with the US share."},
+     "response": "Drop any surcharge, release the €1M US reserve, reopen the spearhead split with the US share."},
     {"id": "brno-squeeze", "name": "Brno can't keep the US delivery promise", "rehearsed_in": "engine shock 'fitter-3'",
      "signature": [("brno-assembly-hours", WORSE)], "consequence": _brno, "owner": "Aino Niemi (COO)",
      "response": "Pre-approved overtime; ship price-protection accounts first; move the last two orders to Tampere if below 340 h."},
@@ -176,6 +184,7 @@ def recognise(w: World, rows: list[dict], as_of: dt.date) -> tuple[list[dict], l
     A = Assumptions()
     now = {r["instrument_id"]: r for r in rows}
     values = {i: r["now"]["value"] for i, r in now.items()}
+    values["_as_of"] = as_of  # so consequences only mention dates still ahead
     out = []
     for b in BRANCHES:
         conds = []

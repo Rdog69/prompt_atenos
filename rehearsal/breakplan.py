@@ -442,7 +442,41 @@ def harden_md(hs: list[dict], max_k: int) -> str:
 
 
 # ---------------------------------------------------------------- outputs
-def instruments_rows(results: list[dict], events: list[Event]) -> tuple[list[dict], list[dict]]:
+# Register wording for each event: the assumption that holds while the event does NOT happen, the decision it
+# protects, and a proposed owner by role (owners are proposals: the register's own owners decide).
+REGISTER = {
+    "cancel": ("{c} keeps its order {o}.", "hold-us-prices", "Jonas Lehto"),
+    "service": ("{c} renews its US service contract.", "renew-service-contracts", "Oskari Laine"),
+    "harbor:resist": ("Harbor Ridge keeps backing Vireon's line in the US.", "hold-us-prices", "Jonas Lehto"),
+    "tallgrass:price_cut": ("Tallgrass holds its US list prices.", "hold-us-prices", "Jonas Lehto"),
+    "tallgrass:service_push": ("Tallgrass doesn't win Vireon accounts on lead time and service.", "hold-us-prices", "Jonas Lehto"),
+    "sea_rival:price_cut": ("The SEA regional rival doesn't start a price war.", "spearhead-southeast-asia", "Demo presenter (sales director)"),
+    "sea_rival:service_push": ("The SEA rival doesn't expand service from its Ho Chi Minh City centre.",
+                               "spearhead-southeast-asia", "Demo presenter (sales director)"),
+    "sea_regulator:local_content": ("SEA public water tenders stay open to imported equipment (no new local-content rule).",
+                                    "spearhead-southeast-asia", "Demo presenter (sales director)"),
+    "sales:us_effort_cut": ("Both halves of a split budget get full sales effort.", "spearhead-southeast-asia", "Elina Kallio"),
+    "sales:sea_effort_cut": ("The sales director keeps full effort on SEA once the 2027 pay plan is announced.",
+                             "spearhead-southeast-asia", "Elina Kallio"),
+    "sea_team:hires_fail": ("SEA hiring reaches plan in Singapore, Jakarta and Ho Chi Minh City.", "spearhead-southeast-asia",
+                            "Demo presenter (sales director)"),
+    "shock:fitter-3": ("Brno keeps its current separator fitters.", "brno-assembly", "Aino Niemi"),
+    "shock:tariff-deal": ("The US tariff path the plan assumes holds through 2027.", "spearhead-southeast-asia", "Mikko Saar"),
+    "shock:harbor-rival-line": ("Harbor Ridge doesn't take on a competing US pump line.", "hold-us-prices", "Jonas Lehto"),
+    "shock:sea-hire-poached": ("Vireon keeps its experienced Singapore sellers.", "spearhead-southeast-asia", "Demo presenter (sales director)"),
+}
+
+
+def register_wording(e: Event, w: World | None = None) -> tuple[str, str, str]:
+    kind, _, rest = e.eid.partition(":")
+    if kind in ("cancel", "service"):
+        text, dec, owner = REGISTER[kind]
+        o = next((o for o in (w.orders if w else []) if o.customer_id == rest), None)
+        return text.format(c=e.actor, o=o.order_id if o else ""), dec, owner
+    return REGISTER.get(e.eid, (f"This doesn't happen: {e.label}.", "spearhead-southeast-asia;hold-us-prices", ""))
+
+
+def instruments_rows(results: list[dict], events: list[Event], w: World | None = None) -> tuple[list[dict], list[dict]]:
     """Signposts for every event that appears in a top breaking set, in Atenos's instruments.csv /
     assumptions.csv columns."""
     by_id = {e.eid: e for e in events}
@@ -455,10 +489,12 @@ def instruments_rows(results: list[dict], events: list[Event]) -> tuple[list[dic
     for i in sorted(used, key=lambda i: -len(used[i])):
         e = by_id[i]
         aid = "bp-" + i.replace(":", "-").replace("_", "-").lower()
-        assm.append({"assumption_id": aid, "decision_id": "spearhead-southeast-asia;hold-us-prices",
-                     "statement": f"Not: {e.label}.", "owner": "", "load_bearing": "yes",
-                     "basis": f"Breaks {len(used[i])} plan(s) in rehearsal: {', '.join(sorted(used[i]))}",
-                     "latest_status": "holding", "source": "breakplan.py"})
+        statement, decision, owner = register_wording(e, w)
+        assm.append({"assumption_id": aid, "decision_id": decision, "statement": statement, "owner": owner,
+                     "load_bearing": "yes",
+                     "basis": f"Rehearsal: '{e.label}' breaks {len(used[i])} plan(s): {', '.join(sorted(used[i]))}",
+                     "latest_status": "holding",
+                     "source": "breakplan.py (owner proposed by role; the register's owners decide)"})
         inst.append({"instrument_id": aid.replace("bp-", "bpi-"), "assumption_id": aid, **e.signpost,
                      "source": f"breakplan.py (prior {e.prior_source})"})
     return inst, assm
@@ -547,7 +583,7 @@ def main() -> None:
         with open(os.path.join(a.out, "breakplan.json"), "w", encoding="utf-8") as f:
             json.dump({"loss": a.loss, "assumptions_changed": A.changed(), "results": results,
                        "strengthened": hardened}, f, indent=1, default=str)
-        inst, assm = instruments_rows(results, events)
+        inst, assm = instruments_rows(results, events, w)
         write_csv(os.path.join(a.out, "instruments_generated.csv"), inst)
         write_csv(os.path.join(a.out, "assumptions_generated.csv"), assm)
         print(f"wrote {a.out}/report.md, breakplan.json, instruments_generated.csv, assumptions_generated.csv")

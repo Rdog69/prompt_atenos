@@ -94,7 +94,7 @@ def build_issues(w: World) -> list[Issue]:
               [[r"lost[- ]on[- ]price", r"price share", r"lost on price"], [r"noise", r"one month", r"small sample", r"10 deals", r"trailing", r"43"]],
               "medium"),
         Issue("price-is-pumps", "US price losses are pumps, not separators: a separator surcharge hits the line that wasn't losing on price",
-              f"Price losses by line: {pl['by_line']} (total {pl['total']}).",
+              "Price losses by line: " + ", ".join(f"{k} {v}" for k, v in pl["by_line"].items()) + f" (total {pl['total']}).",
               [[r"separator"], [r"pump"], [r"price"]]),
         Issue("protection-renewals", "Price-protection customers renew service contracts in December, right after a surcharge would land",
               "; ".join(f"{o.customer}: order ships {o.ship_date}, service {eur(o.service_contract_value)}/yr renews {o.service_renewal_date}" for o in renew),
