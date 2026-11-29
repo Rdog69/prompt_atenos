@@ -3,6 +3,7 @@ FROM python:3.12-slim
 WORKDIR /app
 COPY rehearsal/ rehearsal/
 COPY vireon_data/ vireon_data/
+COPY media/ media/
 ENV PYTHONUNBUFFERED=1 PYTHONIOENCODING=utf-8
 EXPOSE 8080
 CMD ["python", "rehearsal/web.py"]
