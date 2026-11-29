@@ -54,3 +54,15 @@ out/
 reel/assets/game/*.webm
 reel/assets/game2/
 reel/audio/stems/
+.turns.mjs
+.gpu.mjs
+.ftime.mjs
+.shotspeed.mjs
+reel/assets/clips/g_*/
+reel/assets/play_r1/
+reel/assets/play/
+reel/audio/*.wav
+reel/audio/vo/cache/
+reel/fonts/*.ttf
+out/
+.ftime.mjs

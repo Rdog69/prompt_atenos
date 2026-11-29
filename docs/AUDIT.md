@@ -1,5 +1,7 @@
 # Audit: Sat 28 Nov, ~14:20
 
+> Working notes from Saturday 28 Nov, kept as a record. For the current state see the [README](../README.md) and [TECHNICAL.md](TECHNICAL.md).
+
 A full pass over the roadmap (stretch goals included), the code, the docs and the pitch claims.
 
 ## Astra's second review (Sat 28 Nov, ~20:30): two timing bugs, fixed

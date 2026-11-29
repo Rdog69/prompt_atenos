@@ -105,6 +105,26 @@ def get(slug: str) -> Company | None:
 
 
 # ---------------------------------------------------------------- logos (inline SVG, 32 x 32 grid)
+# The film's mark (reel/film.js, sMeet): a gold replay ring with a play triangle, on navy. Same paths as media/brand/.
+BRAND_MARK = "<path d='M27.86 -43.91A52 52 0 1 1 19.14 -48.35' fill='none' stroke='#d9b45b' stroke-width='9' stroke-linecap='round'/><path d='M40 -46L58 -30L34 -24' fill='none' stroke='#d9b45b' stroke-width='9' stroke-linecap='round' stroke-linejoin='round'/><path d='M-16 -24L26 0L-16 24z' fill='#d9b45b'/>"
+BRAND_NAVY, BRAND_GOLD = "#0b1a33", "#d9b45b"
+_FAVICON = ("<svg xmlns='http://www.w3.org/2000/svg' viewBox='-80 -80 160 160'><rect x='-80' y='-80' width='160' height='160' "
+            f"rx='34' fill='{BRAND_NAVY}'/>{BRAND_MARK}</svg>")
+SITE = "https://rehearse-ochre.vercel.app"
+
+
+def head_meta(title: str, description: str = "AI plays the customers, rivals, partners and your own people. Code computes every euro.") -> str:
+    """Favicon, theme colour and share preview (the film's end card) for every page's <head>."""
+    from urllib.parse import quote
+    import html as _h
+    t, d = _h.escape(title, quote=True), _h.escape(description, quote=True)
+    return (f"<link rel='icon' type='image/svg+xml' href=\"data:image/svg+xml,{quote(_FAVICON)}\">"
+            f"<meta name='theme-color' content='{BRAND_NAVY}'><meta name='description' content='{d}'>"
+            f"<meta property='og:title' content='{t}'><meta property='og:description' content='{d}'>"
+            f"<meta property='og:image' content='{SITE}/media/cover-16x9.png'><meta property='og:type' content='website'>"
+            "<meta name='twitter:card' content='summary_large_image'>")
+
+
 def _tile(fill: str, inner: str, size: int, title: str) -> str:
     return (f"<svg class='logo' width='{size}' height='{size}' viewBox='0 0 32 32' role='img' aria-label='{title}'>"
             f"<rect width='32' height='32' rx='8' fill='{fill}'/>{inner}</svg>")
@@ -121,8 +141,5 @@ def logo(slug: str, size: int = 28) -> str:
                  "10.2 9 16 5.5z' fill='#fff'/><path d='M16 8v19.5M16 14.2l4.6-2.6M16 18l5.4-1.8M16 14.2l-4.6-2.6"
                  "M16 18l-5.4-1.8' stroke='#2f7d4f' stroke-width='1.3' fill='none' stroke-linecap='round'/>")
         return _tile("#2f7d4f", inner, size, "Linden Quay")
-    # Rehearse: a replay loop around a play mark
-    inner = ("<path d='M22.1 10.9A8 8 0 1 0 23.9 17.4' fill='none' stroke='#fff' stroke-width='2.6' "
-             "stroke-linecap='round'/><path d='M24.4 13.4 20.0 12.6 23.9 8.9z' fill='#fff'/>"
-             "<path d='M14 12.4 19.6 16 14 19.6z' fill='#fff'/>")
-    return _tile("#1d1d1f", inner, size, "Rehearse")
+    # Rehearse: the film's gold replay ring and play mark on navy
+    return _tile(BRAND_NAVY, f"<g transform='translate(16 16) scale(0.19)'>{BRAND_MARK}</g>", size, "Rehearse")

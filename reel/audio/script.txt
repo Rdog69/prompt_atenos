@@ -1,0 +1,15 @@
+Every strategy meets the real world eventually. The customer who walks. The rival who undercuts you. The sales team that quietly follows its bonus instead of your plan. Most leadership teams find out after they've committed.
+
+Meet Rehearse. A flight simulator for leadership decisions.
+
+Here's how it works. You pick a move. Eighteen AI players answer it: customers, a distributor, rivals, a regulator, and your own people, each knowing only what they'd really know. Then code turns every reaction into euros, hours and deadlines. Round after round.
+
+We ran it on Vireon, about to put six million euros into Southeast Asia, with a new tariff biting its US orders.
+
+And the AI found something nobody told it. The plan's own bonus scheme pays for US sales. So the sales director quietly backed off Asia. In nine worlds out of ten.
+
+The answer? Put the money in the US, hold prices, and keep one partner on side. And skip the cautious hedge. That's the trap.
+
+Tested against Vireon's own history: six out of six calls in the right direction. And where it's wrong, we tell you.
+
+Rehearse. See the response before you move.

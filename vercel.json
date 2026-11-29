@@ -8,8 +8,38 @@
   },
   "rewrites": [
     {
+      "source": "/game/",
+      "destination": "/showcase/site/game/index.html"
+    },
+    {
+      "source": "/game/:path*",
+      "destination": "/showcase/site/game/:path*"
+    },
+    {
+      "source": "/styles/",
+      "destination": "/showcase/site/index.html"
+    },
+    {
+      "source": "/styles/:name/",
+      "destination": "/showcase/site/:name/index.html"
+    },
+    {
+      "source": "/styles/:path*",
+      "destination": "/showcase/site/:path*"
+    },
+    {
       "source": "/(.*)",
       "destination": "/api/index"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/game",
+      "destination": "/game/"
+    },
+    {
+      "source": "/styles",
+      "destination": "/styles/"
     }
   ]
 }

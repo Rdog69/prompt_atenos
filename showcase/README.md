@@ -1,6 +1,6 @@
 # Showcase: the 3D game and nine page styles
 
-Live: **https://rehearse-styles.vercel.app/** (picker) · **https://rehearse-styles.vercel.app/game/** (the game)
+Live: **https://rehearse-styles.vercel.app/** (picker) · **https://rehearse-styles.vercel.app/game/** (the game). The main app serves the same files at **https://rehearse-ochre.vercel.app/styles/** and **/game/**.
 
 Everything here is static HTML built from the engine's own outputs. No LLM calls, no API keys.
 

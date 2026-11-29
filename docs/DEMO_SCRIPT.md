@@ -11,7 +11,7 @@ Everything else is there for questions.
 
 On our own laptop. Open two tabs, in this order, and close everything else:
 1. https://rehearse-ochre.vercel.app/story (fallback: the Maritime URL in the README, `/story`)
-2. Abdo's game: https://rehearse-styles.vercel.app/game/
+2. The game: https://rehearse-ochre.vercel.app/game/?demo (same host as the story)
 
 Zoom to 110-125% and check that each chapter still fits one screen on the projector. Step with → or space, go back with ←. Load both tabs once beforehand so Vercel's cold start is out of the way.
 

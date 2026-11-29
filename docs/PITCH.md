@@ -48,8 +48,8 @@ The typical entry has LLM personas chat for a few rounds and then writes a summa
 
 ## Measured results (live LLM actors; repeatable)
 
-- No rule in our code tells the sales director to cut effort; the AI does it on its own. When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort to 0.30-0.35 in 2 of 2 cases and said openly that its pay favours the US. In 26 of 26 aligned rounds, effort held at 0.85-0.90.
-- The AI CEO found the remedy on its own in 4 of 4 runs: realign the incentive plan before or right after it is announced.
+- No rule in our code tells the sales director to cut effort; the AI does it on its own. When the 2027 plan was announced as drafted, the AI sales director cut Southeast Asia effort in 356 of 400 Qwen worlds and 25 of 30 Haiku worlds, and said openly that its pay favours the US. With the plan realigned: 0 of 355 and 0 of 30.
+- The AI CEO found the remedy on its own: with the plan as drafted, the Haiku CEO realigned it mid-flight in 30 of 30 worlds.
 - After a tariff deal, customers delayed orders so they would ship after 1 Feb at 5% duty instead of 15%. Nobody coded that behaviour. The P&L now credits it: a delayed order's duty follows its new ship date.
 - Over 98% of the figures AI actors cite match a number in the data or a calculation shown in the same sentence. The check is numeric, so it can't tell whether a figure is attributed to the right customer or period. All money and capacity come from code, covered by 148 checks (every case figure, a mutation test, leakage and branch tests).
 - The dashboard is live on Maritime. A judge can open it on their phone, rehearse a move, and time-leap the watcher to see tripwires fire with the pre-agreed response.

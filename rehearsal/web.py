@@ -52,7 +52,7 @@ a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
 header{position:sticky;top:0;z-index:10;background:rgba(251,251,253,.82);backdrop-filter:saturate(180%) blur(20px);
 -webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .bar{max-width:1024px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;gap:24px}
-.brand{font-weight:600;font-size:19px;letter-spacing:-0.02em;color:var(--ink);margin-right:auto}
+.brand{font-family:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif;font-weight:400;font-size:21px;letter-spacing:0;color:var(--ink);margin-right:auto}
 .brand:hover{text-decoration:none}
 nav{display:flex;gap:20px;align-items:center;white-space:nowrap}
 nav a{color:var(--ink);opacity:.8;font-size:12px;letter-spacing:-0.01em;white-space:nowrap}
@@ -181,7 +181,7 @@ def page(title: str, body: str, hero: str = "", company: str = "vireon") -> byte
         links += ("<details class='more'><summary>More</summary><div class='menu'>"
                   + "".join(f'<a href="{h}">{esc(t)}</a>' for h, t in more) + "</div></details>")
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{html.escape(title)}</title><style>{CSS}{report.REPORT_CSS}{THEME_CSS}</style></head><body>
+<title>{html.escape(title)}</title>{registry.head_meta(title)}<style>{CSS}{report.REPORT_CSS}{THEME_CSS}</style></head><body>
 <header><div class="bar"><a class="brand" href="/companies">{registry.logo('rehearse', 24)}Rehearse</a>{switcher(company)}
 <span class="spacer"></span><nav aria-label="Pages">{links}</nav></div></header>
 {hero}{f"<main>{body}</main>" if body else ""}
@@ -1136,6 +1136,27 @@ def log_run(res: dict, source: str) -> None:
 
 
 MEDIA_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "media")
+SHOWCASE_DIR = os.path.join(os.path.dirname(MEDIA_DIR), "showcase", "site")  # Abdo's game and page styles (static)
+SHOWCASE_TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".json": "application/json",
+                  ".css": "text/css; charset=utf-8", ".ttf": "font/ttf", ".otf": "font/otf", ".png": "image/png", ".svg": "image/svg+xml"}
+
+
+def showcase_file(path: str) -> str | None:
+    """/game/... -> showcase/site/game/..., /styles/... -> showcase/site/... (the picker and nine styles).
+    Same mapping as the rewrites in vercel.json. Returns a file path inside SHOWCASE_DIR or None."""
+    if path.startswith("/game/"):
+        rel = "game/" + path[len("/game/"):]
+    elif path.startswith("/styles/"):
+        rel = path[len("/styles/"):]
+    else:
+        return None
+    root = os.path.realpath(SHOWCASE_DIR)
+    fp = os.path.realpath(os.path.join(root, rel))
+    if fp != root and not fp.startswith(root + os.sep):
+        return None
+    if os.path.isdir(fp):
+        fp = os.path.join(fp, "index.html")
+    return fp if os.path.isfile(fp) else None
 
 # ---------------------------------------------------------------- server
 class Handler(BaseHTTPRequestHandler):
@@ -1150,6 +1171,20 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self) -> None:
         u = urlparse(self.path)
+        if u.path in ("/game", "/styles"):  # the game fetches game.json relative to its URL, so it needs the slash
+            self.send_response(301)
+            self.send_header("Location", u.path + "/" + ("?" + u.query if u.query else ""))
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if u.path.startswith(("/game/", "/styles/")):
+            fp = showcase_file(u.path)
+            if fp:
+                with open(fp, "rb") as f:
+                    self._send(200, f.read(), SHOWCASE_TYPES.get(os.path.splitext(fp)[1], "application/octet-stream"))
+            else:
+                self._send(404, b"not found", "text/plain")
+            return
         if len(u.path) > 1 and u.path.endswith("/"):  # /story/ and /story are the same page
             u = u._replace(path=u.path.rstrip("/") or "/")
         q = parse_qs(u.query)

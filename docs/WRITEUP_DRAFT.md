@@ -13,6 +13,7 @@
 **Links:**
 - Start here, the story in 10 one-screen chapters: https://rehearse-ochre.vercel.app/story
 - Live site: https://rehearse-ochre.vercel.app
+- The game, 90 seconds as Vireon's CEO: https://rehearse-ochre.vercel.app/game/?demo
 - Stress test, one decision end to end: https://rehearse-ochre.vercel.app/stress
 - Replay of a live AI run: https://rehearse-ochre.vercel.app/replay
 - Decision memo for the meeting: https://rehearse-ochre.vercel.app/memo

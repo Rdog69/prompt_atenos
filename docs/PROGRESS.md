@@ -1,5 +1,7 @@
 # Progress log (branch `frank/rehearsal-engine`)
 
+> Working notes from Saturday 28 Nov, kept as a record. For the current state see the [README](../README.md) and [TECHNICAL.md](TECHNICAL.md).
+
 What we built, in order, with the reasoning and the results. Costs are actual.
 
 ## Saturday 28 Nov

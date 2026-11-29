@@ -1,5 +1,7 @@
 # Roadmap (deadline Sun 29 Nov, 15:00)
 
+> Working notes from Saturday 28 Nov, kept as a record. For the current state see the [README](../README.md) and [TECHNICAL.md](TECHNICAL.md).
+
 Principle: **be undeniably strong at the core (a rehearsal that's correct, grounded and testable), then add novelties that are real capabilities, not decoration.** Every novelty must change what a leadership team decides, or how much they can trust the rehearsal.
 
 ## Rescoped core

@@ -19,7 +19,7 @@ import evidence as EV
 import storybg as BG
 from world import World, eur
 
-GAME_URL = "https://rehearse-styles.vercel.app/game/"
+GAME_URL = "/game/?demo"  # served from showcase/site on the same host (web.py, vercel.json)
 
 
 def esc(x) -> str:
@@ -182,7 +182,7 @@ customers, rivals and your own people. Code computes every euro.</p><p class="hi
 <a class="btn ghost" href="/media/rehearse-reel.mp4">The 1-minute reel</a></p></div></section>""")
     n = len(secs)
     page = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rehearse · the story</title><style>{CSS}{BG.CSS}</style></head><body>
+<title>Rehearse · the story</title>{REG.head_meta('Rehearse · the story')}<style>{CSS}{BG.CSS}</style></head><body>
 <nav class="top"><a href="/story" class="b">{REG.logo('rehearse', 22)} Rehearse</a><div class="dots">{''.join(f"<a href='#s{i}' aria-label='Chapter {i}'></a>" for i in range(n))}</div>
 <span><a href="{GAME_URL}" class="full" target="_blank" rel="noopener">The game</a> &nbsp;·&nbsp; <a href="/" class="full">Full report →</a></span></nav>
 <main>{''.join(secs)}</main>
@@ -201,7 +201,7 @@ section:nth-child(even){background:var(--navy2)}.in{max-width:1040px;width:100%;
 .k{font:600 clamp(12.5px,1.9vh,15px)/1.4 ui-monospace,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
 .lead{font-size:clamp(17px,3vh,25px);line-height:1.45;color:var(--ink);max-width:900px;margin:1.2vh 0}.note{color:var(--mute);font-size:clamp(14px,2.2vh,18px);max-width:900px;margin:1vh 0}
 .hint{color:var(--mute);font:15px ui-monospace,Consolas,monospace;margin-top:5vh}
-.brand{display:flex;align-items:center;gap:12px;font-size:22px;margin-bottom:3vh}
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-family:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif;margin-bottom:3vh}
 .bignum{display:flex;align-items:baseline;gap:26px;margin-top:3vh;flex-wrap:wrap}
 .bignum .n{font-family:"Iowan Old Style",Georgia,serif;font-size:clamp(54px,12vh,100px);line-height:1;color:var(--gold)}
 .bignum p{max-width:480px;font-size:clamp(16px,2.7vh,22px);color:var(--ink);margin:0}
@@ -222,7 +222,7 @@ box-shadow:0 14px 30px -12px rgba(217,180,91,.8),inset 0 1px 0 rgba(255,255,255,
 -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}.btn.ghost:hover{box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
 nav.top{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;align-items:center;justify-content:space-between;padding:14px 4vw;
 background:linear-gradient(var(--navy),rgba(11,26,51,0))}nav.top a{color:var(--ink);text-decoration:none;font-size:16px}
-nav.top .b{display:flex;align-items:center;gap:8px}.dots{display:flex;gap:8px}.dots a{width:8px;height:8px;border-radius:50%;
+nav.top .b{display:flex;align-items:center;gap:8px;font-family:"Palatino Linotype",Palatino,"Book Antiqua","Iowan Old Style",Georgia,serif}.dots{display:flex;gap:8px}.dots a{width:8px;height:8px;border-radius:50%;
 background:rgba(243,239,230,.3)}.dots a.on{background:var(--gold)}
 .scene{background:rgba(255,255,255,.05);border-radius:16px;padding:1.8vh 24px}.scene p{font-size:clamp(15.5px,2.6vh,20px);margin:.8vh 0}.ask{color:var(--gold);font-weight:600}.scene blockquote{font-size:clamp(16px,2.7vh,23px)}.scene .k{margin-bottom:.4vh}
 .choices{display:flex;flex-wrap:wrap;gap:8px}.choice{font:inherit;font-size:clamp(14px,2.2vh,17px);color:var(--ink);background:transparent;

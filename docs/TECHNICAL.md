@@ -58,7 +58,7 @@ Why trust it:
 - Backtests on two of the case's own (synthetic) 2025 price moves, each frozen on the day before, get the direction right 6 times out of 6 and the win rate within 2.2 points both times. Both times they overstate how much customers blame price.
 - A plain LLM given all the CSVs finds 7.7 of 18 planted problems. Our analysis plus a fresh-eyes pass finds 15 to 16, and all 4 problems we hid in the data.
 
-The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 4 of 4 runs, and Qwen did in 89% of 400 worlds. The finding doesn't depend on the exact cut: the pay plan stays the biggest single risk as long as effort falls below 74%, and breaks the plan on its own below 61%. The AI runs put it at about 33%. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
+The main finding: the proposal's own 2027 pay plan is its biggest risk (−€1.01M of €2.36M). When the drafted plan is announced, the AI sales director cuts Southeast Asia effort: Haiku did in 25 of 30 worlds, and Qwen in 356 of 400. The finding doesn't depend on the exact cut: the pay plan stays the biggest single risk as long as effort falls below 74%, and breaks the plan on its own below 61%. The AI runs put it at about 33%. Realigning the plan before it's signed in December is the cheapest fix in the rehearsal.
 
 The [stress test](https://rehearse-ochre.vercel.app/stress) takes that decision through four steps, each computed by the model:
 1. The recommendation: put the €6M in the US and hold prices. Before anyone reacts, SEA with the pay plan realigned is worth €30k more. Once reactions are drawn at their measured odds, the US plan is the best of four in 70% of 2,000 sampled worlds and falls 25% short in 3%.
@@ -372,7 +372,7 @@ So far we've spent $2.28 of a $30 OpenRouter budget, plus free CSC GPU time.
 ## Showcase: the 3D game and page styles
 
 `showcase/` holds Abderahim's static front ends, built from the engine's own outputs (no AI calls, no keys):
-- **The Board**, a 3D game. You play Vireon's CEO and make the round-2 call: https://rehearse-styles.vercel.app/game/ (add `?demo` for the judge's 90-second version). "Make the call" runs on `rehearsal/demo/branches`; "Beat the odds" runs on the 800 recorded Qwen worlds.
-- **Nine page styles** of the same story: https://rehearse-styles.vercel.app/
+- **The Board**, a 3D game. You play Vireon's CEO and make the round-2 call: https://rehearse-ochre.vercel.app/game/ (add `?demo` for the judge's 90-second version). "Make the call" runs on `rehearsal/demo/branches`; "Beat the odds" runs on the 800 recorded Qwen worlds.
+- **Nine page styles** of the same story: https://rehearse-ochre.vercel.app/styles/
 
 Details and how to rebuild them: `showcase/README.md`.

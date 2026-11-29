@@ -24,5 +24,8 @@
     "opentype.js": "^2.0.0",
     "playwright": "^1.65.1",
     "three": "^0.187.0"
+  },
+  "dependencies": {
+    "@elevenlabs/elevenlabs-js": "^2.80.0"
   }
 }
