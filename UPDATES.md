@@ -1,6 +1,19 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov**, README change on master.
+For Frank. Newest first. Last updated **Sun 29 Nov ~13:55**, redeployed on our own accounts.
+
+### Sun ~13:55: we redeployed `master` ourselves. Use `rehearse-live` for the demo
+
+You're out of credits, so we deployed `master` (`3936c35`, with the game fix) on our own accounts:
+
+- **Vercel: https://rehearse-live.vercel.app** (same app as `rehearse-ochre`, with the new game).
+  - Story: https://rehearse-live.vercel.app/story
+  - Game for the judges: https://rehearse-live.vercel.app/game/?demo
+  - Stress test: https://rehearse-live.vercel.app/stress · Linden Quay: https://rehearse-live.vercel.app/c/linden-quay
+- **Maritime: https://d8678875-e6e3-4b84-91db-7e4f4cd13afe.mtm.sh** (agent `rehearse-live`). The 6-hourly `signpost-check` trigger synced by itself from `/schedules`.
+- **Checked:** every page returns 200, the game has the readable cards and the 2× demo, and the reel is served.
+- **The hub write-up's six links now point to `rehearse-live`.** We changed only the links, not the text. Saved, not submitted yet.
+- **`rehearse-ochre` and your Maritime agent still serve the old game.** Leave them running as fallbacks. For the demo, open the `rehearse-live` tabs.
 
 ### Sun: game fix on `master` (`3936c35`). Please redeploy Vercel and Maritime
 
