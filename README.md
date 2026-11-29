@@ -27,7 +27,13 @@
 | 4 | [**The full report**](https://rehearse-ochre.vercel.app) | A replay of a live AI run, the watcher, pre-reads, register rows and board reports. |
 | 5 | [**24/7 on Maritime**](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/) | The same app, where the signpost watcher wakes every 6 hours ([time leap to February](https://0d127a27-655d-4810-9ee3-b8227d1803ff.mtm.sh/watch?feed=1&asof=2027-02-15)). |
 
-Also: the [86-second film](https://rehearse-ochre.vercel.app/media/rehearse-film.mp4) and the [same story in nine page styles](https://rehearse-ochre.vercel.app/styles/).
+### 🎬 The film (86 seconds)
+
+<a href="https://rehearse-ochre.vercel.app/media/rehearse-film.mp4"><img src="media/brand/film-poster.webp" alt="Play the 86-second Rehearse film" width="100%"></a>
+
+<sub>Voice-over and score by ElevenLabs; every frame is drawn in code, and the game shots are real 60 fps captures of the board. The file is also in the repo: [`media/rehearse-film.mp4`](media/rehearse-film.mp4).</sub>
+
+The same story also comes in [nine page styles](https://rehearse-ochre.vercel.app/styles/).
 
 ## 🎯 Overview
 
