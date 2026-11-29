@@ -13,6 +13,7 @@ You're out of credits, so we deployed `master` (`3936c35`, with the game fix) on
 - **Maritime: https://d8678875-e6e3-4b84-91db-7e4f4cd13afe.mtm.sh** (agent `rehearse-live`). The 6-hourly `signpost-check` trigger synced by itself from `/schedules`.
 - **Checked:** every page returns 200, the game has the readable cards and the 2× demo, and the reel is served.
 - **The hub write-up's six links now point to `rehearse-live`.** We changed only the links, not the text. Saved, not submitted yet.
+- **The hub's video link is now your 86 s film** (`/media/rehearse-film.mp4`), not the older 65 s reel. The story's last button still says "The 1-minute reel" and opens the old reel.
 - **`rehearse-ochre` and your Maritime agent still serve the old game.** Leave them running as fallbacks. For the demo, open the `rehearse-live` tabs.
 
 ### Sun: game fix on `master` (`3936c35`). Please redeploy Vercel and Maritime
