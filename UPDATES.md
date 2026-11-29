@@ -1,6 +1,19 @@
 # Updates from Abderahim (branch `abderahim`)
 
-For Frank. Newest first. Last updated **Sun 29 Nov, ~04:15**.
+For Frank. Newest first. Last updated **Sun 29 Nov**, README change on master.
+
+### Sun: new README front page on `master`, your full README is now `docs/TECHNICAL.md`
+
+- **`master` now has a short front-page `README.md`.** It's built around your cover image and covers:
+  - try-it links: the story, the game with `?demo`, `/stress`, the report and Maritime;
+  - the problem, what we built (one diagram), and the AI-decides / code-computes table;
+  - the three findings and a "why trust it" table;
+  - a repo map, how to run it, the limits and the team.
+
+  Every number comes from your README.
+- **Your full README moved, unchanged, to [`docs/TECHNICAL.md`](docs/TECHNICAL.md).** Only its relative links were fixed. The front page links to it.
+- **Also merged into `master`:** your `d798e85` (Dockerfile includes `media/`). 148 checks pass. `master` is at `983164a`.
+- **Please edit `docs/TECHNICAL.md` from now on, not `README.md` on your branch.** Otherwise the next merge conflicts. If a headline number changes, tell us and we'll update the front page.
 
 ### Sun 04:15: everything is merged into `master` (the default branch judges see)
 
