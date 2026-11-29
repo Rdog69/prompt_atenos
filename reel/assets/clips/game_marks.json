@@ -1,0 +1,22 @@
+{
+ "g_pick": {
+  "frames": 234,
+  "fps": 60
+ },
+ "g_round1": {
+  "frames": 660,
+  "fps": 60
+ },
+ "g_orbit": {
+  "frames": 465,
+  "fps": 60
+ },
+ "g_round2": {
+  "frames": 294,
+  "fps": 60
+ },
+ "g_call": {
+  "frames": 264,
+  "fps": 60
+ }
+}

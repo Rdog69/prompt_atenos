@@ -17,7 +17,7 @@ const ease = E.outCubic, easeIO = E.inOutCubic;
 let WORDS = [], CLIPS = {}, MAPS = null;
 const wordAt = (needle, after = 0) => { const w = WORDS.find((x) => x.t0 >= after && x.w.replace(/[^\w']/g, '').toLowerCase() === needle.toLowerCase()); return w ? w.t0 : after; };
 
-// footage clips: frames extracted at 30 fps to assets/clips/<name>/00001.jpg (see clips.json)
+// footage clips: frames captured at 60 fps to assets/clips/<name>/00001.jpg (see clips.json)
 const CACHE = new Map();
 function clipFrame(name, t) {                                   // t: seconds into the clip
   const c = CLIPS[name]; if (!c) return null;
@@ -410,7 +410,7 @@ function sFound(ctx, t) {
   const shot = shotAt(t);
   if (shot && t > 52.4) {
     const inK = E.outQuint(T(t, 52.4, 53.4)), outK = E.inCubic(T(t, 59.2, 59.7));
-    footage(ctx, t, shot, { x: lerp(0, 3.2, inK), y: lerp(-6, 0.6, inK), z: -1, ry: -0.22 * inK, rx: 0.06, s: 0.74, a: inK * (1 - outK) });
+    footage(ctx, t, shot, { x: lerp(0, 3.9, inK), y: lerp(-6, -0.5, inK), z: -1, ry: -0.22 * inK, rx: 0.06, s: 0.7, a: inK * (1 - outK) });
     sayLine(ctx, phrase("The plan's own bonus scheme pays for US sales.", 52.6), 120, 230, 46, { t, out: 59.2 });
     sayLine(ctx, phrase('So the sales director quietly backed off Asia.', 56.3), 120, 300, 46, { t, out: 59.2, color: C.mute });
   }
