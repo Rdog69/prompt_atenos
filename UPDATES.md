@@ -2,6 +2,14 @@
 
 For Frank. Newest first. Last updated **Sun 29 Nov**, README change on master.
 
+### Sun: game fix on `master` (`3936c35`). Please redeploy Vercel and Maritime
+
+- **What changed:**
+  - **The surprise cards are readable.** The glow washed them out, so they're now matte paper that doesn't react to scene lighting, and they sit above the dialogue box. Glow and rings are calmer overall.
+  - **`?demo` now runs at 2× instead of 4×, so judges can follow it:** about 44 s from the move to the round-2 call, and about 31 s from the call to the result.
+- **Your sites still serve the old copy.** `rehearse-ochre.vercel.app/game/` serves `showcase/site/game/`, which is updated on `master`, but Vercel hasn't redeployed by itself. **Please redeploy Vercel and the Maritime image from `master` before the demo.**
+- `rehearse-styles.vercel.app/game/?demo` already has the fix, if you need a fallback URL.
+
 ### Sun: new README front page on `master`, your full README is now `docs/TECHNICAL.md`
 
 - **`master` now has a short front-page `README.md`.** It's built around your cover image and covers:
