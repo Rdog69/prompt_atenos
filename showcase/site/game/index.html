@@ -233,7 +233,7 @@ Object.assign(controls, {enableDamping: true, dampingFactor: .07, enablePan: fal
 const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(1, 1, {type: THREE.HalfFloatType, samples: 4}));
 composer.setPixelRatio(DPR); composer.setSize(innerWidth, innerHeight);
 composer.addPass(new RenderPass(scene, camera));
-const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .4, .55, .86); composer.addPass(bloom);
+const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), .22, .45, .97); composer.addPass(bloom);
 composer.addPass(new OutputPass());
 
 const hemi = new THREE.HemisphereLight(0xbfd4ff, 0x0a0c10, .5); scene.add(hemi);
@@ -486,7 +486,7 @@ function bounce(id) { const P = pieces[id];
 // ---------------------------------------------------------------- surprise cards (thin gold-edged cards that drop onto the table)
 function cardTexture(title, body) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 640; const g = c.getContext('2d');
-  g.fillStyle = '#f4efe4'; g.fillRect(0, 0, 1024, 640); g.strokeStyle = '#0c0f16'; g.lineWidth = 10; g.strokeRect(22, 22, 980, 596);
+  g.fillStyle = '#e9e2d2'; g.fillRect(0, 0, 1024, 640); g.strokeStyle = '#0c0f16'; g.lineWidth = 10; g.strokeRect(22, 22, 980, 596);
   g.fillStyle = '#b3261e'; g.font = '500 34px "Geist Mono", monospace'; g.fillText('SURPRISE', 70, 110);
   g.fillStyle = '#0c0f16'; g.font = 'italic 84px "Instrument Serif", serif'; g.fillText(title, 66, 220);
   g.font = '36px Geist, sans-serif'; g.fillStyle = '#333'; let y = 300, line = '';
@@ -496,20 +496,20 @@ function cardTexture(title, body) {
 const cards = [], CARD_TEX = {};
 const cardTex = id => CARD_TEX[id] || (CARD_TEX[id] = cardTexture(...(D.surprises[id] || [id, ''])));
 function cardMesh(id) { const edge = new THREE.MeshStandardMaterial({color: 0xe0b85a, metalness: .9, roughness: .3, transparent: true});
-  return new THREE.Mesh(new THREE.BoxGeometry(3.6, .05, 2.25), [edge, edge, new THREE.MeshStandardMaterial({map: cardTex(id), roughness: .6, transparent: true}), edge, edge, edge]); }
+  return new THREE.Mesh(new THREE.BoxGeometry(3.6, .05, 2.25), [edge, edge, new THREE.MeshBasicMaterial({map: cardTex(id), color: 0xd8d2c4, transparent: true}), edge, edge, edge]); }
 async function dropCard(id, slot) {
   const m = cardMesh(id); m.castShadow = true; scene.add(m); cards.push(m);
-  const x = -2.4 + slot * 4.8, z = 6.9, rz = slot ? .06 : -.05;
+  const x = -2.5 + slot * 5, z = 5.7, rz = slot ? .06 : -.05;
   m.position.set(x, 14, z - 4); m.rotation.set(.9, .5, .3);
   await tween(1100, k => { m.position.set(x, 14 - 13.94 * k, z - 4 + 4 * k); m.rotation.set(.9 * (1 - k), .5 * (1 - k), .3 * (1 - k) + rz * k); }, bounceOut);
 }
 function clearCards() { cards.splice(0).forEach(m => { tween(500, k => { for (const mt of m.material) mt.opacity = 1 - k; }).then(() => scene.remove(m)); }); }
 
 // ---------------------------------------------------------------- reactions
-function setMood(id, mood) { const P = pieces[id]; P.mood = mood; P.ringMat.emissive.setHex(MOOD[mood]); P.ringMat.emissiveIntensity = mood === 'n' ? .8 : 1.6; P.lineMat.color.setHex(MOOD[mood]); P.lineMat.opacity = mood === 'n' ? .1 : .38; }
+function setMood(id, mood) { const P = pieces[id]; P.mood = mood; P.ringMat.emissive.setHex(MOOD[mood]); P.ringMat.emissiveIntensity = mood === 'n' ? .6 : 1.05; P.lineMat.color.setHex(MOOD[mood]); P.lineMat.opacity = mood === 'n' ? .1 : .38; }
 let speaker = null; const camGoal = new THREE.Vector3(), spotGoal = new THREE.Vector3();
 function focus(id) {
-  if (speaker && pieces[speaker]) { pieces[speaker].tagEl.classList.remove('speak'); pieces[speaker].bubEl.classList.remove('on'); pieces[speaker].ringMat.emissiveIntensity = pieces[speaker].mood === 'n' ? .8 : 1.6; }
+  if (speaker && pieces[speaker]) { pieces[speaker].tagEl.classList.remove('speak'); pieces[speaker].bubEl.classList.remove('on'); pieces[speaker].ringMat.emissiveIntensity = pieces[speaker].mood === 'n' ? .6 : 1.05; }
   speaker = id; if (id && pieces[id]) pieces[id].tagEl.classList.add('speak');
   const p = id && pieces[id] ? pieces[id].g.position : new THREE.Vector3(); camGoal.set(p.x * .32, 0, p.z * .32);
   if (id && pieces[id]) { spotGoal.set(p.x, 0, p.z); spotTo = 95; dimTo = .82; } else { spotTo = 0; dimTo = 1; }
@@ -840,7 +840,7 @@ renderer.setAnimationLoop(() => {
     if (f.beacon) f.beacon.material.emissiveIntensity = Math.sin(t * 3.2 + P.A.pos[0]) > .8 ? 4.5 : .35;
     if (f.halo) f.halo.rotation.z = t * .6;
     if (f.flag) f.flag.rotation.y = Math.sin(t * 2.1) * .25;
-    if (id === speaker) P.ringMat.emissiveIntensity = 1.5 + Math.sin(t * 6) * .7; }
+    if (id === speaker) P.ringMat.emissiveIntensity = 1.15 + Math.sin(t * 5) * .3; }
   const kf = 1 - Math.exp(-dt * 3.2); controls.target.lerp(camGoal, kf); spot.target.position.lerp(spotGoal, kf); spot.position.set(spot.target.position.x * .55, 15, spot.target.position.z * .55 + 6);
   spot.intensity += (spotTo - spot.intensity) * .08; dimT += (dimTo - dimT) * .06; key.intensity = baseKey * dimT;
   radar.material.uniforms.uT.value = t;
@@ -848,7 +848,7 @@ renderer.setAnimationLoop(() => {
   pick(); controls.update(); composer.render(); css.render(scene, camera);
 });
 setMode('play');
-if (DEMO) { SPEED = 4; auto = true; $('speedBtn').textContent = 'Speed 4×'; $('autoBtn').textContent = 'Auto rounds: on';
+if (DEMO) { SPEED = 2; auto = true; $('speedBtn').textContent = 'Speed 2×'; $('autoBtn').textContent = 'Auto rounds: on';
   $('chooseEyb').textContent = "You are Vireon's CEO · pick a move · in round 2 you make the call"; show('ovChoose'); flyIn(); }
 document.fonts.ready.then(async () => {
   const bt = boardTexture(); renderer.initTexture(bt); boardTop.material.map = bt; boardTop.material.color.set(0xffffff); boardTop.material.needsUpdate = true;
